@@ -6,6 +6,17 @@ import glob, sys, os, json
 
 r = lambda p: open(p, encoding='utf8').read()
 js = '\n'.join(r(f) for f in sorted(glob.glob('src/[0-9][0-9]*_*.js')))
+# COMPACT=<path of esbuild>: the same code without spaces and remarks, a third smaller to load; names stay as they are
+if os.environ.get('COMPACT'):
+    import subprocess
+
+    js = subprocess.run(
+        [os.environ['COMPACT'], '--minify-whitespace', '--charset=utf8', '--legal-comments=none', '--loader=js', '--log-level=error'],
+        input=js,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
 L = os.environ.get('LITE')
 SPLIT = os.environ.get('SPLIT')
 OUT = sys.argv[1]

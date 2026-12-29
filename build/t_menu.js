@@ -646,6 +646,121 @@ module.exports = async ({ ev }) => {
     K_('Escape');
     return { ok: 'the camera that comes round by itself, the depth for the corner shade, the key for the full screen', bad };
   });
+  /* what the lines for hands, eyes and ears really do */
+  await T('acc', () => {
+    const bad = [],
+      see = (c, t) => {
+        if (!c) bad.push(t);
+      };
+    if (!GAME.on) startGame(false);
+    if (GAME.paused) pauseGame(false);
+    if (window.step) step(0.2);
+    const P0 = PL.person.st;
+    /* one press against the officer and the net */ const freeUp = () => {
+        for (const f of HOOK.key) if (f('Space')) return true;
+        return false;
+      },
+      sh = shake,
+      wh = SND.whoosh,
+      pu = SND.punch;
+    shake = () => {};
+    SND.whoosh = SND.punch = () => {};
+    LAW.struggle = 0;
+    WANTED.arrest = 0.9;
+    freeUp();
+    see(WANTED.arrest > 0.5, 'one press is enough without the setting');
+    setPut('mash', 1);
+    LAW.struggle = 0;
+    WANTED.arrest = 0.9;
+    freeUp();
+    see(WANTED.arrest === 0, 'still held: ' + WANTED.arrest);
+    PL.net = 3;
+    freeUp();
+    see(PL.net <= 0, 'still under the net: ' + PL.net);
+    PL.net = 0;
+    setPut('mash', undefined);
+    shake = sh;
+    SND.whoosh = wh;
+    SND.punch = pu;
+    /* the wheel */ const inp = (tab, n) => {
+      KEY.Tab = tab;
+      for (let i = 0; i < n; i++) {
+        WHL.raw = 0.05;
+        readInput(0.05);
+      }
+    };
+    const free = PL.on || PL.sea || PL.dead;
+    see(!free, 'he is not on foot');
+    inp(true, 4);
+    see(WHL.on, 'holding does not open the wheel');
+    inp(false, 2);
+    see(!WHL.on, 'letting go does not close it');
+    setPut('wheelt', 1);
+    inp(true, 1);
+    inp(false, 6);
+    see(WHL.on, 'one press does not open the wheel');
+    see(KEY.Tab === false, 'the key is left pressed');
+    inp(true, 1);
+    inp(false, 2);
+    see(!WHL.on, 'the second press does not close it');
+    setPut('wheelt', undefined);
+    inp(false, 1);
+    /* a film */ const S = CINE.S,
+      h = CINE.hold;
+    CINE.S = { ph: 1, things: [] };
+    CINE.hold = 0.02;
+    setPut('skipt', 1);
+    for (const f of HOOK.draw) if (/skipt/.test(f.toString())) f(0.016);
+    see(CINE.hold === 1, 'one press does not skip the film: ' + CINE.hold);
+    CINE.S = S;
+    CINE.hold = h;
+    setPut('skipt', undefined);
+    /* both ears */ const N = SND.N,
+      ok = SND.ok,
+      m = { channelCount: 2, channelCountMode: 'max' };
+    let made = true;
+    try {
+      SND.N = { master: m };
+      SND.ok = true;
+      made = SND.N && SND.N.master === m;
+    } catch (e) {
+      made = false;
+    }
+    if (made) {
+      setPut('mono', 1);
+      see(m.channelCount === 1 && m.channelCountMode === 'explicit', 'still two channels');
+      setPut('mono', undefined);
+      see(m.channelCount === 2 && m.channelCountMode === 'max', 'does not go back');
+    }
+    SND.N = N;
+    SND.ok = ok;
+    /* all at once, and back */ pauseGame(true);
+    openScreen('setm');
+    pg('acc');
+    row('Calm picture');
+    K_('Enter');
+    tickm(0.1);
+    see(
+      SET.shake === 0 &&
+        SET.mdot === 1 &&
+        SET.cauto === 0 &&
+        CONFIG.flashes.value <= 0.2 &&
+        FCAM.auto === 0 &&
+        document.body.classList.contains('mdot_'),
+      'calm: ' + JSON.stringify([SET.shake, SET.mdot, SET.cauto, CONFIG.flashes.value, FCAM.auto]),
+    );
+    see($('mdot') && $('mdot').closest('#hud'), 'no point');
+    see(/still be changed/.test(MENU.say), 'says ' + MENU.say);
+    for (const k of ['shake', 'blur', 'lens', 'flash', 'cauto', 'mdot']) {
+      delete SET[k];
+      if (SETDO[k]) SETDO[k](undefined);
+    }
+    saveSet();
+    see(FCAM.auto === 1 && !document.body.classList.contains('mdot_'), 'does not go back');
+    K_('Escape');
+    pauseGame(false);
+    return { ok: 'breaking free' + (made ? ', both ears' : '') + ', wheel, film, calm picture', bad };
+  });
   await T('door', () => {
     const bad = [],
       see = (c, t) => {

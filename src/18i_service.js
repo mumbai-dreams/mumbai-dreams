@@ -276,7 +276,7 @@ function medicBrain(p, dt) {
   pushOut(p, 0.3);
   p.y = damp(p.y, Math.max(-0.2, groundAt(p.x, p.z, p.y + 0.4)), 14, dt);
 }
-/* Kaka's mechanic comes on a motorcycle and mends whatever you drove last */
+/* the mechanic from Rathod Motors comes on a motorcycle and mends whatever you drove last */
 let lastRide = null;
 HOOK.sim.push(() => {
   if (PL.on) lastRide = PL.on;
@@ -288,7 +288,7 @@ function callMechanic() {
   const w = serve(
     'mech',
     'bike',
-    { paint: srgb('#1f3a6a'), label: 'Kaka’s mechanic', icon: 'V' },
+    { paint: srgb('#1f3a6a'), label: 'The mechanic from Rathod Motors', icon: 'V' },
     {
       top: 19,
       then: b => {

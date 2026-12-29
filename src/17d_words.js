@@ -112,7 +112,7 @@ const RWORDS = {
       ['ad1', 'ओल्या पावलांची, सुखी माणसं.', 'Wet feet, happy people.'],
     ],
     [
-      ['ad1', 'काकांचं गॅरेज. गाडी चालू होईल.', 'Kaka’s garage. Your car will start.'],
+      ['ad1', 'दिनकर ऑटो वर्क्स. गाडी चालू होईल.', 'Dinkar’s Auto Works. Your car will start.'],
       ['fast', 'नाही झाली, तर चहा नक्की मिळेल.', 'If it does not, you will certainly get tea.'],
     ],
     [

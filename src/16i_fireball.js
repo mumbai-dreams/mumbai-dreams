@@ -1220,6 +1220,11 @@ void main(){ vec4 s=texture2D(tB,vU+uH*vec2(.5,.25))+texture2D(tB,vU+uH*vec2(-.2
     fire,
     light,
     later,
+    clear() {
+      P.length = TH.length = BITS.length = LATER.length = 0;
+      FIRES.clear();
+      D.quiet = 9;
+    },
     tick,
     build,
     VS,

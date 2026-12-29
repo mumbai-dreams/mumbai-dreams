@@ -490,7 +490,7 @@ function appContacts() {
             return;
           }
           callUp(
-            'Kaka’s nephew',
+            'Bunty, Rathod Motors',
             [
               [
                 'Bunty',
@@ -514,28 +514,28 @@ function appContacts() {
         ),
       })),
       {
-        t: 'Kaka’s garage',
+        t: 'Rathod Motors',
         s: 'A mechanic comes to you',
         ic: 'call',
         go: up(() => {
           const v = PL.on || lastRide,
             ok = v && VEHS.includes(v) && hyp(v.x - PL.x, v.z - PL.z) < 60;
           callUp(
-            'Kaka',
+            'Rustom',
             ok
               ? v.hp > 97 && !v.wrecked
-                ? [['Kaka', 'Nothing is wrong with it. Something is wrong with your ears.']]
+                ? [['Rustom', 'Nothing is wrong with it. Something is wrong with your ears.']]
                 : [
                     [
-                      'Kaka',
+                      'Rustom',
                       pickL([
                         'Smoke? White, black, or blue? Never mind, I am sending the boy.',
                         'I told you, gently with the clutch. He is coming.',
                       ]),
                     ],
-                    ['Kaka', 'About ' + repairPrice(v) + ' rupees. And stand still, he has only one eye for addresses.'],
+                    ['Rustom', 'About ' + repairPrice(v) + ' rupees. And stand still, he has only one eye for addresses.'],
                   ]
-              : [['Kaka', 'Beta, stand next to the vehicle, then call me. I do not repair by post.']],
+              : [['Rustom', 'Dikra, stand next to the vehicle, then call me. I do not repair by post.']],
             () => {
               if (ok && (v.hp <= 97 || v.wrecked)) callMechanic();
             },
@@ -585,7 +585,7 @@ function appContacts() {
             WANTED.stars
               ? [
                   ['Meera', 'I can hear sirens. Tell me everything. Slowly, I am typing.'],
-                  ['Meera', 'Lose them first: get out of sight, or let Kaka paint the car.'],
+                  ['Meera', 'Lose them first: get out of sight, or let Rustom paint the car.'],
                 ]
               : [
                   [
@@ -693,7 +693,7 @@ const MAIL = [
   ['s1', () => LIFE.spent > 900, 'Aai', 'Your cousin saw you in the bazaar with bags. Buy less, send photos.'],
   ['s2', () => LIFE.meals > 5, 'Doctor Pillai', 'You have eaten six times from a paper plate. I am not angry. I am just writing it down.'],
   ['s3', () => LIFE.look.eyes, 'Meera', 'Were those goggles? At night? I almost respected you.'],
-  ['p1', () => WANTED.stars > 2, 'Kaka', 'I hear three sirens. If you are the reason, my back gate is open and I have a lot of paint.'],
+  ['p1', () => WANTED.stars > 2, 'Rustom', 'I hear three sirens. If you are the reason, my back gate is open and I have a lot of paint.'],
   ['r1', () => WX.rain > 0.5 && GAME.t > 200, 'City Water Dept.', 'Rain expected. We also expected it last year. Avoid Hindmata.'],
   [
     'j1',
@@ -764,6 +764,7 @@ const REPLY = {
   Aai: ['Yes, Aai. Twice.', 'I am driving, Aai!', 'I will come for Diwali.'],
   'Sunanda Tai': ['On my way, Tai.', 'After one chai, Tai.'],
   Kaka: ['Yes, Kaka.', 'It was like that when I got it.'],
+  Rustom: ['Yes, Rustom uncle.', 'It was like that when I got it.'],
   Meera: ['No comment.', 'You can quote me on that.'],
   'Meter Down group': ['Haha.', 'Who is Bunty?', 'Stop sending this at 2 am.'],
   Landlord: ['Tomorrow. Certainly.', 'The crow pays rent also?'],
@@ -773,6 +774,7 @@ const AFTER = {
   Aai: ['Good. Wear a sweater. (It is 31 degrees.)', 'You did not say what you ate.'],
   'Sunanda Tai': ['I can see you on the map, Arjun. You are at a tapri.'],
   Kaka: ['Everything was like that when you got it.'],
+  Rustom: ['Everything was like that when you got it.'],
   Meera: ['That is going on page one. Spelled wrong.'],
   'Meter Down group': ['Bunty: it is me. Bunty.', 'Salim has left the group. Salim has joined the group.'],
   Landlord: ['The crow is quiet. Think about that.'],

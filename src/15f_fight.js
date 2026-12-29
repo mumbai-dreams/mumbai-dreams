@@ -846,7 +846,15 @@ blowDef(
   };
 }
 /* what a beaten man looks like while he counts as down */
-const looksLike = c => (c.st === 'floor' ? 'down' : c.vst && c.st === 'down' ? c.vst : '');
+function looksLike(c) {
+  return c.up !== undefined && !c.vst && (c.gu || c.rd) && (c.st === 'down' || c.st === 'floor')
+    ? 'getup' /* 15l */
+    : c.st === 'floor'
+      ? 'down'
+      : c.vst && c.st === 'down'
+        ? c.vst
+        : '';
+}
 {
   const an = animate;
   animate = function (c, dt) {
@@ -1717,14 +1725,8 @@ function pushOff() {
   const s = Math.sin(PL.yaw),
     c = Math.cos(PL.yaw);
   SND.thud(0.35);
-  if (p.rd) {
-    const r = p.rd;
-    for (let i = 0; i < 15; i++) {
-      r.O[i * 3] -= (s * 2.4) / 90;
-      r.O[i * 3 + 2] -= (c * 2.4) / 90;
-    }
-    r.quiet = 0;
-  } else {
+  if (p.rd) ragPush(p.rd, s * 1.7, 0.2, c * 1.7);
+  else {
     p.vx = s * 2;
     p.vz = c * 2;
   }

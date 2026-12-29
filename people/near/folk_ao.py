@@ -1,0 +1,56 @@
+"""Soft shade for every older head and body, one number for each point of its finest step: build/pack/folk.json = { ao: { name: base64 } }. python3 folk_ao.py    (about 20 s, 200 MB)"""
+
+import sys, os, json, base64, gzip, zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import numpy as np
+from mesh import BVH, normals, weld
+
+D = json.load(open(HERE + '/../../build/people.json'))
+raw = gzip.decompress(base64.b64decode(D['bin']))
+U = 6.2564e-5
+out = {}
+
+
+def und(T, o, n, c):
+    a = np.cumsum(np.frombuffer(raw, T, n * c, o).reshape(c, n).astype(np.int64), 1)
+    b = np.iinfo(T).bits
+    s = np.iinfo(T).min < 0
+    a = (a + (1 << b - 1)) % (1 << b) - (1 << b - 1) if s else a % (1 << b)
+    return a.T
+
+
+P_ = {}
+for p in D['h']['parts']:
+    if p['k'] not in ('head', 'body', 'hero'):
+        continue
+    l = p['lod'][0]
+    v = l['v']
+    P = und(np.int16, l['p'], v, 3) * U
+    T = (und(np.int16, l['t'], l['i'], 1)[:, 0] % 65536).reshape(-1, 3)
+    N = und(np.int8, l['n'], v, 4)[:, :3] / 127.0
+    k = und(np.int16, l['k'], v, 1)[:, 0]
+    P_[p['n']] = (p, P, T, N, k)
+for n, (p, P, T, N, k) in P_.items():
+    # a head stands on shoulders, a body carries a head: each is shaded with the usual other half beside it
+    mate = ('b_a14' if p['s'] == 'm' else 'b_fmed') if n[0] == 'h' else ('h_poln' if p['s'] == 'm' else 'h_fmedn')
+    _, Pm, Tm, _, _ = P_[mate]
+    b = BVH(np.concatenate([P, Pm]), np.concatenate([T, Tm + len(P)]))
+    q = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
+    a, _ = b.shade(P, q, 96, 0.0022, 0.20)
+    c, _ = b.shade(P, -q, 64, 0.0022, 0.20)
+    hair = (k >> 8) == 2
+    a = np.where(hair, np.maximum(a, c), a)
+    f, i = weld(P)
+    i = i.reshape(-1)
+    s = np.zeros(len(f))
+    m = np.zeros(len(f))
+    np.add.at(s, i, a)
+    np.add.at(m, i, 1)
+    a = np.where(hair, a, 0.5 * a + 0.5 * (s / m)[i])
+    out[n] = np.clip(np.round(np.clip(a, 0.06, 1) * 255), 0, 255).astype(np.uint8)
+f = HERE + '/../../build/pack/folk.json'
+json.dump(dict(ao={k: base64.b64encode(v.tobytes()).decode() for k, v in out.items()}), open(f, 'w'), separators=(',', ':'))
+print(len(out), 'parts', sum(len(v) for v in out.values()), 'points', os.path.getsize(f) // 1024, 'KB')
+print({k: (round(float(v.mean()) / 255, 2), int(v.min())) for k, v in list(out.items())[:6]})

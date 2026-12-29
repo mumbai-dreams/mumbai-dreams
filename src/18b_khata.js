@@ -128,9 +128,9 @@ HOOK.save.khata = {
 /* ---------- standing in the union ---------- */
 const CAREER = { p: 0, jobs: {} };
 const RANKS = [
-  { p: 0, n: 'New at the stand', d: 'नवा गडी', u: 'Two-wheelers and rickshaws for sale at Kaka’s' },
-  { p: 10, n: 'Known face', d: 'ओळखीचा चेहरा', u: 'A bigger bag: 45 things. Second-hand hatchbacks and tempos at Kaka’s' },
-  { p: 28, n: 'Regular', d: 'नेहमीचा', u: 'Kaka takes ten per cent off everything' },
+  { p: 0, n: 'New at the stand', d: 'नवा गडी', u: 'Two-wheelers and rickshaws for sale at Rathod Motors' },
+  { p: 10, n: 'Known face', d: 'ओळखीचा चेहरा', u: 'A bigger bag: 45 things. Second-hand hatchbacks and tempos at Rathod Motors' },
+  { p: 28, n: 'Regular', d: 'नेहमीचा', u: 'Rustom takes ten per cent off everything' },
   { p: 60, n: 'Trusted driver', d: 'भरवशाचा', u: 'Room for eight vehicles. Sedans and jeeps for sale' },
   { p: 110, n: 'Ustad', d: 'उस्ताद', u: 'All side jobs pay fifteen per cent more' },
   { p: 180, n: 'Legend of the meter', d: 'मीटरचा राजा', u: 'A whole bus for sale, and gold paint' },

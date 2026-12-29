@@ -1010,16 +1010,18 @@ function shopMorning() {
     re(r);
   };
 }
+/* what single shops remember goes by the number of the door: when the city has been planned anew since the game was saved, those numbers mean other shops, and the old bills are forgotten */
 HOOK.save.rooms = {
-  get: () => ({ v: 1, d: SHOPMEM.day, m: SHOPMEM.m, home: SHOPMEM.home, owe: BZ.owe }),
+  get: () => ({ v: 1, g: PLAN.sig, d: SHOPMEM.day, m: SHOPMEM.m, home: SHOPMEM.home, owe: BZ.owe }),
   set: v => {
     v = v || {};
     handsDrop();
     HANDS.due = null;
+    const same = v.g === PLAN.sig;
     SHOPMEM.day = v.d || 0;
-    SHOPMEM.m = v.m || {};
+    SHOPMEM.m = (same && v.m) || {};
     SHOPMEM.home = v.home || {};
-    BZ.owe = v.owe || {};
+    BZ.owe = (same && v.owe) || {};
   },
 };
 if (typeof KHATA !== 'undefined')

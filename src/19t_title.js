@@ -251,7 +251,8 @@ TM.seat = () => {
   let b = null;
   for (const w of SEAWALL) {
     const e = hyp(w.x + 110, w.z + 330);
-    if (!b || e < b.e) b = { e, x: w.x + Math.sin(w.yaw) * 0.38, z: w.z + Math.cos(w.yaw) * 0.38, yaw: w.yaw };
+    if (!b || e < b.e)
+      b = { e, x: w.x + Math.sin(w.yaw) * 0.38, z: w.z + Math.cos(w.yaw) * 0.38, yaw: w.yaw, turn: wrapA(Math.atan2(dx, dz) - w.yaw) };
   }
   if (b) TMC.wall.at = [b.x - dx * 2.9 + dz * 0.95, 1.35, b.z - dz * 2.9 - dx * 0.95];
   return b;
@@ -260,8 +261,9 @@ TM.sit = on => {
   if (on && !TM.man) {
     const b = TM.seat();
     if (!b) return;
-    const p = (TM.man = newPerson(RNG(5), 'cabbie', b.x, CURB + 0.24, b.z, b.yaw - 0.35));
+    const p = (TM.man = newPerson(RNG(5), 'cabbie', b.x, CURB + 0.24, b.z, b.yaw + 0.4 * b.turn));
     p.o = HERO;
+    TM.gaze = 0.45 * b.turn;
     p.st = p.mode = 'sit';
     p.hold = p.keep = p.onWalk = true;
     p.hp = 100;
@@ -330,8 +332,8 @@ dayLook = function (h) {
     p.sunAz = TM.v.az;
     p.sunEl = TM.v.el;
     p.disc = 10;
-    /* no window outshines the letters */ p.glow *= 0.6;
-    p.lit *= 0.75;
+    /* so low the sun has lost most of its strength: the glass of the towers glows, it does not glare. No window outshines the letters */ p.sunI *= 0.28;
+    p.glow *= 0.7;
   }
   return p;
 };
@@ -369,7 +371,7 @@ attractCam = function (dt) {
     }
     TM.aim();
   }
-  if (TM.man) TM.man.hv = -0.45;
+  /* he looks over at the evening */ if (TM.man) TM.man.hv = clamp(TM.gaze, -0.8, 0.8);
   const t = TM.st,
     { c, f, r, tip } = TM.v,
     q = TM.calm() ? 0 : 1,
@@ -428,8 +430,21 @@ TM.hurry = () => {
   TM.in1 = TM.in2 = 1;
   return true;
 };
+/* from up here the halo of a street lamp would be a few points wide: while the title is on the lamps of the city shine wider and warmer */
+TM.lamps = on => {
+  if (!TM.lamp)
+    scene.traverse(o => {
+      const u = o.material && o.material.uniforms;
+      if (u && u.uGate && u.uGate.value === 1 && u.uMin && u.uGlow) TM.lamp = { u, min: u.uMin.value, glow: u.uGlow };
+    });
+  const l = TM.lamp;
+  if (!l) return;
+  l.u.uMin.value = on ? 0.017 : l.min;
+  l.u.uGlow = on ? { value: 1.35 } : l.glow;
+};
 /* the evening of the title: a little after six, clear, whatever the weather was about to do. The game gets its own weather back */
 TM.sky = on => {
+  TM.lamps(on);
   if (on) {
     if (!TM.wx) {
       TM.wx = Object.assign({}, WX, { q: WX.q.slice() });
@@ -446,6 +461,75 @@ TM.sky = on => {
     TM.wx = null;
     setHour(TM.h0);
   }
+};
+/* a handful of gulls crosses the view now and then, between the roofs and the letters. They borrow shape and paint from the birds of the city (16_fx) */
+const TM_GULLS = 9;
+TM.gulls = dt => {
+  if (!TM.v || typeof FX === 'undefined' || !FX.birdM) return;
+  let b = TM.flock;
+  if (!b) {
+    const s = FX.birdM.geometry,
+      g = new THREE.BufferGeometry(),
+      st = new THREE.InstancedBufferAttribute(new Float32Array(TM_GULLS * 4), 4),
+      R = RNG(31);
+    g.setAttribute('position', s.attributes.position);
+    g.setAttribute('aW', s.attributes.aW);
+    g.setAttribute('iB', st);
+    g.setIndex(s.index);
+    /* loose wings to the left and right of the first one: aside, behind, higher, its own beat */
+    const p = Array.from({ length: TM_GULLS }, (_, i) => {
+      const n = (i + 1) >> 1;
+      return [n * (i & 1 ? 1 : -1) * R.r(2.3, 3.6), -n * R.r(2.2, 4.2), R.r(-1.3, 1.3), R() * TAU, R.r(13, 17)];
+    });
+    b = TM.flock = { m: new THREE.InstancedMesh(g, FX.birdM.material, TM_GULLS), st, p, wait: 5.5, t: 0, way: -1 };
+    b.m.frustumCulled = false;
+    b.m.name = 'title gulls';
+    scene.add(b.m);
+  }
+  const on = TM.on && TM.shot === 'roofs' && !TM.calm();
+  if (on && b.wait > 0) {
+    b.wait -= dt;
+    b.t = 0;
+    if (b.wait <= 0) b.way = -b.way;
+  }
+  b.m.visible = on && b.wait <= 0;
+  if (!b.m.visible) return;
+  b.t += dt;
+  const LONG = 44,
+    { c, f, r } = TM.v,
+    /* the way they take, seen from where the camera hangs: aside, ahead, up */
+    way = u => [b.way * lerp(-245, 265, u), 165 + 60 * u + 20 * Math.sin(u * PI), -3 + 24 * u + 5 * Math.sin(u * 8)],
+    u = b.t / LONG,
+    A = way(u),
+    B = way(u + 0.004);
+  if (u > 1) {
+    b.wait = 12 + fxr() * 16;
+    return;
+  }
+  const at = q => [c.at[0] + r[0] * q[0] + f[0] * q[1], c.at[1] + q[2], c.at[2] + r[1] * q[0] + f[1] * q[1]],
+    P = at(A),
+    Q = at(B),
+    l = hyp(Q[0] - P[0], Q[2] - P[2]) || 1,
+    dx = (Q[0] - P[0]) / l,
+    dz = (Q[2] - P[2]) / l,
+    yaw = Math.atan2(dx, dz),
+    t = GU.uTime.value;
+  b.p.forEach(([a, h, y, ph, w], i) => {
+    const s = Math.sin(t * 0.55 + ph);
+    mSet(
+      MX[6],
+      P[0] + dz * a + dx * h,
+      P[1] + y + 0.7 * Math.sin(t * 0.8 + ph),
+      P[2] - dx * a + dz * h,
+      -0.06,
+      yaw + 0.08 * s,
+      0.14 * Math.sin(t * 0.7 + ph * 2),
+      2.5,
+    );
+    b.m.instanceMatrix.array.set(MX[6], i * 16);
+    /* some strokes, then a long glide */ b.st.setXYZW(i, 0.3 + 0.34 * smooth(-0.2, 0.5, s), w, ph, 0.3);
+  });
+  b.m.instanceMatrix.needsUpdate = b.st.needsUpdate = true;
 };
 
 /* ---------- 4  the list. All measures in units of a picture 1096 high (--u) ---------- */
@@ -917,20 +1001,24 @@ TM.sea = () => {
   const t = C.currentTime;
   let a = TM.wave;
   if (!a) {
-    const L = ['sea_quay', 'sea_rock'].map(n => BANK.buf(n));
+    const L = ['sea_sand', 'sea_rock'].map(n => BANK.buf(n));
     if (!L[0] && !L[1]) return;
     a = TM.wave = { g: T.gain(0, S.bus.amb.in), s: [], gull: t + 7, ship: t + 5, rail: t + 34 };
     L.forEach((b, i) => {
       if (!b) return;
       const s = C.createBufferSource(),
-        f = T.filt('lowpass', [2600, 1500][i], 0.4, T.gain([0.75, 0.5][i], a.g));
+        f = T.filt('lowpass', [3400, 1500][i], 0.4, T.gain([0.9, 0.4][i], a.g));
       s.buffer = b;
       s.loop = true;
       s.connect(f);
       s.start(t, fxr() * b.duration * 0.9);
       a.s.push(s);
     });
-    a.g.gain.setTargetAtTime(0.42, t, 0.9);
+    a.g.gain.setTargetAtTime(0.6, t, 0.9);
+  }
+  /* the sea has the first seconds, then it steps back behind the flute */ if (TM.mu && !a.low) {
+    a.low = 1;
+    a.g.gain.setTargetAtTime(0.34, t + 1, 3);
   }
   /* single sounds from far off */
   const far = (n, g, lp, rate) => {
@@ -1006,24 +1094,24 @@ TM.tune = () => {
     q.connect(T.gain(0.55, m.v));
     m.dry = T.gain(0.8, m.v);
     m.dry.connect(q);
-    m.v.gain.setTargetAtTime(0.5, t, 1.6);
+    m.v.gain.setTargetAtTime(1.9, t, 1.6);
   }
   if (m.d < t - 1) m.d = t + 0.1;
   while (m.d < t + 0.8) {
     /* four strings, one after the other, without end */ [
-      ['tanp_p', 0.14, 1],
-      ['tanp_s', 0.12, 1],
-      ['tanp_s', 0.12, 1.002],
-      ['tanp_S', 0.19, 1],
+      ['tanp_p', 0.42, 1],
+      ['tanp_s', 0.36, 1],
+      ['tanp_s', 0.36, 1.002],
+      ['tanp_S', 0.55, 1],
     ].forEach(([n, g, r], i) => RMUSIC.hit(m.dry, n, m.d + i * 1.3 + fxr() * 0.03, g, r));
     m.d += 5.4;
   }
   if (m.pad < t - 1) m.pad = t + 0.1;
   while (m.pad < t + 0.8) {
     for (const [n, g] of [
-      [-12, 0.03],
-      [-5, 0.024],
-      [4, 0.012],
+      [-12, 0.12],
+      [-5, 0.095],
+      [4, 0.045],
     ])
       RMUSIC.hold(m.dry, 'str', n, m.pad, 9, g, { a: 4, r: 4.5, swell: 0.5 });
     m.pad += 11.5;
@@ -1040,7 +1128,7 @@ TM.tune = () => {
       n,
       at,
       len * beat * 0.97,
-      0.115 * g,
+      0.62 * g,
       Object.assign({ a: near ? 0.07 : 0.16, r: 0.26, swell: len > 2 ? -0.25 : 0 }, near ? { from: m.last } : {}),
     );
     m.last = n;
@@ -1093,7 +1181,16 @@ TM.prep = () => {
   TM.t = TM.st = 0;
   TM.v = null;
   TM.sky(true);
-  if (typeof asset !== 'undefined' && !TM.pack) TM.pack = Promise.resolve(asset('title')).catch(() => null);
+  /* flute and drone are worked out beside the game, so begin now */ if (
+    !window.TESTING &&
+    typeof BANK !== 'undefined' &&
+    !(typeof MUSIC !== 'undefined' && MUSIC.score === 0)
+  )
+    BANK.second();
+  if (typeof asset !== 'undefined' && !TM.pack)
+    TM.pack = asset('title')
+      .then(t => (typeof t === 'string' ? JSON.parse(t) : t))
+      .catch(() => null);
   for (const s of SV.scan()) if (s.best) TM.photoOf(s.best);
   if (document.fonts)
     for (const f of [
@@ -1109,6 +1206,9 @@ TM.prep = () => {
 HOOK.load.push(() => {
   TM.legend();
   if (!TM.words) TM.word(uiLang() === 'en' ? 'en' : 'dv').visible = true;
+});
+HOOK.draw.push(dt => {
+  if (TM.on || (TM.flock && TM.flock.m.visible)) TM.gulls(dt);
 });
 {
   const f = warmUp;
@@ -1171,6 +1271,7 @@ TM.stop = () => {
   TM.sky(false);
   TM.sit(false);
   for (const k in TM.words || {}) TM.words[k].visible = false;
+  if (TM.flock) TM.flock.m.visible = false;
   setTimeout(() => {
     if (TM.on) return;
     for (const n in TM.el) TM.el[n].remove();
@@ -1344,11 +1445,11 @@ TM.leave = go => {
         b.onfinish = () => (w.style.display = 'none');
         setTimeout(() => (w.style.display = 'none'), 2600);
       };
-      /* a few pictures of the street first, then the dark lifts */
+      /* two finished pictures of the street first, then the dark lifts */
       let n = 0;
-      const wait = () => (++n > 4 ? out() : requestAnimationFrame(wait));
+      const wait = () => (++n > 2 ? out() : requestAnimationFrame(wait));
       requestAnimationFrame(wait);
-      setTimeout(out, 1500);
+      setTimeout(out, 900);
     }
   };
   a.onfinish = on;

@@ -7,7 +7,7 @@ const AAI = [
   'Your letter came. The postman read it first, he says you are eating well.',
   'Do not send money. Send a photograph where you smile.',
   'It rained through the roof exactly where your bed used to be. The goat is offended.',
-  'Baba says a taxi is not a tractor, drive slowly. I say drive home.',
+  'A taxi is not a tractor, drive slowly. And once in a while drive to Satara.',
   'I read your letter to the whole lane. Now everybody wants to visit Mumbai for one week.',
   'You wrote that the sea is free. What is the use, can one drink it?',
   'The mangoes are ready. I have sent twelve. If nine arrive, forgive the bus.',
@@ -261,7 +261,7 @@ HOOK.act.push(() => {
     : b.k === 'wall'
       ? { txt: 'Sit on the wall', fn: () => streetSit(b) }
       : b.k === 'post'
-        ? { txt: 'Post a letter to Aai  ·  ₹5', fn: letterHome }
+        ? { txt: 'Post a letter to Aaji  ·  ₹5', fn: letterHome }
         : { txt: 'Weight and fortune  ·  ₹1', fn: () => weighHim(b) };
 });
 HOOK.sim.push(dt => {

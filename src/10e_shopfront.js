@@ -554,7 +554,36 @@ function hangBoards(g, b, k, id, bw, z, arc) {
     g.mtx(null);
     g.pop();
   }
-  if (!arc && b.fl > 1)
+  /* the shops one remembers a street by carry a tall lit sign on the corner, to be read from both ends of the street */ const mk =
+    PLAN.markAt && PLAN.markAt.get(b.i);
+  if (mk && mk.id === id && b.fl > 1) {
+    const sd = b.fg & BF.RL && !(b.fg & BF.RR) ? -1 : 1,
+      x = xc + sd * (span / 2 - 0.12),
+      H2 = Math.min(3.3, (b.fl - 1) * b.fh * 0.85),
+      W2 = 0.64,
+      l = b.st === 3 ? 1.08 : 0.36,
+      y2 = top + 0.3 + H2 / 2,
+      mst = ['neon', 'acr', 'cut', 'acr'][q.sd % 4];
+    g.mat(K.metal, 0x2f3032, 0.5, 0.4);
+    for (const e of [-0.4, 0.4]) g.box(x - 0.02, y2 + e * H2 - 0.02, z, x + 0.02, y2 + e * H2 + 0.02, z + l, 'bf');
+    g.box(x - 0.07, y2 - H2 / 2 - 0.03, z + l - 0.03, x + 0.07, y2 + H2 / 2 + 0.03, z + l + W2 + 0.03);
+    for (const s2 of [-1, 1])
+      put({
+        x: x + s2 * 0.072,
+        y: y2,
+        z: z + l + W2 / 2,
+        dy: (s2 * PI) / 2,
+        w: W2,
+        h: H2,
+        st: mst,
+        rot: 1,
+        as: H2 / W2,
+        sd: id * 31 + 7,
+        light: 1,
+        mode: 1,
+        range: 400,
+      });
+  } else if (!arc && b.fl > 1)
     bladeSign(g, b, id, q, x0 + bw * R.r(-0.46, -0.4), z, top, o => put(Object.assign(o, { light: q.shut ? 0 : o.light })), R);
 }
 const NOBOARD = () => {};
@@ -610,6 +639,13 @@ const washSet = () => {
       tube = g.tube,
       zone = (y0, y1, z1) => y0 > top - 1.24 && y1 < top + 0.03 && z1 < z + 0.8;
     for (let k = 0; k < n; k++) {
+      /* a door or a window between the shops (07ea, 10ea) */ const use = useOf(s0 + k);
+      if (use) {
+        const h = typeof homeFind === 'function' ? homeFind().get(b.i) : null;
+        if (!h || h.bay !== k || f0) houseInRow(g, f, b, -b.w / 2 + (k + 0.5) * bw, bw, z, use, R);
+        /* the shops of a front are counted by their boards (18c): this one has a number too, and is shut for good */ SIGN.shop(0);
+        continue;
+      }
       const id = s0 + k,
         kk = bayCell(id),
         c0 = (kk & 3) + (3 - (kk >> 2)) * 4,
@@ -708,7 +744,7 @@ const washSet = () => {
     g.at(b.x, YB, b.z, b.yaw);
     f.at(b.x, YB, b.z, b.yaw);
     KEEP.set(b.sd + ':' + (b.x | 0), KP);
-    for (let k = 0; k < n; k++) hangBoards(g, b, k, s0 + k, bw, z, arc);
+    for (let k = 0; k < n; k++) if (!useOf(s0 + k)) hangBoards(g, b, k, s0 + k, bw, z, arc);
   };
 }
 /* ---------- nothing of the street stands inside a shop: what a neighbour hung or put down, whose house runs into this one, is folded away when the street cell is ready, and what comes in through a wall is cut off at that wall (walls themselves: 07e). A few milliseconds for each cell, in slices, and nothing afterwards ---------- */
@@ -760,13 +796,30 @@ function outsideRoom(r, P) {
 function* sweepRooms(M, ci, cj, B, cs = CITY.dcs) {
   if (!M || !M.length || !PLAN.hg || !ROOM.on) return;
   const G = PLAN.hg,
-    m = 12,
-    X0 = ci * cs - m,
-    Z0 = cj * cs - m,
-    X1 = X0 + cs + m * 2,
-    Z1 = Z0 + cs + m * 2,
-    C = 2,
-    N = Math.ceil((cs + m * 2) / C),
+    C = 2;
+  let X0 = ci * cs - 12,
+    Z0 = cj * cs - 12,
+    X1 = X0 + cs + 24,
+    Z1 = Z0 + cs + 24;
+  /* the pieces of a long house reach as far as the house does, and a little further */ for (
+    let a = Math.floor((ci * cs) / CITY.dcs);
+    a * CITY.dcs < (ci + 1) * cs;
+    a++
+  )
+    for (let b = Math.floor((cj * cs) / CITY.dcs); b * CITY.dcs < (cj + 1) * cs; b++)
+      for (const i of CITY.byCell.get(a + ',' + b) || []) {
+        const c = Math.abs(Math.cos(MAP.bYaw[i])),
+          s = Math.abs(Math.sin(MAP.bYaw[i])),
+          w = MAP.bw[i] / 2,
+          d = MAP.bd[i] / 2,
+          ex = w * c + d * s + 2,
+          ez = w * s + d * c + 2;
+        X0 = Math.min(X0, MAP.bx[i] - ex);
+        X1 = Math.max(X1, MAP.bx[i] + ex);
+        Z0 = Math.min(Z0, MAP.bz[i] - ez);
+        Z1 = Math.max(Z1, MAP.bz[i] + ez);
+      }
+  const N = Math.ceil(Math.max(X1 - X0, Z1 - Z0) / C),
     occ = new Array(N * N),
     L = [],
     H = new Set();

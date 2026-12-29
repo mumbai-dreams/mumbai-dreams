@@ -487,6 +487,7 @@ function wxHold(k) {
   [WX.kind, WX.sky, WX.target, WX.wind] = w;
   WX.flash = k === 'storm' ? 1 : 0;
 }
+
 {
   let t = 0;
   HOOK.sim.push(dt => {
@@ -882,6 +883,80 @@ function nightMode(v) {
     SND.boot.push(f);
   }
 }
+/* ---------- for hands, nerves and one good ear (Accessibility): one press instead of holding, one instead of many, a point that stays still, the same in both ears ---------- */
+{
+  /* the weapon wheel on foot: a press opens it, the next one takes what is chosen. 19h looks whether the key is down, so that is what is changed for it. In a car the short press belongs to the lights */
+  const W = { on: false, d: false },
+    ri = readInput;
+  readInput = function (dt) {
+    if (!SET.wheelt || PL.on || typeof WHL === 'undefined') {
+      W.on = false;
+      return ri(dt);
+    }
+    const kb = KEY.Tab,
+      pb = PAD.b[4],
+      d = !!kb || (PAD.on && pb > 0.5);
+    if (d && !W.d) W.on = !W.on;
+    W.d = d;
+    if (W.on && !WHL.on && WHL.held > 0.5) W.on = false;
+    KEY.Tab = W.on && !PAD.on;
+    if (PAD.on) PAD.b[4] = W.on ? 1 : 0;
+    try {
+      ri(dt);
+    } finally {
+      KEY.Tab = kb;
+      PAD.b[4] = pb;
+    }
+  };
+  /* an officer's grip, a net: one press is the last of the five. This runs before the key reaches 19i, which does the counting */ HOOK.key.unshift(
+    c => {
+      if (SET.mash && c === 'Space' && !PL.on && GAME.on && !GAME.paused) {
+        if (PL.net > 0) PL.net = Math.min(PL.net, 0.1);
+        else if (WANTED.arrest > 0.05) LAW.struggle = 4;
+      }
+      return false;
+    },
+  );
+  /* a film: a press is enough */ HOOK.draw.push(() => {
+    const C = CINE;
+    if (SET.skipt && C.hold > 0 && C.hold < 1 && C.S && C.S.ph === 1 && !C.ask) C.hold = 1;
+    if (SET.mdot && $('mdot')) $('mdot').classList.toggle('no', typeof AIM !== 'undefined' && AIM.z > 0.25);
+  });
+  /* the jolts of a car belong to the shaking as well */ const uc = updateCamera;
+  updateCamera = function (dt) {
+    const k = SET.shake ?? 1,
+      d = (k < 1 && PL.on && PL.on.D) || null,
+      j = d ? d.jolt : 0;
+    if (d) d.jolt = j * k;
+    try {
+      uc(dt);
+    } finally {
+      if (d) d.jolt = j;
+    }
+  };
+  const e = document.createElement('div'),
+    st = document.createElement('style');
+  e.id = 'mdot';
+  st.textContent =
+    '#mdot{left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000a;display:none}body.mdot_ #mdot{display:block}#mdot.no,body.cine #mdot,body.phc #mdot{visibility:hidden}';
+  document.head.appendChild(st);
+  $('hud').appendChild(e);
+}
+/* everything through one channel before it leaves: nothing is heard on one side only */
+function monoSound(v) {
+  const f = () => {
+    const m = SND.N && SND.N.master;
+    if (!m) return;
+    m.channelCount = SET.mono ? 1 : 2;
+    m.channelCountMode = SET.mono ? 'explicit' : 'max';
+    m.channelInterpretation = 'speakers';
+  };
+  if (SND.ok) f();
+  else if (v && !monoSound.w) {
+    monoSound.w = 1;
+    SND.boot.push(f);
+  }
+}
 /* ---------- applied when it is changed, and once at the start (19p) ---------- */
 Object.assign(SETDO, {
   flash: v => {
@@ -944,6 +1019,8 @@ Object.assign(SETDO, {
   },
   wx: v => wxHold(v),
   night: v => nightMode(v),
+  mono: v => monoSound(v),
+  mdot: v => document.body.classList.toggle('mdot_', !!v),
   hudoff: v => {
     document.body.dataset.off = Array.isArray(v) ? v.join(' ') : '';
   },

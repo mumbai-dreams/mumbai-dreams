@@ -1,5 +1,6 @@
 # Names that build/chk.sh always lists and that are fine. The check on GitHub fails when another one appears.
 # Does your code use something the browser brings along? Add its name here, one a line.
+FileReader
 FontFace
 Node
 Path2D
@@ -10,3 +11,9 @@ Worker
 hpCap
 hpPrint
 playerBodies
+BODYDEBUG
+CANON
+CASEBOARD
+FLAMP
+OPTIC
+looseRows

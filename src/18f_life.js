@@ -396,10 +396,10 @@ const FRIENDS = {
     },
   },
   kaka: {
-    n: 'Kaka',
-    d: 'Tea stall, garage, opinions',
+    n: 'Rustom',
+    d: 'Garage, opinions',
     r: [
-      'Beta, your mother raised you well.',
+      'Dikra, your mother raised you well.',
       'Come by the garage. The next bill is on me, partly.',
       'I am not crying, it is the onion bhaji.',
     ],
@@ -509,7 +509,7 @@ function openBag() {
                   : b.home
                     ? 'For the pot at home'
                     : 'A present',
-          d: b.g ? 'Presents: Sunanda Tai brings better fares, Meera kinder police news, Kaka a cheaper garage bill.' : '',
+          d: b.g ? 'Presents: Sunanda Tai brings better fares, Meera kinder police news, Rustom a cheaper garage bill.' : '',
           buy: () => (b.g ? (openGift(k), undefined) : useBag(k)),
         };
       });

@@ -57,7 +57,7 @@ In the pause menu and on the map only the menu runs, the city stands still.
 
 | Name | What it is |
 |---|---|
-| `PL` | the player: `x`, `y`, `z`, `yaw`, `hp` (health), `st` (stamina), `money`, `on` (the vehicle he sits in, or null) |
+| `PL` | the player: `x`, `y`, `z`, `yaw`, `hp` (health), `st` (stamina), `money`, `on` (the vehicle the player sits in, or null) |
 | `CAM`, `IN`, `KEY`, `MOUSE` | camera, input of this picture, raw keys, mouse |
 | `VEHS`, `newVeh(type, x, z, yaw, options)` | all vehicles near the player |
 | `PEDS`, `newPerson(random, kind, x, y, z, yaw)` | all people near the player |
@@ -69,7 +69,7 @@ In the pause menu and on the map only the menu runs, the city stands still.
 | `DAY`, `WX`, `WIND` | hour, weather, wind |
 | `MAT`, `GU` | shared materials, values all shaders read |
 
-Only what is near the player exists. Vehicles, people and details are made when he comes closer and given back when he leaves. Nothing may be counted on to be there three streets away.
+Only what is near the player exists. Vehicles, people and details are made when the player comes closer and given back when the player leaves. Nothing may be counted on to be there three streets away.
 
 ## Rules that keep it fast and alive
 

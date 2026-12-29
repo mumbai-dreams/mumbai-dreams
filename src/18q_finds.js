@@ -881,7 +881,7 @@ const AWARD = { got: {}, off: false },
     ['fleet', 'Fleet owner', 'ताफा', 'Own six vehicles', () => GARAGE.list.length > 5],
     [
       'tuned',
-      'Kaka’s masterpiece',
+      'Rustom’s masterpiece',
       'उस्तादी',
       'One vehicle with the best of everything',
       () => [GARAGE.own, ...GARAGE.list].some(r => ['eng', 'brk', 'tyr', 'sus'].every(k => (r.up[k] || 0) >= PARTS[k].p.length)),

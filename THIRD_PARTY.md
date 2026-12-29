@@ -8,12 +8,12 @@ Mumbai Dreams is under the [MIT licence](LICENSE). The parts below were made by 
 |---|---|---|---|
 | three.js r170, joined into one file with esbuild from `build/lib.js` | `build/three.bundle.js` | © 2010-2024 three.js authors, [threejs.org](https://threejs.org) | [MIT](LICENSES/three.js-MIT.txt) |
 | Streets, road names, coastline, railway lines | `map/data.json`, the other files in `map/`, `src/00b_raildata.js` | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
-| People: bodies, faces, clothes, their photo textures and their recorded movements | `build/people.json` | Microsoft Rocketbox Avatar Library, © 2020 Microsoft, [github.com/microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | [MIT](LICENSES/Microsoft-Rocketbox-MIT.txt) |
+| People: bodies, faces, clothes, their photo textures and their recorded movements | `build/people.json`; Arjun in `build/pack/hero.json` is shaped out of it by `people/near/` | Microsoft Rocketbox Avatar Library, © 2020 Microsoft, [github.com/microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | [MIT](LICENSES/Microsoft-Rocketbox-MIT.txt) |
 | Dog, cow and goat: the meshes. Their movements were made for this game | `build/animals.json` | the same library | [MIT](LICENSES/Microsoft-Rocketbox-MIT.txt) |
 | Fonts of the menus: Yatra One, Baloo 2, Khand, Barlow Condensed, Teko | `build/fonts.css`; the outlines of the big title letters (Anton, Teko) in `src/19t_title.js` | see the licence file | [SIL Open Font License 1.1](LICENSES/fonts-OFL-1.1.txt) |
 | Fonts of the shop boards: Anton, Bitter, Lora, Comic Relief, Archivo Black, Poppins, Khand | `src/03a_fonts.js` | see the licence file | [SIL Open Font License 1.1](LICENSES/fonts-OFL-1.1.txt) |
 
-The fonts are cut down to the letters the game uses. `build/fonts.py` and `build/fonts_shops.py` do that.
+The fonts are cut down to the letters the game uses. `build/fonts.py`, `build/fonts_title.py` and `build/fonts_shops.py` do that. The cut-down Lora is called "Board Italic" in the game, because its makers reserve the name for the full font.
 
 ### What the map licence means for you
 
@@ -36,7 +36,7 @@ You need none of them to build or play.
 | [Playwright](https://playwright.dev) | takes pictures of the running game (`build/play.js`) | Apache 2.0 |
 | [fontTools](https://github.com/fonttools/fonttools), Brotli, HarfBuzz | cut the fonts down | MIT |
 | [Prettier](https://prettier.io) | formats the source | MIT |
-| [Blender](https://www.blender.org) | modelling scripts in `veh/`, `people/`, `animals/` | GPL. The models made with it are not under the GPL |
+| [Blender](https://www.blender.org) | modelling scripts in `veh/`, `craft/`, `people/`, `animals/` | GPL. The models made with it are not under the GPL |
 | NumPy, Shapely, NetworkX, Matplotlib | scripts in `map/` | BSD, and the Matplotlib licence |
 | OpenCV, Pillow | scripts for textures and pictures | Apache 2.0, MIT-CMU |
 

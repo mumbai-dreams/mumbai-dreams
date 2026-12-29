@@ -84,7 +84,7 @@ You don't need to be an expert, and many tasks need no programming.
 ### Begin in ten minutes
 
 1. Build and start the game with the three commands above.
-2. Open `src/config.js`, change `jump_speed` from `6.6` to `10`, build again, reload the page and press `Space`: he jumps two and a half metres high instead of one. That is all a change needs.
+2. Open `src/config.js`, change `jump_speed` from `6.6` to `10`, build again, reload the page and press `Space`: Arjun jumps two and a half metres high instead of one. That is all a change needs.
 3. Pick something from [the first tasks](docs/FIRST_TASKS.md) or from the [issues marked "good first issue"](https://github.com/mumbai-dreams/mumbai-dreams/labels/good%20first%20issue), and write a comment there that you are on it.
 4. Read [CONTRIBUTING.md](CONTRIBUTING.md) when you want to send it. Questions are welcome in Hindi, Marathi or English.
 
@@ -96,12 +96,12 @@ You don't need to be an expert, and many tasks need no programming.
 | `build/` | the build script, the tests, the packed 3D models, fonts and loading posters |
 | `map/` | the city made from OpenStreetMap, and the scripts that made it |
 | `veh/`, `craft/`, `people/`, `animals/`, `rail/` | the scripts that made the vehicles, helicopter and boats, people, animals and the railway line (Blender and Python) |
-| `.claude/skills/` | about thirty short guides, one for each part of the world: what makes it look and feel real, with numbers and usual mistakes |
+| `.claude/skills/` | more than thirty short guides, one for each part of the world: what makes it look and feel real, with numbers and usual mistakes |
 | `docs/` | [how the code fits together](docs/ARCHITECTURE.md), [how the city is made and how to add to it](docs/WORLD.md), [first tasks](docs/FIRST_TASKS.md) |
 
 ## Who makes it
 
-The project was started by Arunachalam Kalimuthu, who directs it. Nearly all the code so far was written by AI helpers (Claude) under his direction, and that is one more reason why it now needs the eyes, ears and hands of people.
+Arunachalam Kalimuthu started the project and directs it. Nearly all the code so far was written by AI helpers (Claude) under this direction, and that is one more reason why it now needs the eyes, ears and hands of people.
 
 ## Licences
 

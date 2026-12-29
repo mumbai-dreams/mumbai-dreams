@@ -1131,15 +1131,19 @@ function* layDesk(C, o) {
   desk(dx, z, 0, o);
   r.ctr = { x: dx, z, w: 1.2, d: 0.64, yaw: 0, h: 0.76 };
   r.keep.push([dx + 0.05, z - 0.62, 0]);
-  r.que.push([dx - 0.3, z + 0.85, PI], [dx + 0.5, z + 1.0, PI]);
+  const close = z > -1.5;
+  /* a room of two steps: one stands before the desk, no chairs there */ if (close)
+    r.que.push([dx - 0.25, z + 0.7, PI], [dx + 0.45, z + 0.7, PI]);
+  else r.que.push([dx - 0.3, z + 0.85, PI], [dx + 0.5, z + 1.0, PI]);
   yield;
-  for (const u of [-0.32, 0.34]) {
-    C.fr(dx + u, 0, z + 0.68, PI + R.r(-0.15, 0.15));
-    C.b.shade(0.6, 1, 0, 0.8);
-    C.put('chair', 0, 0, 0, { t1: tcol(o.cc || '#c8281c') });
-    r.seats.push([...C.at(0, 0, 0), PI]);
-    C.solid(-0.2, -0.2, 0.2, 0.2, 0.5);
-  }
+  if (!close)
+    for (const u of [-0.32, 0.34]) {
+      C.fr(dx + u, 0, z + 0.68, PI + R.r(-0.15, 0.15));
+      C.b.shade(0.6, 1, 0, 0.8);
+      C.put('chair', 0, 0, 0, { t1: tcol(o.cc || '#c8281c') });
+      r.seats.push([...C.at(0, 0, 0), PI]);
+      C.solid(-0.2, -0.2, 0.2, 0.2, 0.5);
+    }
   /* people wait along the wall */ if (o.wait !== 0) {
     C.fr(sg * (W - 0.34), 0, -1.05, (-sg * PI) / 2);
     C.b.shade(0.6, 1, 0, 0.8);

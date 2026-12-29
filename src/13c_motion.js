@@ -1,8 +1,8 @@
 /* ============================================================
    13c  MOTION: mocap clips blended per person, inverse kinematics for hands and feet, ragdolls for falls
    ============================================================ */
-const WQ = new Float32Array(NB * 4),
-  WP = new Float32Array(NB * 3),
+const WQ = new Float64Array(NB * 4),
+  WP = new Float64Array(NB * 3),
   ADJ = new Array(NB).fill(null),
   RQ = [0, 0, 0, 1],
   RP = [0, 0, 0];

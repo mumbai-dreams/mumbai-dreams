@@ -177,6 +177,23 @@ function roomSpots(r) {
       return hyp(u - q[0], v - q[1]) < 0.8 && v < v1 ? { u, v, yaw: q[2], p: null } : null;
     };
   r.pl = { brow: r.brow.map(fit).filter(Boolean), que: r.que.map(fit).filter(Boolean), seat: [] };
+  /* a small or awkward room: the free square at the counter that is nearest to where one should stand */ if (!r.pl.que.length) {
+    const q0 = r.que[0] || (r.ctr ? [r.ctr.x, r.ctr.z + 0.8, PI] : [0, -0.5, PI]);
+    let b = 1e9,
+      s = null;
+    for (let k = 0; k < N.nx * N.nz; k++) {
+      if (!N.ok[k]) continue;
+      const u = -N.W + ((k % N.nx) + 0.5) * N.C,
+        v = N.V - (Math.floor(k / N.nx) + 0.5) * N.C,
+        d = hyp(u - q0[0], v - q0[1]) + (v > v1 ? 0.6 + v : 0);
+      const e = byDesk(r, u, v, 0.4) ? d : d + 2;
+      if (v < 0.32 && e < b && byDesk(r, u, v)) {
+        b = e;
+        s = { u, v, yaw: q0[2], p: null };
+      }
+    }
+    if (s) r.pl.que.push(s);
+  }
   const lay = (RX[r.k] || RX.general).lay,
     eat = (r.pl.eat = lay === layEat);
   /* a table to eat at, a chair to wait on, the barber's chair */ if (eat || lay === layDesk || lay === laySalon)

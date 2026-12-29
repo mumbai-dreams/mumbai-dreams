@@ -761,7 +761,7 @@ const GOSSIP = [
   'Hit a jeep and they come in jeeps. Give a box of kaju katli and they come for seconds.',
   'My nephew says kick the tyres before buying. The car, not the owner.',
   'The crews fight in turns, like a queue. Watch the arm go back, then block.',
-  'If your engine smokes, take her to Kaka’s garage. If you smoke, go to the chemist.',
+  'If your engine smokes, take her to Rathod Motors. If you smoke, go to the chemist.',
   'A fresh coat of paint and nobody knows the taxi. That is not advice. That is chemistry.',
   'The sea link at night, windows down. That is my whole religion.',
   'Buy a proper map. Somebody in the book bazaar marks the tiffins with small crosses.',

@@ -2930,53 +2930,84 @@ if (typeof prn === 'function') {
 }
 /* ==== game ==== */
 /* ---------- light for a room with a door and a window instead of an open shop front: the shops' own shader (10h) with another idea of where the day comes in ---------- */
-/* rc: openings in the street wall [x0, y0, x1, y1]; gal: a gallery outside (its height, how far it stands out, 1 = there is one) */
-function homeMat(rc, gal) {
+/* rc: openings in the street wall [x0, y0, x1, y1]; gal: a gallery outside (its height, how far it stands out, 1 = there is one). uBo, uBx: up to six bodies that stand in the room (x, z, sin, cos of their turn; half width, half length, height, softness):
+   the floor under them is dark and the sun does not go through them. uLk: the colour of each lamp. uDk: how much of the day gets in at all (a workshop behind closed shutters: nearly none) */
+/* where the sun gets in, as shader text: for the rooms and for the dust in them. own.slots: a function homeSlots(h, p, S) for a shutter with holes */
+const homeSunGL = (own = {}) => `float below(float e,float s,float x){ return 1.-smoothstep(e-s,e+s,x); }
+${own.slots || ''}
+float homeSun(vec3 h,vec3 p,vec3 S,float s){ float a=${own.slots ? 'homeSlots(h,p,S)' : '0.'}; for(int i=0;i<3;i++){ vec4 q=uRc[i]; if(q.x>8.) continue; a=max(a,smoothstep(q.x-s,q.x+s,h.x)*below(q.z,s,h.x)*smoothstep(q.y-s,q.y+s,h.y)*below(q.w,s,h.y)); } if(a<=0.||uGal.z<.1) return a; vec3 g=p+S*((uGal.y-p.z)/S.z); a*=below(uGal.x,s,g.y); if(uGal.z>1.5){ /* an open balcony: the thin sunshade over the door, the low wall, three rails */ g=p+S*((1.30-p.z)/S.z); a*=smoothstep(.42-s,.42+s,g.y); for(int i=0;i<3;i++) a*=1.-.85*below(.022+s*.5,s*.5,abs(g.y-.58-.2*float(i)))*clamp(.022/s,.25,1.); } else if(uGal.z>.5){ /* what the gallery takes away: its roof, its rail, its balusters. Less than a half: only the roof */ a*=1.-smoothstep(.92-s,.92+s,g.y)*below(1.,s,g.y); a*=1.-.9*below(.93,s,g.y)*step(.18,g.y)*below(.075,s,abs(fract(g.x/.2436)-.5)); } return a; }`;
+/* own: { slots, u: more uniforms, lamp3: the third number of aLit is the light of a third lamp } */
+function homeMat(rc, gal, own = {}) {
   const M = MAT.room;
   if (!M || !RM.u) return MAT.kit;
   let fs = M.fragmentShader,
     ok = true;
   const sw = (a, b) => {
-    if (!fs.includes(a)) ok = false;
+    if (!(a.exec ? a.test(fs) : fs.includes(a))) {
+      ok = false;
+      HOME.miss = String(a).slice(0, 60);
+    }
     fs = fs.replace(a, b);
   };
   const R = rc.slice(0, 3);
   while (R.length < 3) R.push([9, 9, 9, 9]);
   sw(
     'vec3 onLamp(',
-    `uniform vec4 uRc[3],uFl[2]; uniform vec3 uGal,uFc[2];
+    `uniform vec4 uRc[3],uFl[2],uBo[6],uBx[6]; uniform vec3 uGal,uFc[2],uLk[2]; uniform float uDk;
+float boxD(vec2 p,int i){ vec2 d=p-uBo[i].xy,q=abs(vec2(d.x*uBo[i].w-d.y*uBo[i].z,d.x*uBo[i].z+d.y*uBo[i].w))-uBx[i].xy; return length(max(q,vec2(0.)))+min(max(q.x,q.y),0.); }
+float boxAo(vec3 p){ float a=1.; for(int i=0;i<6;i++){ vec4 b=uBx[i]; if(b.x<.01||p.y>b.z) continue; a*=1.-(1.-smoothstep(-b.w*.7,b.w,boxD(p.xz,i)))*.84*(1.-clamp(p.y/b.z,0.,1.)); } return a; }
+float boxSun(vec3 p,vec3 S){ float a=1.; if(S.y<.03) return a; for(int i=0;i<6;i++){ vec4 b=uBx[i]; if(b.x<.01) continue; for(int k=0;k<2;k++){ float h=k==0?b.z*1.1:b.z*2.2+.25; if(h<=p.y+.02) continue; float t=(h-p.y)/S.y,s=.02+.02*t; a*=smoothstep(-s,s,boxD(p.xz+S.xz*t,i)); } } return a; }
 vec3 homeO(vec3 p){ float b=1e9; vec3 r=vec3(0.); for(int i=0;i<3;i++){ vec4 q=uRc[i]; if(q.x>8.) continue; vec3 c=vec3(clamp(p.x,mix(q.x,q.z,.2),mix(q.x,q.z,.8)),clamp(p.y,max(mix(q.y,q.w,.2),.4),mix(q.y,q.w,.75)),0.); float d=distance(c,p); if(d<b){ b=d; r=c; } } return r; }
 float homeA(){ float a=0.; for(int i=0;i<3;i++){ vec4 q=uRc[i]; if(q.x<8.) a+=(q.z-q.x)*(q.w-q.y); } return a; }
 float homeIn(vec2 p){ float a=0.; for(int i=0;i<3;i++){ vec4 q=uRc[i]; a=max(a,step(q.x,p.x)*step(p.x,q.z)*step(q.y,p.y)*step(p.y,q.w)); } return a; }
-float homeSun(vec3 h,vec3 p,vec3 S,float s){ float a=0.; for(int i=0;i<3;i++){ vec4 q=uRc[i]; if(q.x>8.) continue; a=max(a,smoothstep(q.x-s,q.x+s,h.x)*smoothstep(q.z+s,q.z-s,h.x)*smoothstep(q.y-s,q.y+s,h.y)*smoothstep(q.w+s,q.w-s,h.y)); } if(uGal.z>1.5&&a>0.){ /* an open balcony: the thin sunshade over the door, the low wall, three rails */ vec3 g=p+S*((uGal.y-p.z)/S.z); a*=smoothstep(uGal.x+s,uGal.x-s,g.y); g=p+S*((1.30-p.z)/S.z); a*=smoothstep(.42-s,.42+s,g.y); for(int i=0;i<3;i++) a*=1.-.85*smoothstep(.022+s,.022,abs(g.y-.58-.2*float(i)))*clamp(.022/s,.25,1.); } else if(uGal.z>.5&&a>0.){ /* what the gallery takes away: its roof, its rail, its balusters */ vec3 g=p+S*((uGal.y-p.z)/S.z); a*=smoothstep(uGal.x+s,uGal.x-s,g.y); a*=1.-smoothstep(.92-s,.92+s,g.y)*smoothstep(1.0+s,1.0-s,g.y); a*=1.-.9*smoothstep(.93+s,.93-s,g.y)*step(.18,g.y)*smoothstep(.075+s,.075-s,abs(fract(g.x/.2436)-.5)); } return a; }
+${homeSunGL(own)}
 vec3 onLamp(`,
   );
   sw(
     'vec3 o=vec3(clamp(vP.x,-vE.x*.6,vE.x*.6),clamp(vP.y,.5,vE.y*.7),0.)-vP; float o2=dot(o,o),A=vE.x*2.*vE.y;',
     'vec3 o=homeO(vP)-vP; float o2=dot(o,o),A=homeA();',
   );
-  sw('m=smoothstep(vE.x,vE.x-s*2.,abs(h.x))*smoothstep(vE.y-.35,vE.y-.35-s*2.,h.y)*step(0.,h.y),', 'm=homeSun(vec3(h,0.),vP,vS,s),');
+  sw(/\bm=[^;]{20,160}step\(0\.,h\.y\),/, 'm=homeSun(vec3(h,0.),vP,vS,s),');
   fs = fs.replace('abs(q.x)<vE.x&&q.y<vE.y', 'homeIn(q.xy)>.5');
   /* small lights of its own: the lamp of the shrine, the gas ring or the television */ sw(
     'amb=lc*(.105+.03*N.y);',
-    'amb=lc*(.105+.03*N.y); for(int i=0;i<2;i++) if(uFl[i].w>0.){ vec3 d=uFl[i].xyz-vP; float q=dot(d,d); E+=uFc[i]*uFl[i].w*(max(dot(N,d*inversesqrt(q+1e-5)),0.)*.8+.2)/(q+.06); amb+=uFc[i]*uFl[i].w*.012; }',
+    'amb=lc*(uLk[0]+uLk[1])*.5*(.105+.03*N.y); for(int i=0;i<2;i++) if(uFl[i].w>0.){ vec3 d=uFl[i].xyz-vP; float q=dot(d,d); E+=uFc[i]*uFl[i].w*(max(dot(N,d*inversesqrt(q+1e-5)),0.)*.8+.2)/(q+.06); amb+=uFc[i]*uFl[i].w*.012; }',
+  );
+  sw('E+=lc*f*(max(nl,0.)', 'E+=lc*uLk[i]*f*(max(nl,0.)');
+  sw('S+=lc*f*nl*min(', 'S+=lc*uLk[i]*f*nl*min(');
+  sw('amb+=uDay*(.030+.07*exp(vP.z*.55));', 'amb+=uDay*(.030+.07*exp(vP.z*.55))*uDk;');
+  sw('el=vS.y/vS.z; m*=smoothstep(vE.z-.10,vE.z+.10,el);', 'el=vS.y/vS.z; m*=smoothstep(vE.z-.10,vE.z+.10,el); if(m>0.) m*=boxSun(vP,vS);');
+  sw('float ao=vLi.x*k_.x*k_.y*k_.z;', 'float ao=vLi.x*k_.x*k_.y*k_.z*boxAo(vP);');
+  /* layer 63: a dirty pane with the day behind it */ sw(
+    'if(!gl_FrontFacing) N=-N;',
+    'if(ly>62.5&&ly<63.5){ mir=0.; ad=uOut*vCol*(.55+.45*texture2D(uNoise,vP.xy*.9).r); alb=vCol*.05; ro=.3; } if(!gl_FrontFacing) N=-N;',
   );
   fs = fs.replace('vCol*em*4.2*uIn', 'vCol*em*4.2*mix(uIn,1.,step(.97,em))');
   let vs = M.vertexShader;
   if (vs.includes('-uTime*(9.+4.*iA.w)*(sp<1.5?1.:.8)'))
     vs = vs.replace('-uTime*(9.+4.*iA.w)*(sp<1.5?1.:.8)', '-uFan').replace('uniform float uTime;', 'uniform float uTime,uFan;');
+  if (own.lamp3) sw('E+=vec3(.86,.95,1.)*vLi.z*1.5*uIn;', 'E+=lc*uLk[1]*vLi.z*vLi.z*4.;');
   if (!ok) {
-    if (!HOME.err++) console.warn('home: the light of the rooms has changed, the plain one is used');
+    if (!HOME.err++) console.warn('home: the light of the rooms has changed, the plain one is used', HOME.miss);
     return M;
   }
-  const u = Object.assign({}, RM.u, {
-    uRc: { value: R.map(q => new THREE.Vector4(...q)) },
-    uGal: { value: new V3(...(gal || [0, 1, 0])) },
-    uIn: { value: 1 },
-    uFan: { value: 0 },
-    uFl: { value: [new THREE.Vector4(), new THREE.Vector4()] },
-    uFc: { value: [new C3(1, 0.5, 0.16), new C3(0.3, 0.45, 1)] },
-  });
+  const u = Object.assign(
+    {},
+    RM.u,
+    {
+      uRc: { value: R.map(q => new THREE.Vector4(...q)) },
+      uGal: { value: new V3(...(gal || [0, 1, 0])) },
+      uIn: { value: 1 },
+      uFan: { value: 0 },
+      uFl: { value: [new THREE.Vector4(), new THREE.Vector4()] },
+      uFc: { value: [new C3(1, 0.5, 0.16), new C3(0.3, 0.45, 1)] },
+      uBo: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
+      uBx: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) },
+      uLk: { value: [new C3(1, 1, 1), new C3(1, 1, 1)] },
+      uDk: { value: 1 },
+    },
+    own.u,
+  );
   return new THREE.ShaderMaterial({ uniforms: u, glslVersion: null, vertexShader: vs, fragmentShader: fs });
 }
 /* ---------- a room of ours: same mesh, same builder as a shop, but kept by us ---------- */
@@ -3029,7 +3060,7 @@ function homeHor(r) {
   return 0.08;
 }
 function* homeBuild(r) {
-  const s = (r.slot = roomSlot()),
+  const s = (r.slot = r.mk ? r.mk() /* a place of its own on the card (18w) */ : roomSlot()),
     b = s.b;
   b.reset();
   s.uv = s.ui = 0;
@@ -3126,7 +3157,15 @@ function* homeBuildPlain(r) {
         return this;
       },
       solid(x0, z0, x1, z1, h = 1.2) {
-        r.solids.push([Math.min(x0, x1), Math.min(z0, z1), Math.max(x0, x1), Math.max(z0, z1), h]);
+        const P = [
+            [x0, z0],
+            [x1, z0],
+            [x1, z1],
+            [x0, z1],
+          ].map(([x, z]) => [g.ox + x * g.cs + z * g.sn, g.oz - x * g.sn + z * g.cs]),
+          X = P.map(p => p[0]),
+          Z = P.map(p => p[1]);
+        r.solids.push([Math.min(...X), Math.min(...Z), Math.max(...X), Math.max(...Z), h]);
       },
       put() {},
       pane() {},
@@ -3643,7 +3682,7 @@ function homeTick(dt) {
     DRY.b[7].set(q[2], q[3], q[4], 1);
   }
   homeLive(n, dt);
-  if (H.nap) napStep(n, dt);
+  if (H.nap && !H.nap.h.own) napStep(H.nap.h, dt);
   if (H.job) {
     H.job.t += dt;
     H.job.step(H.job, dt);
@@ -3882,8 +3921,8 @@ const HPL = {
     };
   updateCamera = function (dt) {
     const v = HOME.view;
-    if (!v || PANEL.on || !HOME.at) {
-      if (v && !HOME.at) HOME.view = null;
+    if (!v || PANEL.on || (!HOME.at && !v.free)) {
+      if (v && !HOME.at && !v.free) HOME.view = null;
       indoor(dt);
       return;
     }
@@ -3925,9 +3964,9 @@ const HPL = {
     }
     hs();
     const r = typeof WALK !== 'undefined' ? WALK.now : homeRoomNow();
-    if (!r || !r.lamps || PL.on || (typeof CINE !== 'undefined' && CINE.on)) return;
+    if (!r || !r.lamps || (PL.on && r.lampK === undefined) || (typeof CINE !== 'undefined' && CINE.on)) return;
     const own = r.k === 'home',
-      k = own && r === (HOME.near && HOME.near.rm) ? (HOME.tb > 0.85 ? 1 : 0) : 1,
+      k = r.lampK !== undefined ? (r.lampK > 0.5 ? 1 : 0) : own && r === (HOME.near && HOME.near.rm) ? (HOME.tb > 0.85 ? 1 : 0) : 1,
       L = r.lamps.filter(q => q && q[3]);
     /* the glow of the walls on faces and clothes. From quality 1 the light probe brings most of it, below that this is all there is */ if (
       TODCUR.fill
@@ -3944,7 +3983,7 @@ const HPL = {
         q.b += c[2] * f + d * 0.25 + t;
       }
     }
-    if (!k || !L.length || !headSpot || !headSpot.visible || PANEL.on || LIFE.torch || GAME.fade) return;
+    if (!k || !L.length || PL.on || !headSpot || !headSpot.visible || PANEL.on || LIFE.torch || GAME.fade) return;
     let b = L[0];
     if (L[1]) {
       const f = q => {
@@ -4105,8 +4144,8 @@ function napStart(h, hours, say) {
     const q = (PL.person.rootQ = new THREE.Quaternion());
     q.setFromAxisAngle(_v1.set(0, 1, 0), y).multiply(new THREE.Quaternion().setFromAxisAngle(_v1.set(1, 0, 0), -PI / 2));
     LIFE.pose = { st: poseOr('lie', 'sit'), p: [p[0], p[1], p[2], y] };
-    H.nap = { t: 0, to, h0: DAY.h, d: window.TESTING ? 0.5 : 5.2, k: 1, lamp: H.lamp };
-    H.view = { p: homePt(h, ...c.nap[0]), l: homePt(h, ...c.nap[1]), f: c.nap[2], cut: 1 };
+    H.nap = { h, t: 0, to, h0: DAY.h, d: window.TESTING ? 0.5 : 5.2, k: 1, lamp: H.lamp };
+    H.view = { p: homePt(h, ...c.nap[0]), l: homePt(h, ...c.nap[1]), f: c.nap[2], cut: 1, free: h.own };
     UI.banner('झोप', say);
   });
 }
@@ -4520,19 +4559,20 @@ function chaiTwo(h) {
 /* friends come when they have time, or say no, and go again. f: who thanks him the way a present would (18f) */
 const GUESTS = {
   kaka: {
-    n: 'Kaka',
+    n: 'Rustom',
     f: 'kaka',
+    cast: 'rustom',
     h: [17.4, 21],
-    no: 'And who minds the stall, beta? After half past five.',
-    sorry: 'Not today. The boiler is sulking and I must sit beside it.',
+    no: 'And who shuts the bays, dikra? After half past five.',
+    sorry: 'Not today. My knees have seen your stairs and said no.',
     yes: 'Tea that I do not have to make? I am already walking.',
-    gone: 'I knocked. Your radio answered. Next time stay for your own tea, beta.',
+    gone: 'I knocked. Your radio answered. Next time stay for your own tea, dikra.',
     L: [
-      ['Kaka', 'So this is what it tastes like on the other side of the counter.'],
-      ['Arjun', 'And? Say it.'],
-      ['Kaka', 'The ginger is shy. But the glass is clean, that is more than my first customer got.'],
-      ['Arjun', 'How is the garage?'],
-      ['Kaka', 'Full of cars whose owners said they only touched the wall. Bring yours, we will not laugh much.'],
+      ['Rustom', 'Thirty years I have looked at this floor from below. So this is the upper side.'],
+      ['Arjun', 'And the tea? Say it.'],
+      ['Rustom', 'The ginger is shy. But the glass is clean, that is more than my first customer got.'],
+      ['Arjun', 'How is the compressor?'],
+      ['Rustom', 'It knocks. So do my knees. Nobody has a belt for those.'],
     ],
   },
   tai: {
@@ -4631,7 +4671,10 @@ function guestIn(h) {
   SND.door();
   mirFade(() => {
     const s = homePt(h, 0, 0, -2),
-      p = typeof CAST !== 'undefined' && CAST.make ? CAST.make(g.k, s[0], s[2], h.yaw) : extra(s[0], s[2], h.yaw, { stay: 1 });
+      p =
+        typeof CAST !== 'undefined' && CAST.make
+          ? CAST.make(G.cast && CAST[G.cast] ? G.cast : g.k, s[0], s[2], h.yaw)
+          : extra(s[0], s[2], h.yaw, { stay: 1 });
     p.keep = p.hold = true;
     p.hp = 1e4;
     if (!PEDS.includes(p)) PEDS.push(p);
@@ -5064,7 +5107,7 @@ const HUSE = {
             SND.clank && SND.clank(0.05);
             if (HOME.bell !== HOME.day) {
               HOME.bell = HOME.day;
-              UI.toast('A small flame. Aai and Baba look on from the frame');
+              UI.toast('A small flame. Baba looks on from the frame');
             }
           },
           0.5,

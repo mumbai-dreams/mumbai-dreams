@@ -154,7 +154,19 @@ function bizRows(b, s) {
         book: 'Bought ' + s.name,
         d: 'With shelves, scales, two fans and a keeper who has seen everything. The name stays on the board.',
         buy: () => {
-          BIZ.own[b.id] = { lv: 0, st: Math.round(b.d * 1.2), hands: 0, pf: 1, cash: 0, rep: 50, live: 0, pay: 1, log: [], paid: b.p };
+          BIZ.own[b.id] = {
+            k: b.k,
+            lv: 0,
+            st: Math.round(b.d * 1.2),
+            hands: 0,
+            pf: 1,
+            cash: 0,
+            rep: 50,
+            live: 0,
+            pay: 1,
+            log: [],
+            paid: b.p,
+          };
           saveSoon();
           return 'Congratulations, seth! Sit. No, on this side.';
         },
@@ -357,19 +369,25 @@ HOOK.save.biz = {
     bizMoved();
   },
 };
-/* an older game may own a shop that is not on the list any more, because its door cannot be reached: then the papers are for the one of the same trade that is */
+/* a saved game knows its shops by trade, not by door: the doors get other numbers whenever the city is planned anew. Older games did not write the trade down; there the price that was paid tells it */
+const bizTrade = o =>
+  o.k ||
+  (BIZT.find(
+    ([, , , p]) => p + [0.22, 0.3, 0.42].slice(0, o.lv || 0).reduce((a, f) => a + Math.round((p * f) / 100) * 100, 0) === o.paid,
+  ) || [])[0];
 function bizMoved() {
   if (!PLAN.n) return;
-  const L = bizList();
+  const L = bizList(),
+    N = {};
   for (const id of Object.keys(BIZ.own)) {
-    if (L.some(b => b.id === +id)) continue;
-    const t = TRADES[PLAN.t[+id]],
-      b = t && L.find(b => b.k === t.k);
-    if (b && !BIZ.own[b.id]) {
-      BIZ.own[b.id] = BIZ.own[id];
-      delete BIZ.own[id];
-    }
+    const o = BIZ.own[id],
+      k = bizTrade(o),
+      b = L.find(b => b.k === k),
+      to = b && !N[b.id] ? b.id : id;
+    if (b) o.k = b.k;
+    N[to] = o;
   }
+  BIZ.own = N;
 }
 KHATA.keep.push({
   get: () => JSON.stringify(BIZ.own),

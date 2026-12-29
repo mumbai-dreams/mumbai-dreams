@@ -1,6 +1,6 @@
 /* ============================================================
-   18j  KAKA'S GARAGE: repairs, a new coat of paint, better parts, fittings that suit a Mumbai car, second-hand vehicles
-        for sale or rent, and room for your own. A lean-to of corrugated sheet on the pavement, the way half the city's garages are
+   18j  THE GARAGE: repairs, a new coat of paint, better parts, fittings that suit a Mumbai car, second-hand vehicles, and room for your own. All of it happens at Rathod Motors,
+        his father's workshop (the house: 09f, the room: 18w). Two lean-tos of corrugated sheet in Kalbadevi and Colaba belong to other people: a quick repair, a coat of paint, a car for rent
    ============================================================ */
 /* list: the vehicles he owns. A record outlives the vehicle in the street: r.v is the one outside at the moment, if any.
    own: Arjun's first taxi, which is always his */
@@ -14,9 +14,35 @@ const GARAGE = {
   back: null,
   rent: null,
 };
+/* own: the bench is his, the hands are his, he only pays for the parts. spots: where a vehicle can stand [u, v, yaw of the house], the first free one counts; long ones wait at the kerb */
 const GPLACE = [
-  { n: 'Kaka’s Garage', sub: 'Kalbadevi', x: 575.2, z: -1668.6, yaw: 0.231, spot: [4.35, 1.571] },
-  { n: 'Kaka’s Garage', sub: 'Colaba Causeway', x: 607.4, z: 1468.3, yaw: 1.05, spot: [8.2, 0] },
+  {
+    n: 'Dinkar’s Auto Works',
+    sub: 'Kalbadevi',
+    dev: 'दिनकर ऑटो वर्क्स',
+    who: 'Dinkar',
+    x: 575.2,
+    z: -1668.6,
+    yaw: 0.231,
+    spot: [4.35, 1.571],
+  },
+  { n: 'Anton’s Garage', sub: 'Colaba Causeway', dev: 'अँटनचं गॅरेज', who: 'Anton', x: 607.4, z: 1468.3, yaw: 1.05, spot: [8.2, 0] },
+  {
+    n: 'Rathod Motors',
+    sub: 'Dhobi Talao',
+    dev: 'राठोड मोटर्स',
+    own: 1,
+    x: rtW(0.8, 0.8)[0],
+    z: rtW(0.8, 0.8)[1],
+    yaw: RTH.yaw,
+    spot: [5.3, 1.571],
+    spots: [
+      [2.75, -4.7, 0],
+      [-1.25, -3.1, 0],
+      [2.75, 1.75, 0],
+      [-1.25, 1.75, 0],
+    ],
+  },
 ];
 /* second-hand: [name, price, standing needed, how much the boot takes, a word about it] */
 const LOT = {
@@ -34,7 +60,7 @@ const LOT = {
     48000,
     5,
     26,
-    'Leather, silence, and a clock that costs more than your taxi. Kaka washes his hands before he touches it.',
+    'Leather, silence, and a clock that costs more than your taxi. Rustom washes his hands before he touches it.',
   ],
   delivery: ['Delivery bike', 3600, 0, 10, 'Comes with the bag. The smell of biryani is free.'],
   ambulance: ['Retired ambulance', 14500, 3, 60, 'She has seen everything. Please do not use the siren to buy milk.'],
@@ -43,7 +69,7 @@ const LOT = {
   mini: ['Mini goods carrier', 11500, 1, 46, 'Small lorry, large promises.'],
   ttvan: ['Tempo Traveller', 21000, 2, 40, 'Sixteen seats, thirty-one relatives.'],
   tanker: ['Water tanker', 30000, 3, 20, 'In April the whole building waves at you.'],
-  bus: ['Double-decker bus', 60000, 5, 90, 'Please do not ask how Kaka got it. He also does not know.'],
+  bus: ['Double-decker bus', 60000, 5, 90, 'Please do not ask how Rustom got it. He also does not know.'],
 };
 const RENTAL = { bike: 120, auto: 180, hatch: 320, sedan: 480 },
   RENT_T = 720;
@@ -76,7 +102,7 @@ const PARTS = {
     pic: 'piston',
     p: [900, 1900, 3600],
     d: 'More pull and a higher top speed. Also more opinions from the exhaust.',
-    s: ['Rebored and cleaned', 'Bigger carburettor', 'Kaka’s secret'],
+    s: ['Rebored and cleaned', 'Bigger carburettor', 'Rustom’s secret'],
   },
   brk: {
     n: 'Brakes',
@@ -1033,7 +1059,9 @@ HOOK.draw.push(fitDraw);
 const recOf = v => (!v || v.rec === undefined ? null : v.rec === 0 ? GARAGE.own : GARAGE.list.find(r => r.id === v.rec) || null),
   slots = () => (rankI() >= 3 ? 8 : 6),
   plain = n => n.replace(/^Kaali-Peeli /, ''),
-  cut = p => Math.max(5, Math.round((p * (rankI() >= 2 ? 0.9 : 1)) / 5) * 5);
+  fair = p => Math.max(5, Math.round((p * (rankI() >= 2 ? 0.9 : 1)) / 5) * 5),
+  /* at his own bench he only pays for the parts */ cut = p => fair(p * (GARAGE.at && GARAGE.at.own ? 0.7 : 1)),
+  rWho = () => (GARAGE.at && !GARAGE.at.own ? GARAGE.at.who : RATHOD.man && RATHOD.man('rustom') ? 'Rustom' : 'Arjun');
 /* number plate and wear hang on the vehicle's number; owned ones get their own, above any the street will ever use */
 const newVid = () => {
   let i = 0;
@@ -1062,6 +1090,16 @@ function dressVeh(v, r) {
 }
 /* where a vehicle comes to stand; beside it when somebody's own car is there already */
 const spotOf = (P, len = 2.1) => {
+  if (P.spots && len < 2.7)
+    for (const [u, v, a] of P.spots) {
+      if (v < 0 && (RATHOD.sh[u < 0.75 ? 0 : 1].k < 0.9 || (u > 1 && RATHOD.st.rani < 2))) continue;
+      const [x, z] = rtW(u, v);
+      let ok = true;
+      vehiclesNear(x, z, 3.6, q => {
+        if (!q.gone && (q === PL.on || q.keep) && q !== GARAGE.pv) ok = false;
+      });
+      if (ok) return [x, z, P.yaw + a];
+    }
   const s = Math.sin(P.yaw),
     c = Math.cos(P.yaw),
     side = P.spot[1] ? 5.4 : 3.1;
@@ -1136,6 +1174,10 @@ function garageIn(v) {
 /* the phone: Bunty brings it to you */
 function garageSend(r) {
   if (r.v && r.v === PL.on) return;
+  if (!r.id && RATHOD.st.rani < 2) {
+    UI.toast('Rani does not run yet');
+    return;
+  }
   if (r.v && !r.v.gone) {
     r.v.gone = true;
     r.v.keep = false;
@@ -1197,7 +1239,8 @@ HOOK.sim.push(dt => {
     }
   }
   GPLACE.forEach((P, i) => {
-    const d = hyp(P.x - PL.x, P.z - PL.z);
+    if (P.own) return;
+    /* has its own house and its own people */ const d = hyp(P.x - PL.x, P.z - PL.z);
     if (d < 320 && !P.done) {
       P.done = true;
       garageShed(P);
@@ -1227,6 +1270,7 @@ HOOK.sim.push(dt => {
         p.hold = p.keep = true;
         p.hp = 60;
         p.kaka = j;
+        p.name = j ? 'Bala' : P.who;
         p.brain = menBrain;
         p.home = [X, Z, P.yaw + a];
         PEDS.push(p);
@@ -1241,7 +1285,7 @@ HOOK.sim.push(dt => {
     }
   });
 });
-/* Kaka and Bunty: they work, they look up when you come, and they never start a fight */
+/* the mechanic and his helper: they work, they look up when you come, and they never start a fight */
 function menBrain(p, dt) {
   if (p.st === 'down') return;
   const d = hyp(PL.x - p.x, PL.z - p.z),
@@ -1288,18 +1332,19 @@ function shakeOff() {
 }
 /* ---------- the counter: one panel, tabs for each kind of work, the vehicle itself in the picture ---------- */
 const KAKA = {
-    0: [
-      'Come, come. Mind the oil. No, the other oil.',
+    own: [
+      'Come, dikra. Mind the oil. No, the other oil.',
       'What did you do to her this time?',
       'I heard you from two signals away. That is not a compliment.',
       'Tea first, then engine. The order is important.',
     ],
-    1: [
-      'Kaka is at Kalbadevi. I am the brains here.',
-      'Boss! New sound, new colour, new life?',
-      'Colaba prices are Kalbadevi prices plus sea view.',
+    quick: [
+      'Quick job? We only do quick jobs.',
+      'New sound, new colour, new life?',
       'I can fix it. I can fix anything. Mostly.',
+      'Ten minutes. Bombay minutes.',
     ],
+    alone: ['The bench is free. So am I.', 'What is she telling me today?', 'Baba’s spanner, my hands. Let us see.'],
   },
   DONE_ = [
     'There. Do not touch the wet part.',
@@ -1324,13 +1369,18 @@ function garageOpen(P, tab) {
     v = PL.on,
     i = GPLACE.indexOf(P);
   if (GAME.fade || (PANEL.on && !PANEL.o.garage)) return;
+  if (P.own && !RATHOD.st.power) {
+    UI.toast('No current, no work. The main switch comes first');
+    SND.jingle('fail');
+    return;
+  }
   if (v && copsWatch()) {
     UI.toast('Not while the police are looking. Lose them first.');
     SND.jingle('fail');
     return;
   }
   if (v && (v.S.hl > 6 || v.type === 'police')) {
-    UI.toast(v.type === 'police' ? 'Kaka will not even look at that one' : 'That will not fit');
+    UI.toast(v.type === 'police' ? 'Nobody here will even look at that one' : 'That will not fit');
     return;
   }
   G.at = P;
@@ -1344,27 +1394,29 @@ function garageOpen(P, tab) {
   if (v)
     T.push(
       { n: 'Mend', rows: () => rowsMend(v) },
-      ...(v.S.cycle
-        ? [{ n: 'Parts', rows: () => rowsParts(v) }]
-        : [
-            { n: 'Paint', rows: () => rowsPaint(v) },
+      ...(v.S.cycle || (P.own && !RATHOD.st.comp) ? [] : [{ n: 'Paint', rows: () => rowsPaint(v) }]),
+      ...(P.own
+        ? [
             { n: 'Parts', rows: () => rowsParts(v) },
-            { n: 'Horn', rows: () => rowsHorn(v) },
-          ]),
-      { n: 'Extras', rows: () => rowsFits(v) },
+            ...(v.S.cycle ? [] : [{ n: 'Horn', rows: () => rowsHorn(v) }]),
+            { n: 'Extras', rows: () => rowsFits(v) },
+          ]
+        : []),
     );
-  if (!busy) T.push({ n: 'Mine', rows: rowsMine });
-  if (!busy && !v) T.push({ n: 'Second-hand', rows: rowsLot }, { n: 'Rent', rows: rowsRent });
+  if (!busy && P.own) T.push({ n: 'Mine', rows: rowsMine });
+  if (!busy && !v) T.push(...(P.own ? [{ n: 'Second-hand', rows: rowsLot }] : [{ n: 'Rent', rows: rowsRent }]));
   if (!T.length) {
     UI.toast('Finish the job first, then we talk engines');
     return;
   }
+  const man = P.own && typeof RATHOD.man === 'function' && RATHOD.man('rustom'),
+    says = KAKA[!P.own ? 'quick' : man ? 'own' : 'alone'];
   openPanel({
     garage: 1,
     title: P.n + ', ' + P.sub,
-    dev: 'काकाचं गॅरेज',
-    who: i ? 'Bunty' : 'Kaka',
-    line: KAKA[i ? 1 : 0][Math.floor(rng() * 4)],
+    dev: P.dev,
+    who: P.own ? (man ? 'Rustom' : 'Arjun') : P.who,
+    line: says[Math.floor(rng() * says.length)],
     tabs: T,
     tab: tab
       ? Math.max(
@@ -1375,7 +1427,7 @@ function garageOpen(P, tab) {
     verb: 'Do it',
     turn: 1,
     noItem: 1,
-    foot: rankI() >= 2 ? 'Ten per cent off for a regular.' : 'Everything is fixed here except the price.',
+    foot: P.own ? 'His own hands: only the parts cost money.' : 'Everything is fixed here except the price.',
     cam: garageCam,
     bars: garageBars,
     look: garageLook,
@@ -1460,6 +1512,13 @@ const garageCam = () => {
   const P = G.at,
     s = Math.sin(P.yaw),
     c = Math.cos(P.yaw);
+  if (P.own) {
+    const q = (u, y, v) => {
+      const [x, z] = rtW(u, v);
+      return [x, CURB + y, z];
+    };
+    return { p: q(5.6, 1.75, -1.6), l: q(-0.6, 0.9, -5.2), f: 58 };
+  }
   return camAt(P.x + s * 1.6, CURB + 1.45, P.z + c * 1.6, P.yaw + 0.3, 5.6, 0.06, 0.3, 46);
 };
 const garageBars = r => {
@@ -1484,7 +1543,7 @@ function rowsMend(v) {
         n: fine ? 'Nothing to mend' : 'Full repair',
         s: fine
           ? 'She purrs. Leave her alone.'
-          : 'Dents, glass, lamps, engine. ' + (half ? 'Half price with Kaka’s coupon' : 'She is at ' + Math.round(v.hp) + ' per cent'),
+          : 'Dents, glass, lamps, engine. ' + (half ? 'Half price with Rustom’s coupon' : 'She is at ' + Math.round(v.hp) + ' per cent'),
         pic: 'it_rod',
         stats: 1,
         p: fine ? 0 : cut(half ? full * 0.5 : full),
@@ -1512,7 +1571,7 @@ function rowsMend(v) {
     },
   });
   if (!r && LOT[v.type] && !G.rent) {
-    const p = cut(LOT[v.type][1] * 0.6),
+    const p = fair(LOT[v.type][1] * 0.6),
       full_ = G.list.length >= slots();
     L.push({
       n: 'Settle with the owner',
@@ -1520,7 +1579,7 @@ function rowsMend(v) {
       pic: 'cards',
       p,
       book: 'Bought: ' + nm,
-      d: 'Kaka finds the owner, you pay a fair price, everybody drinks tea. After that you can keep her here and fit better parts.',
+      d: 'Rustom finds the owner, you pay a fair price, everybody drinks tea. After that you can keep her here and fit better parts.',
       off: () =>
         full_
           ? 'No room: ' + slots() + ' vehicles is the limit'
@@ -1561,7 +1620,10 @@ function rowsMend(v) {
             if (!r.id) GAME.taxi = null;
             const s = Math.sin(P.yaw),
               c = Math.cos(P.yaw);
-            placePlayer(P.x + s * 3.6 + c * 0.6, P.z + c * 3.6 - s * 0.6, P.yaw);
+            if (P.own) {
+              const [x, z] = rtW(6.6, -4.1);
+              placePlayer(x, z, P.yaw + 2.4);
+            } else placePlayer(P.x + s * 3.6 + c * 0.6, P.z + c * 3.6 - s * 0.6, P.yaw);
           },
           'आराम',
           nm + ' is in the garage',
@@ -1808,10 +1870,10 @@ function rowsFits(v) {
             if (s === 1) {
               f[k] = 2;
               v.fit = GARAGE.back.fit = f;
-              panelSay('Kaka', 'Off it comes. It stays in your box.');
+              panelSay(rWho(), 'Off it comes. It stays in the box.');
             } else {
               put();
-              panelSay('Kaka', 'On again. Make up your mind, beta.');
+              panelSay(rWho(), 'On again. Now make up your mind.');
             }
             SND.step(0.5);
           },
@@ -1829,7 +1891,7 @@ const whereIs = r =>
   r.v && r.v === PL.on
     ? 'You are sitting in it'
     : r.wreck
-      ? 'Wrecked. Kaka can tow her home'
+      ? 'Wrecked. Rustom can tow her home'
       : r.v && !r.v.gone
         ? 'Parked ' + Math.round(hyp(r.v.x - PL.x, r.v.z - PL.z)) + ' m from here'
         : 'In the garage, ' + r.hp + ' per cent';
@@ -1838,8 +1900,9 @@ function rowsMine() {
     L = [G.own, ...G.list];
   return [
     ...L.map(r => ({
-      n: r.id ? r.n : 'Your first taxi',
-      s: whereIs(r),
+      n: r.id ? r.n : 'Rani, his father’s taxi',
+      s: !r.id && RATHOD.st.rani < 2 ? 'She does not run yet' : whereIs(r),
+      off: () => (!r.id && RATHOD.st.rani < 2 ? 'She has to be mended first' : ''),
       sw: r.c
         ? linHex(r.c.map(v => (coatK(r.c) ? v - 2 * coatK(r.c) : v)))
         : r.t === 'taxi'
@@ -1928,7 +1991,7 @@ function garageCar(r) {
         ? {
             n: 'Sell her',
             sure: 1,
-            s: Object.keys(r.boot).length ? 'Empty the boot first' : 'Kaka knows somebody',
+            s: Object.keys(r.boot).length ? 'Empty the boot first' : 'Rustom knows somebody',
             pic: 'cards',
             p: -valueOf(r),
             book: 'Sold: ' + r.n,
@@ -1950,9 +2013,9 @@ function garageCar(r) {
     ].filter(Boolean);
   openPanel({
     garage: 1,
-    title: r.id ? r.n : 'Your first taxi',
+    title: r.id ? r.n : 'Rani',
     dev: 'गाडी',
-    who: 'Kaka',
+    who: rWho(),
     line: r.wreck ? 'Oh. Oh no.' : here ? 'She is not here, you know. She is out.' : 'Under the blue sheet, second from the left.',
     rows,
     verb: 'Do it',
@@ -2030,7 +2093,7 @@ function rowsLot() {
             ? 'linear-gradient(#ffd23c 40%,#1f7a3f 40%)'
             : linHex(srgb(PAINTS[t] ? PAINTS[t][0] : '#999999')),
       d: q[4],
-      p: cut(q[1]),
+      p: fair(q[1]),
       lot: t,
       vid: (lotVid[t] = lotVid[t] || newVid()),
       stats: 1,
@@ -2089,6 +2152,13 @@ function rowsRent() {
 /* ---------- prompts ---------- */
 const garageNear = () => {
   for (const P of GPLACE) {
+    if (P.own) {
+      /* behind the wheel: in a bay or on the forecourt. On foot the bench is the place (18w) */ const v = PL.on;
+      if (!v || !(RATHOD.near < 24)) continue;
+      const [a, b] = rtL(v.x, v.z);
+      if (a > -3.1 && a < 4.7 && b < 2.6 && b > -9 && RATHOD.sh[a < 0.75 ? 0 : 1].k > 0.5) return P;
+      continue;
+    }
     const dx = PL.x - P.x,
       dz = PL.z - P.z;
     if (Math.abs(dx) + Math.abs(dz) > 26) continue;
@@ -2103,7 +2173,7 @@ const garageNear = () => {
 const garageAct = () => {
   const P = garageNear();
   if (!P || (PL.on && Math.abs(PL.on.v || 0) > 3.2)) return null;
-  return { txt: 'Kaka’s garage', fn: () => garageOpen(P) };
+  return { txt: P.own ? 'Mend, paint, parts' : P.n, fn: () => garageOpen(P) };
 };
 garageAct.first = true;
 HOOK.act.push(garageAct);
@@ -2407,9 +2477,9 @@ function garageShed(P) {
   q.textBaseline = 'middle';
   q.fillStyle = '#ffd23c';
   q.font = '400 82px "Yatra One"';
-  q.fillText('काकाचं गॅरेज', 330, 82);
+  q.fillText(P.dev, 330, 82);
   q.font = '700 46px "Khand"';
-  q.fillText('KAKA’S GARAGE', 330, 146);
+  q.fillText(P.n.toUpperCase(), 330, 146);
   q.fillStyle = '#e8452e';
   q.beginPath();
   q.arc(830, 96, 62, 0, TAU);

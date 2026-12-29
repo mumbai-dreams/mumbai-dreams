@@ -59,6 +59,8 @@ function letLoose() {
   PL.act = null;
   PL.jp = null;
   PL.piv = null;
+  PL.sq = null;
+  PL.push = 0;
   PL.ghost = 0;
   PL.held && freeHeld();
   const b = bodyOf(PL.person);
@@ -279,17 +281,139 @@ const keepDeck = v => {
   const l = vLoc(q, PL.x, PL.z);
   PL.deck = { v: q, x: l[0], z: l[1], yaw: q.yaw, y: q.y0 };
 };
+/* ---------- a wall in the way: he looks where he is going. Slanting towards it he runs along it, a post or a corner he goes round, straight at a wall he stops in time and lays
+   his hands on it, and a gap too narrow for his shoulders he takes sideways ---------- */
+const WALLP = { x: 0, z: 0 },
+  GAPR = 0.185;
+/* asked with himself, not with a stand-in: shop doors and the door at home are open for him only (18p, 18t) */ const wallHit = (
+  x,
+  z,
+  r,
+) => {
+  const X = PL.x,
+    Z = PL.z;
+  PL.x = x;
+  PL.z = z;
+  const h = pushOut(PL, r);
+  WALLP.x = PL.x - x;
+  WALLP.z = PL.z - z;
+  PL.x = X;
+  PL.z = Z;
+  return h ? Math.max(1e-6, hyp(WALLP.x, WALLP.z)) : 0;
+};
+const wayFree = (ux, uz, o, r) => {
+  const X = PL.x + uz * o,
+    Z = PL.z - ux * o;
+  return (
+    !wallHit(X + ux * 0.24, Z + uz * 0.24, r) && !wallHit(X + ux * 0.52, Z + uz * 0.52, r) && !wallHit(X + ux * 0.82, Z + uz * 0.82, r)
+  );
+};
+function wallWish(w, dt) {
+  const q = PL.sq;
+  if (q) {
+    /* shoulder first until he is through */ if (wallHit(PL.x, PL.z, 0.285)) q.t = 0.15;
+    else if ((q.t -= dt) < 0) PL.sq = null;
+    if (PL.air) PL.sq = null;
+  }
+  if (!(w.l > 0.1) || PL.air || PL.held || PL.block || PL.act) {
+    PL.push = 0;
+    return w;
+  }
+  const sp = hyp(PL.vx, PL.vz),
+    ux = w.x / w.l,
+    uz = w.z / w.l,
+    go = (x, z, k) => {
+      const l = hyp(x, z) || 1,
+        m = w.l * k;
+      PL.push = 0;
+      return { l: m, x: (x / l) * m, z: (z / l) * m };
+    };
+  if (PL.sq) return go(ux + uz * PL.sq.o * 2, uz - ux * PL.sq.o * 2, 1);
+  const D = 0.08 + sp * 0.13;
+  let nx = 0,
+    nz = 0,
+    at = -1,
+    a0 = -1;
+  for (const d of sp > 2 ? [0.06, D * 0.5, D] : [0.06, 0.24]) {
+    const h = wallHit(PL.x + ux * d, PL.z + uz * d, 0.3);
+    if (h && h <= 0.002 && a0 < 0) a0 = d;
+    if (h > 0.002) {
+      const l = hyp(WALLP.x, WALLP.z) || 1;
+      nx = WALLP.x / l;
+      nz = WALLP.z / l;
+      at = d;
+      break;
+    }
+  }
+  /* jambs on both sides push each other's answer away: a gap just too narrow for him */ const tight = () =>
+    !wayFree(ux, uz, 0, 0.285) && !wayFree(ux, uz, 0.12, 0.285) && !wayFree(ux, uz, -0.12, 0.285);
+  if (at < 0 && a0 >= 0 && a0 < 0.3 && tight()) at = a0;
+  /* nobody runs with his elbow on the wall */ if (at < 0) {
+    if (sp > 2.2 && wallHit(PL.x, PL.z, 0.4) > 0.005) {
+      const x = WALLP.x,
+        z = WALLP.z;
+      if (ux * x + uz * z < 0.03) return go(ux + x * 2.4, uz + z * 2.4, 1);
+    }
+    PL.push = 0;
+    return w;
+  }
+  const into = -(ux * nx + uz * nz);
+  if (into < 0.06 && !(at < 0.3 && tight())) {
+    PL.push = 0;
+    return w;
+  }
+  if (into < (PL.push > 0 ? 0.76 : 0.85) && into >= 0.06) {
+    const k = at < 0.1 ? 1 : 1 - (0.5 * (at - 0.06)) / D,
+      tx = ux + nx * into,
+      tz = uz + nz * into,
+      tl = hyp(tx, tz) || 1;
+    return go(lerp(ux, tx / tl + nx * 0.1, k), lerp(uz, tz / tl + nz * 0.1, k), lerp(1, 0.35 + 0.65 * tl, k));
+  }
+  /* straight at it: is there a way round, a hand's breadth to the left or right? */ const s = PL.rnd || 1;
+  for (const o of [0.15, 0.3, 0.45])
+    for (const e of [s, -s])
+      if (wayFree(ux, uz, o * e, 0.29) && !wallHit(PL.x + uz * o * e * 0.5, PL.z - ux * o * e * 0.5, 0.27)) {
+        PL.rnd = e;
+        return go(ux * 0.42 + uz * o * e, uz * 0.42 - ux * o * e, 0.9);
+      }
+  if (at < 0.3)
+    for (const o of [0, 0.07, -0.07, 0.14, -0.14, 0.21, -0.21])
+      if (wayFree(ux, uz, o, GAPR)) {
+        PL.sq = { t: 0.4, s: PL.sqs || 1, o, a: undefined };
+        return go(ux + uz * o * 2, uz - ux * o * 2, 1);
+      }
+  PL.push = (PL.push || 0) + dt;
+  if (at < 0.3) PL.yaw = dampA(PL.yaw, nx || nz ? Math.atan2(-nx, -nz) : Math.atan2(ux, uz), 9, dt);
+  const l = at < 0.1 ? 0 : clamp(((at - 0.04) * 5) / tune.walk_speed, 0.2, 1) * (IN.run ? tune.walk_speed / tune.run_speed : 1),
+    m = Math.min(w.l, l);
+  return { l: m, x: ux * m, z: uz * m };
+}
+/* standing up needs room above the head */
+const lowRoof = () => {
+  for (const i of fineAt(PL.x, PL.z)) {
+    const u = SOLID.b[i] || 0;
+    if (u > PL.y + 0.9 && u < PL.y + 1.6 && SOLID.h[i] > u && circleSolid(PL.x, PL.z, 0.16, i)) return true;
+  }
+  return false;
+};
 function footMove(dt, w, p, b) {
+  w = wallWish(w, dt);
   const act = PL.act,
     two = PL.item && IT[PL.item].two,
     tired = PL.st < 4;
   PL.block = IN.block && !act && !PL.air && !two;
   PL.blockT = PL.block ? PL.blockT + dt : 0;
-  if (PL.low && ((IN.run && w.l > 0.1) || PL.block)) PL.low = false;
+  if (PL.low && ((IN.run && w.l > 0.1) || PL.block) && !lowRoof()) PL.low = false;
+  else if (!PL.low && !PL.air && lowRoof()) PL.low = true;
   let want = w.l > 0.1 ? (IN.run && !tired ? tune.run_speed : tune.walk_speed) * w.l : 0;
   if (PL.block) want = Math.min(want, 1.9);
   if (PL.held) want = Math.min(want, 1.25);
   if (PL.low) want = Math.min(want, 1.55);
+  if (PL.sq) want = Math.min(want, 1.15);
+  /* uphill and up the stairs is slower */ if (b.gv && PL.sp > 0.5) {
+    const k = clamp(b.gv / PL.sp, -0.6, 0.6);
+    want *= k > 0 ? 1 - 0.38 * k : 1 + 0.2 * k;
+  }
   if (act) want *= act.free ?? 0.12;
   if (two) want = Math.min(want, 2.6 + (IN.run ? 1.2 : 0));
   if (PL.hp < 22) want = Math.min(want, 4.2);
@@ -313,7 +437,7 @@ function footMove(dt, w, p, b) {
   const has = w.l > 0.1,
     ty = has ? Math.atan2(w.x, w.z) : PL.yaw,
     foe = PL.block || PL.fightT > 0 ? fightFoe(PL.block ? 7 : 4.2) : null,
-    strafe = PL.block || !!PL.held;
+    strafe = PL.block || !!PL.held || !!PL.sq;
   let ax = 0,
     yr0 = PL.yr;
   if (PL.air) {
@@ -338,7 +462,12 @@ function footMove(dt, w, p, b) {
     if (act.tg && act.tg.st !== 'down' && act.t < act.hit) PL.yaw = dampA(PL.yaw, Math.atan2(act.tg.x - PL.x, act.tg.z - PL.z), 18, dt);
     PL.yr = 0;
   } else if (strafe) {
-    /* guard up: face him, feet go anywhere */ const fy = foe ? Math.atan2(foe.x - PL.x, foe.z - PL.z) : CAM.yaw;
+    /* guard up: face him, feet go anywhere */ if (PL.sq && has) {
+      /* a quarter turn: whichever shoulder is nearer goes first */ const d = wrapA(PL.yaw - ty);
+      if (PL.sq.a === undefined) PL.sqs = PL.sq.s = d < 0 ? -1 : 1;
+      PL.sq.a = ty;
+    }
+    const fy = PL.sq ? (PL.sq.a ?? PL.yaw - PL.sq.s * 1.45) + PL.sq.s * 1.45 : foe ? Math.atan2(foe.x - PL.x, foe.z - PL.z) : CAM.yaw;
     PL.yaw = dampA(PL.yaw, fy, 13, dt);
     const m = 15 * dt;
     PL.vx = toward(PL.vx, (w.x / (w.l || 1)) * want, m);
@@ -408,7 +537,26 @@ function footMove(dt, w, p, b) {
   }
   PL.x += PL.vx * dt;
   PL.z += PL.vz * dt;
-  for (let i = 0; i < 2; i++) pushOut(PL, 0.3);
+  const wx = PL.x,
+    wz = PL.z;
+  for (let i = 0; i < 2; i++) pushOut(PL, PL.sq ? GAPR : 0.3);
+  /* what goes into the wall is gone; at full tilt he bounces off it */ const cx = PL.x - wx,
+    cz = PL.z - wz,
+    cl = hyp(cx, cz);
+  if (cl > 1e-5) {
+    const vn = (PL.vx * cx + PL.vz * cz) / cl;
+    if (vn < 0) {
+      const q = vn < -4 && !act && !PL.air ? 1.25 : 1;
+      PL.vx -= (vn * q * cx) / cl;
+      PL.vz -= (vn * q * cz) / cl;
+      if (q > 1) {
+        PL.stum = 0.4;
+        putOv(p, 'stagger', 0.5, Math.sign(Math.cos(PL.yaw) * cx - Math.sin(PL.yaw) * cz) || 1, 0.7);
+        SND.thud(0.7);
+        shake(0.2);
+      }
+    }
+  }
   heroVehicles(dt);
   PL.sp = hyp(PL.vx, PL.vz);
   /* the clip is chosen by the speed he is going to have, or legs would change through five clips in a fifth of a second and hardly move */ PL.locoS =
@@ -416,7 +564,7 @@ function footMove(dt, w, p, b) {
   /* legs follow the way he goes, chest the way he looks */ sp = PL.sp;
   let hip = 0,
     ss = sp;
-  if ((strafe || act) && !PL.air && sp > 0.35) {
+  if ((strafe || act) && !PL.air && !PL.sq && sp > 0.35) {
     let a = wrapA(Math.atan2(PL.vx, PL.vz) - PL.yaw);
     if (Math.abs(a) > 1.8) {
       a = wrapA(a - PI);
@@ -425,11 +573,31 @@ function footMove(dt, w, p, b) {
     hip = clamp(a, -1.15, 1.15);
   }
   PL.hip = dampA(PL.hip, hip, 10, dt);
-  PL.ssp = ss;
+  PL.ssp = PL.sq ? 0 : ss;
   /* lean into the turn, forward when setting off, back when braking */ const la = clamp((-(PL.yr + yr0) / 2) * sp * 0.0105, -0.24, 0.24),
     lp = PL.air ? 0 : clamp(ax * 0.0105, -0.24, want > 4 ? 0.19 : 0.075) + (sp > 4.6 ? 0.05 : 0);
-  PL.ln = damp(PL.ln, PL.air || strafe || act ? 0 : la, 9, dt);
-  PL.lp = damp(PL.lp, strafe || act ? 0 : lp, 8, dt);
+  const by = b.wall && b.wall.length ? 0.3 : 1;
+  /* no leaning into a wall beside him */ PL.ln = damp(PL.ln, PL.air || strafe || act ? 0 : la * by, 9, dt);
+  PL.lp = damp(PL.lp, strafe || act ? 0 : lp > 0 ? lp * by : lp, by < 1 ? 16 : 8, dt);
+  let hw = 0;
+  if (
+    PL.push > 0.12 &&
+    sp < 1 &&
+    !PL.low &&
+    !PL.item &&
+    !PL.weapon &&
+    wallHit(PL.x + Math.sin(PL.yaw) * 0.1, PL.z + Math.cos(PL.yaw) * 0.1, 0.3)
+  ) {
+    let h = b.wall && b.wall.length ? 0 : 9;
+    if (b.wall)
+      for (const i of b.wall)
+        if (circleSolid(PL.x + Math.sin(PL.yaw) * 0.2, PL.z + Math.cos(PL.yaw) * 0.2, 0.22, i)) h = Math.max(h, SOLID.h[i] - PL.y);
+    if (h > 0.85) {
+      hw = 1;
+      b.hwY = Math.min(1.27, h - 0.04);
+    }
+  }
+  b.hw = damp(b.hw || 0, hw, 9, dt);
 }
 /* vehicles are solid up to their skin; what is lower than your feet can be walked on */
 function heroVehicles(dt) {
@@ -747,8 +915,20 @@ function footState(dt, p, b, w) {
     PL.idleT = 0;
   }
   /* what the feet are doing */ const P = POSES[p.st];
-  b.fm = PL.air ? 0 : P && P.feet !== undefined ? (typeof P.feet === 'function' ? P.feet(p) : P.feet) : sp > 0.3 ? 1 : 2;
+  b.fm = PL.air
+    ? 0
+    : P && P.feet !== undefined
+      ? typeof P.feet === 'function'
+        ? P.feet(p)
+        : P.feet
+      : sp > 0.3 && !(b.halt > 0.16)
+        ? 1
+        : 2;
   b.thr = PL.act || PL.block ? 0.09 : 0.12;
+  if (PL.sq && !PL.air) {
+    /* sideways: small steps, one foot after the other */ b.fm = 2;
+    b.thr = 0.13;
+  }
   /* walls close enough to touch */ let l = null;
   for (const i of fineAt(PL.x, PL.z))
     if (SOLID.h[i] > PL.y + 0.7 && (SOLID.b[i] || 0) < PL.y + 1.6 && circleSolid(PL.x, PL.z, 0.8, i)) (l = l || []).push(i);

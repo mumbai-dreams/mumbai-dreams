@@ -2,7 +2,7 @@
 
 **Started and directed by** Arunachalam Kalimuthu.
 
-**Written with** AI helpers (Claude) under his direction, and from now on by everybody who contributes. The [list of contributors](https://github.com/mumbai-dreams/mumbai-dreams/graphs/contributors) on GitHub grows by itself.
+**Written** so far mostly by AI helpers (Claude) under this direction, and from now on by everybody who contributes. The [list of contributors](https://github.com/mumbai-dreams/mumbai-dreams/graphs/contributors) on GitHub grows by itself.
 
 If your work does not show there (a voice, a tune, a translation, a photo of a street corner, a week of testing), add a line here in your pull request:
 

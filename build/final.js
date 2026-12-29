@@ -120,7 +120,8 @@ const { chromium } = require('playwright'),
   await p.waitForTimeout(3000);
   await p.screenshot({ path: S + 'fin0.png', timeout: 240000 });
   if (process.env.MENU) await require('./tour_menu.js')(p, S);
-  await p.evaluate(() => document.getElementById('start').click());
+  if (process.env.OPEN) await require('./tour9.js')(p, S);
+  else await p.evaluate(() => document.getElementById('start').click());
   await p.waitForTimeout(6000);
   await p.keyboard.down('w');
   await p.waitForTimeout(2500);
@@ -158,7 +159,7 @@ const { chromium } = require('playwright'),
     );
   if (process.env.TOUR) {
     const e0 = e;
-    await require('./tour.js')(p, S);
+    await require('./' + (process.env.TOUR === '1' ? 'tour' : process.env.TOUR) + '.js')(p, S);
     console.log('errors in the tour', e - e0);
   }
   await b.close();

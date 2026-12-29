@@ -1217,6 +1217,7 @@ function makeFacades(S) {
       f.r(x0, 0.975, w, 0.025, '#5a5248', 190, 200);
     },
     ground(f, i, j) {
+      if (typeof houseCell === 'function' && houseCell(f, i, j, { lites, louvre, drip, R })) return;
       const k = i + j * 4;
       f.r(0, 0, 1, 1, '#d8cfbf', 128, 205);
       f.r(0, 0.9, 1, 0.1, '#8f877a', 170, 205);

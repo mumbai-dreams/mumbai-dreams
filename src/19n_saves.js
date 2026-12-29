@@ -585,20 +585,38 @@ SV.picture = (slot, kind) => {
   if ((window.TESTING && !window.SVPIC) || BOX.mode !== 'ok' || grab) return;
   if (kind === 'a' && SV.picT > 0) return;
   SV.picT = 75;
-  const key = BOX.base + slot + '.p' + kind;
+  const key = BOX.base + slot + '.p' + kind,
+    W = 960,
+    H = 540;
   grab = c => {
-    const o = cv(384, 216),
+    const o = cv(W, H),
       g = o.getContext('2d'),
-      k = Math.max(384 / c.width, 216 / c.height),
+      k = Math.max(W / c.width, H / c.height),
       w = c.width * k,
       h = c.height * k;
-    g.drawImage(c, (384 - w) / 2, (216 - h) / 2, w, h);
-    const u = o.toDataURL('image/jpeg', 0.74);
-    if (u.length > 2000) {
-      try {
-        localStorage.setItem(key, u);
-      } catch (e) {}
-    }
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(c, (W - w) / 2, (H - h) / 2, w, h);
+    /* the place may have been emptied meanwhile. In a full store the progress stays and the picture goes: an old one would show another moment */ const put =
+      u => {
+        if (typeof u !== 'string' || u.length < 2000 || (!BOX.get(BOX.key(slot, kind, 0)) && !BOX.get(BOX.key(slot, kind, 1)))) return;
+        try {
+          localStorage.setItem(key, u);
+        } catch (e) {
+          BOX.del(key);
+        }
+      };
+    /* packed beside the game, not in the middle of a picture */ if (o.toBlob && typeof FileReader === 'function')
+      o.toBlob(
+        b => {
+          if (!b) return;
+          const f = new FileReader();
+          f.onload = () => put(f.result);
+          f.readAsDataURL(b);
+        },
+        'image/jpeg',
+        0.72,
+      );
+    else put(o.toDataURL('image/jpeg', 0.72));
   };
   /* while the game stands still no frame comes by itself */ if (GAME.paused)
     try {

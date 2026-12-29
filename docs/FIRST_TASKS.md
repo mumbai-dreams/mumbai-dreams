@@ -2,7 +2,7 @@
 
 Thirty tasks for an evening or a weekend. 13 of them need no programming at all. Each one is a real gap in the game, checked in December 2026.
 
-Every task is also an [issue on GitHub](https://github.com/mumbai-dreams/mumbai-dreams/issues). Write a comment there that you are on it, so that nobody does the same work twice. How to build, try and send a change is in [CONTRIBUTING.md](../CONTRIBUTING.md). The times are guesses.
+Every task is also an [issue on GitHub](https://github.com/mumbai-dreams/mumbai-dreams/issues) with the same number. Write a comment there that you are on it, so that nobody does the same work twice. How to build, try and send a change is in [CONTRIBUTING.md](../CONTRIBUTING.md). The times are guesses.
 
 **Languages, streets, eyes and ears.** No programming needed.
 
@@ -55,7 +55,7 @@ No programming needed.
 
 ### 1. Read the Hindi menus and messages, and make them sound right
 
-*easy · 2 hours for 200 lines · good first issue, help wanted, no programming, translation*
+*easy · 2 hours for 200 lines · good first issue, help wanted, no programming, translation · [issue 1](https://github.com/mumbai-dreams/mumbai-dreams/issues/1)*
 
 **Why:** the game speaks Hindi, but nobody who grew up with the language has read it yet.
 
@@ -69,7 +69,7 @@ No programming needed.
 
 ### 2. Read the Marathi menus and messages, and make them sound right
 
-*easy · 2 hours for 200 lines · good first issue, help wanted, no programming, translation*
+*easy · 2 hours for 200 lines · good first issue, help wanted, no programming, translation · [issue 2](https://github.com/mumbai-dreams/mumbai-dreams/issues/2)*
 
 **Why:** the game speaks Marathi, but nobody who grew up with the language has read it yet. It should sound like Mumbai, not like a government form.
 
@@ -83,9 +83,9 @@ No programming needed.
 
 ### 3. Correct what people say in the street, in Marathi and Hindi
 
-*easy · 3 hours · help wanted, no programming, translation, story*
+*easy · 3 hours · help wanted, no programming, translation, story · [issue 3](https://github.com/mumbai-dreams/mumbai-dreams/issues/3)*
 
-**Why:** you can talk to everybody in the street. About 240 of their lines are in Marathi and 300 in Hindi, and no native speaker has checked them.
+**Why:** you can stop people in the street and talk to them. About 240 of their lines are in Marathi and 300 in Hindi, and no native speaker has checked them.
 
 **Where:** `src/19k_lines.js`. A line looks like this: `[rain] h: पहले इधर आओ, भीग जाओगे! ~ Come here first, you will get soaked!`
 
@@ -97,7 +97,7 @@ No programming needed.
 
 ### 4. Translate a part of the game that still speaks only English
 
-*easy · 3 to 6 hours for one file · help wanted, translation*
+*easy · 3 to 6 hours for one file · help wanted, translation · [issue 4](https://github.com/mumbai-dreams/mumbai-dreams/issues/4)*
 
 **Why:** some newer parts stay English even when the game is set to Hindi or Marathi: the rooms at home, the mirror, the street stalls, the garage, the phone, the police file.
 
@@ -109,7 +109,7 @@ No programming needed.
 
 ### 5. Which streets near you have no name in the game?
 
-*easy · 1 hour for 20 streets · good first issue, help wanted, no programming, map*
+*easy · 1 hour for 20 streets · good first issue, help wanted, no programming, map · [issue 5](https://github.com/mumbai-dreams/mumbai-dreams/issues/5)*
 
 **Why:** the game has 205 km of streets, and 140 km of them have no name. On the map they are bare lines.
 
@@ -123,7 +123,7 @@ No programming needed.
 
 ### 6. Compare one street corner with the real one
 
-*easy · 1 to 2 hours · good first issue, help wanted, no programming, map, art*
+*easy · 1 to 2 hours · good first issue, help wanted, no programming, map, art · [issue 6](https://github.com/mumbai-dreams/mumbai-dreams/issues/6)*
 
 **Why:** the streets follow the real map, but the houses along them are set by rules. People who walk there every day see at once what is wrong.
 
@@ -137,11 +137,11 @@ Then stand at the same place in the game, look in the same direction and take a 
 
 ### 7. Twenty minutes in Firefox, twenty minutes in Safari
 
-*easy · 1 hour · good first issue, help wanted, no programming, testing*
+*easy · 1 hour · good first issue, help wanted, no programming, testing · [issue 7](https://github.com/mumbai-dreams/mumbai-dreams/issues/7)*
 
 **Why:** we test only in Chrome. Whether the game runs in Firefox and Safari is an open question.
 
-**What to do:** build the game (three commands in the README), open `index.html` in the other browser and play the first mission. Then do the same in Chrome on the same computer.
+**What to do:** build the game (three commands in the README) or open its web page, if the README has a link "Play now". Play the first mission in the other browser. Then do the same in Chrome on the same computer.
 
 **Look at:** does it load, and how long does it take? Mouse look, full screen, sound, rain, shadows, letters on the signs, the phone, saving and loading after you closed the page.
 
@@ -149,11 +149,11 @@ Then stand at the same place in the game, look in the same direction and take a 
 
 ### 8. Press every button of a real controller
 
-*easy · 1 hour · good first issue, help wanted, no programming, testing*
+*easy · 1 hour · good first issue, help wanted, no programming, testing · [issue 8](https://github.com/mumbai-dreams/mumbai-dreams/issues/8)*
 
 **Why:** PlayStation and Xbox controllers are supported in the code, but were tested mostly with a simulated one.
 
-**What to do:** connect a controller by cable or Bluetooth, open `index.html` directly in Chrome or Edge (inside another page a browser may forbid controllers), and press any button.
+**What to do:** connect a controller by cable or Bluetooth, build the game (three commands in the README) and open `index.html` directly in Chrome or Edge. Inside another page a browser may forbid controllers. Press any button.
 
 Go through Settings, Controller, then: walk, run, jump, climb, fight, talk, buy, drive, get in and out, map, phone, all menus.
 
@@ -163,7 +163,7 @@ Go through Settings, Controller, then: walk, run, jump, climb, fight, talk, buy,
 
 ### 9. How fast is it on your computer? One line for our table
 
-*easy · 30 minutes · good first issue, help wanted, no programming, testing, speed*
+*easy · 30 minutes · good first issue, help wanted, no programming, testing, speed · [issue 9](https://github.com/mumbai-dreams/mumbai-dreams/issues/9)*
 
 **Why:** we don't know how the game runs on most computers, and an old laptop is as interesting as a gaming PC.
 
@@ -177,7 +177,7 @@ The same page says how many seconds loading took, and what took longest.
 
 ### 10. Listen to the city for half an hour
 
-*easy · 1 hour · good first issue, help wanted, no programming, sound, testing*
+*easy · 1 hour · good first issue, help wanted, no programming, sound, testing · [issue 10](https://github.com/mumbai-dreams/mumbai-dreams/issues/10)*
 
 **Why:** engines, horns, rain, crowds, voices and all music are computed. They were tuned with measuring tools. Now they need ears.
 
@@ -189,7 +189,7 @@ The same page says how many seconds loading took, and what took longest.
 
 ### 11. Be the voice of the railway
 
-*easy · 2 hours · help wanted, no programming, sound*
+*easy · 2 hours · help wanted, no programming, sound · [issue 11](https://github.com/mumbai-dreams/mumbai-dreams/issues/11)*
 
 **Why:** there is no recorded voice in the game yet. The announcements at the stations are the best place for the first one.
 
@@ -203,7 +203,7 @@ The same page says how many seconds loading took, and what took longest.
 
 ### 12. This README in your language
 
-*easy · 2 to 3 hours · good first issue, help wanted, no programming, translation, documentation*
+*easy · 2 to 3 hours · good first issue, help wanted, no programming, translation, documentation · [issue 12](https://github.com/mumbai-dreams/mumbai-dreams/issues/12)*
 
 **Why:** a project for India should not speak only English.
 
@@ -219,7 +219,7 @@ Then add a line with links to all languages at the top of `README.md`.
 
 ### 13. Twenty new lines for one kind of person
 
-*easy · 2 to 4 hours · good first issue, help wanted, no programming, story, translation*
+*easy · 2 to 4 hours · good first issue, help wanted, no programming, story, translation · [issue 13](https://github.com/mumbai-dreams/mumbai-dreams/issues/13)*
 
 **Why:** whoever talks to many people soon hears the same sentences again.
 
@@ -233,7 +233,7 @@ Then add a line with links to all languages at the top of `README.md`.
 
 ### 14. Thirty new shop names, some of them funny
 
-*easy · 2 hours · good first issue, help wanted, no programming, story, translation*
+*easy · 2 hours · good first issue, help wanted, no programming, story, translation · [issue 14](https://github.com/mumbai-dreams/mumbai-dreams/issues/14)*
 
 **Why:** the city has shops of 58 trades, and their boards are painted from lists of names. Good names make a street feel real.
 
@@ -251,7 +251,7 @@ JavaScript, each with a clear beginning and end.
 
 ### 15. The quick check without bash and Python
 
-*easy · 3 hours · good first issue, help wanted, code*
+*easy · 3 hours · good first issue, help wanted, code · [issue 15](https://github.com/mumbai-dreams/mumbai-dreams/issues/15)*
 
 **Why:** `build/chk.sh` needs bash and python3. On Windows it runs only in WSL or Git Bash, and there will be many people on Windows.
 
@@ -265,7 +265,7 @@ JavaScript, each with a clear beginning and end.
 
 ### 16. Things you drop in the metro fall into the sea
 
-*easy · 1 to 2 hours · good first issue, help wanted, code, fault*
+*easy · 1 to 2 hours · good first issue, help wanted, code, fault · [issue 16](https://github.com/mumbai-dreams/mumbai-dreams/issues/16)*
 
 **What happens:** go down into a metro station with a coconut, a brick or a bottle in your hand and put it down (`G`). There is a splash, and the thing is gone.
 
@@ -277,9 +277,9 @@ JavaScript, each with a clear beginning and end.
 
 ### 17. A faster way to measure distances
 
-*easy · 1 to 2 hours · good first issue, help wanted, code, speed*
+*easy · 1 to 2 hours · good first issue, help wanted, code, speed · [issue 17](https://github.com/mumbai-dreams/mumbai-dreams/issues/17)*
 
-**Why:** `const hyp = Math.hypot;` in `src/00_core.js` is called from more than a thousand places, many of them thousands of times in every picture. In a quick test with Node 22 `Math.hypot` took about twice as long as a plain square root.
+**Why:** `const hyp = Math.hypot;` in `src/00_core.js` is called from more than a thousand places, and many of them run in every picture. In a quick test with Node 22 `Math.hypot` took about twice as long as a plain square root.
 
 **What to do:** write `hyp` with `Math.sqrt`. Careful: it is called with two and with three values.
 
@@ -289,7 +289,7 @@ JavaScript, each with a clear beginning and end.
 
 ### 18. Show the street names that people collect
 
-*medium · 4 hours · help wanted, code, map*
+*medium · 4 hours · help wanted, code, map · [issue 18](https://github.com/mumbai-dreams/mumbai-dreams/issues/18)*
 
 **Why:** 140 of 205 km of streets have no name. In "Which streets near you have no name in the game?" people collect them. Somebody has to put them on the map.
 
@@ -301,7 +301,7 @@ In `HOOK.load.push(() => { ... })` find the pieces of street with `nearestEdge(x
 
 ### 19. Turn the traffic away when Ganpati goes to the sea
 
-*medium · a weekend · help wanted, code*
+*medium · a weekend · help wanted, code · [issue 19](https://github.com/mumbai-dreams/mumbai-dreams/issues/19)*
 
 **Why:** at Ganeshotsav a procession with drums walks to Chowpatty. The street stays open for cars and buses meanwhile. In the real city it is closed.
 
@@ -313,7 +313,7 @@ In `HOOK.load.push(() => { ... })` find the pieces of street with `nearestEdge(x
 
 ### 20. Room for a fourth language
 
-*medium · a weekend · help wanted, code, translation*
+*medium · a weekend · help wanted, code, translation · [issue 20](https://github.com/mumbai-dreams/mumbai-dreams/issues/20)*
 
 **Why:** the game knows English, Hindi and Marathi. Gujarati, Tamil, Telugu, Kannada, Bengali or Urdu cannot be added today, because translations are stored as pairs.
 
@@ -327,7 +327,7 @@ In `HOOK.load.push(() => { ... })` find the pieces of street with `nearestEdge(x
 
 ### 21. What takes so long while the game loads?
 
-*medium · a weekend · help wanted, code, speed*
+*medium · a weekend · help wanted, code, speed · [issue 21](https://github.com/mumbai-dreams/mumbai-dreams/issues/21)*
 
 **Why:** loading is one of the weakest points. Many people will leave before they see the city.
 
@@ -345,7 +345,7 @@ Shaders (GLSL) in plain Three.js materials.
 
 ### 22. Washing and awnings should feel the wind of the game
 
-*medium · 4 hours · help wanted, code, art*
+*medium · 4 hours · help wanted, code, art · [issue 22](https://github.com/mumbai-dreams/mumbai-dreams/issues/22)*
 
 **Why:** the game has one wind. Rain, trees, sea, smoke and rubbish follow it. Only the washing on the lines, the awnings and the flags flutter on a clock of their own, always in the same direction, also when no leaf moves.
 
@@ -357,7 +357,7 @@ Shaders (GLSL) in plain Three.js materials.
 
 ### 23. Shop fronts should go to sleep at night
 
-*easy · 2 to 3 hours · good first issue, help wanted, code, art*
+*easy · 2 to 3 hours · good first issue, help wanted, code, art · [issue 23](https://github.com/mumbai-dreams/mumbai-dreams/issues/23)*
 
 **Why:** at three in the morning nine of ten shop fronts farther down the street still shine, while the windows above them are dark. Near you the shutters are down.
 
@@ -369,7 +369,7 @@ Shaders (GLSL) in plain Three.js materials.
 
 ### 24. Rain should make clothes dark
 
-*hard · a weekend · help wanted, code, art*
+*hard · a weekend · help wanted, code, art · [issue 24](https://github.com/mumbai-dreams/mumbai-dreams/issues/24)*
 
 **Why:** people stand in the pouring rain in dry shirts. Yet the game already counts how wet everybody is.
 
@@ -385,7 +385,7 @@ Built in code or in Blender.
 
 ### 25. A cat asleep on the step
 
-*medium · a weekend · help wanted, 3d, animation, code*
+*medium · a weekend · help wanted, 3d, animation, code · [issue 25](https://github.com/mumbai-dreams/mumbai-dreams/issues/25)*
 
 **Why:** there are dogs, cows and goats in the streets, pigeons and kites in the air, but not one cat. No fish market without cats.
 
@@ -401,21 +401,21 @@ Built in code or in Blender.
 
 ### 26. The old double-decker with a third of the triangles
 
-*hard · a weekend · help wanted, 3d, speed*
+*hard · a weekend · help wanted, 3d, speed · [issue 26](https://github.com/mumbai-dreams/mumbai-dreams/issues/26)*
 
 **Why:** the red double-decker is the heaviest vehicle in the game: 56,277 triangles near and 13,470 far. The newer electric double-decker needs 15,801 and 5,811 and looks no worse.
 
 **Where:** `veh/more.py`, function `bus()` (Blender's Python). `ebus()` in `veh/buses.py` shows the lighter way: the body is described ring by ring, with the window edges as lines of the mesh, so hardly anything has to be cut. `veh/pack_veh.py` packs all models into `build/veh.json`.
 
-**What to do:** rebuild the body with the same measures, colours, windows, stairs, platform and seats. People get on at the back and climb the stairs, so floors and seats stay where they are.
+**What to do:** rebuild the body with the same measures, colours, windows, platform and seats. People get on at the back and sit down inside, so the floor and the seats stay where they are.
 
-**How to check:** pictures side by side from the front, the side and the back, near and far. Then ride one: get on, go upstairs, sit down, get off.
+**How to check:** pictures side by side from the front, the side and the back, near and far. Then ride one: get on, sit down, get off.
 
 **No Blender?** A drawing of what the real bus has and ours has not is a good help too.
 
 ### 27. A gudi at the window for Gudi Padwa
 
-*medium · a weekend · help wanted, 3d, art, code*
+*medium · a weekend · help wanted, 3d, art, code · [issue 27](https://github.com/mumbai-dreams/mumbai-dreams/issues/27)*
 
 **Why:** the calendar of the game has Ganeshotsav, Navratri, Diwali, Holi and Eid. Gudi Padwa, the Marathi new year, is missing.
 
@@ -431,7 +431,7 @@ Built in code or in Blender.
 
 ### 28. Calmer stone for the Gateway of India
 
-*medium · 4 to 8 hours · help wanted, 3d, art*
+*medium · 4 to 8 hours · help wanted, 3d, art · [issue 28](https://github.com/mumbai-dreams/mumbai-dreams/issues/28)*
 
 **Why:** look at `docs/pictures/gateway-evening.jpg`. Dark and light blocks change like on a chessboard, and the wall looks like patchwork. The real Gateway is built of honey-coloured basalt that is nearly even in colour, and it lives from its carving.
 
@@ -447,7 +447,7 @@ Everything you hear is computed by JavaScript. Recordings are welcome now.
 
 ### 29. A hum for the electric buses
 
-*medium · 4 to 6 hours · help wanted, code, sound*
+*medium · 4 to 6 hours · help wanted, code, sound · [issue 29](https://github.com/mumbai-dreams/mumbai-dreams/issues/29)*
 
 **Why:** two electric buses drive through the city, and they borrow the belt of a scooter, slow and very soft. The code says so itself: "until there is a sound of its own".
 
@@ -461,7 +461,7 @@ Everything you hear is computed by JavaScript. Recordings are welcome now.
 
 ### 30. Play a recorded voice where the computed one speaks
 
-*medium · 4 to 6 hours · help wanted, code, sound*
+*medium · 4 to 6 hours · help wanted, code, sound · [issue 30](https://github.com/mumbai-dreams/mumbai-dreams/issues/30)*
 
 **Why:** all voices are computed, and one can hear it. In "Be the voice of the railway" people record announcements. The game cannot play recordings yet.
 

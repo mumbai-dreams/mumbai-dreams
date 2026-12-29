@@ -83,7 +83,7 @@ Prettier formats the code (settings in `.prettierrc.json`): 140 characters a lin
 
 These rules are firm, because the game shows a real city.
 
-- **Your own work only**, or work whose licence allows it. Say where it comes from and add it to [THIRD_PARTY.md](THIRD_PARTY.md). Nothing from other games, films or songs, and no names, faces or voices of real people.
+- **Your own work only**, or work whose licence allows it. Say where it comes from and add it to [THIRD_PARTY.md](THIRD_PARTY.md). Nothing from other games, films or songs. No names, faces or voices of real people, unless it is your own voice or you have the written yes of the person.
 - **No real brands, parties, companies, gangs or criminals.** Shops, crews and parties are invented. Vehicles carry no real badges.
 - **No community is shown as criminal**: no faith, language, state, caste or trade. People of every faith and every job are ordinary neighbours here.
 - **Respect for places of worship and festivals.** They are not the scene of fights.
@@ -111,7 +111,7 @@ Please don't report security problems in public: see [SECURITY.md](SECURITY.md).
 
 ## Using AI helpers
 
-You may use them; much of this game was written that way. The folder `.claude/skills` holds about thirty short guides to the parts of this world (vehicles, monsoon light, shops, traffic, sound ...). They help people too. You answer for what you send: read it, run it, look at it in the game. Say in the pull request where AI wrote a larger part. Texts in Hindi, Marathi and other languages need a person who speaks the language.
+You may use them; much of this game was written that way. The folder `.claude/skills` holds more than thirty short guides to the parts of this world (vehicles, monsoon light, shops, traffic, sound ...). They help people too. You answer for what you send: read it, run it, look at it in the game. Say in the pull request where AI wrote a larger part. Texts in Hindi, Marathi and other languages need a person who speaks the language.
 
 ## Licence of your work
 

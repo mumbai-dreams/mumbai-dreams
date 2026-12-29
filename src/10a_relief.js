@@ -159,7 +159,7 @@ function streetLevel(g, f, b, t, W, R, tr, T, ir, pc) {
               v = f.v;
             f.mat(K.veg, [t, t * 1.15, t * 0.8], 0.7);
             f.ball(X, 0.5, 0.55, s, R.r(0.35, 0.75), 8, 3, VEG.greens, -0.1, R() * 6);
-            tuft(f, v, X, 0.5, 0.55, 0.2);
+            tuft(f, v, f.ox + X * f.cs + 0.55 * f.sn, f.oy + 0.5, f.oz - X * f.sn + 0.55 * f.cs, 0.2);
           }
         }
         g.mat(K.plaster, [0.42, 0.41, 0.4], 0.4);

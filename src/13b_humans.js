@@ -5,13 +5,14 @@
    Meshes, photo textures and motion: Microsoft Rocketbox (MIT), prepared by people/*.py
    ============================================================ */
 const NB = 55,
-  NJ = 60,
+  NJ = 68,
   NX = 27,
   CPUMAX = 150,
   WMAX = 1200,
   CHT = 32,
   FMAX = 48000;
-/* joints in a row of the bone texture: 0-21 body, 22-26 grips and seats for things (right hand, left hand, between both hands, on the head, the ground), 27-29 face, 30-59 fingers */
+/* joints in a row of the bone texture: 0-21 body, 22-26 grips and seats for things (right hand, left hand, between both hands, on the head, the ground), 27-29 face, 30-59 fingers,
+   60-67 loose things that swing (13cc: shirt front left and right, its back, hair at the neck and on the forehead, chain, two free) */
 let BKH = 8192; /* rows for prepared poses, four frames to a row */
 const BKW = 4,
   HUM = {
@@ -27,7 +28,21 @@ const BKW = 4,
     clip: {},
     ready: false,
     rows: 0,
-    ba: new Float32Array(CPUMAX * NJ * 12),
+    /* where the loose things of the men's figure begin to hang (rows 60-65), resting pose, metres, x left, y up, z ahead, and how long they are: read by 13cc_loose.js */
+    loose: {
+      m: {
+        60: [0.086, 1.405, 0.072, 0.48],
+        61: [-0.086, 1.405, 0.072, 0.48],
+        62: [0, 1.345, -0.128, 0.44],
+        63: [0, 1.655, -0.085, 0.16],
+        64: [0.004, 1.772, 0.092, 0.09],
+        65: [0, 1.478, 0.034, 0.13],
+      },
+    },
+    /* in full precision: 2 km from the middle of the map single numbers step by a quarter of a millimetre, and 13bb needs them finer */ ba: new Float64Array(
+      CPUMAX * NJ * 12,
+    ),
+    bu: new Float32Array(CPUMAX * NJ * 12),
     wa: new Float32Array(WMAX * 24),
     n: 0,
     mv: new Map(),
@@ -154,7 +169,7 @@ void hum_(){
   if(!bk){ ivec2 q=ivec2(j*3,r0); A+=w*texelFetch(uBones,q,0); B+=w*texelFetch(uBones,q+ivec2(1,0),0); C+=w*texelFetch(uBones,q+ivec2(2,0),0); }
   else {
 #ifndef HFAR
-   if(j>26) j=j<30?5:j<45?9:13;
+   if(j>26) j=j<30?5:j<45?9:j<60?13:j==63||j==64?5:3;
 #endif
    ivec2 q=ivec2((r0%${BKW})*${NX * 3}+j*3,r0/${BKW}),p=ivec2((r1%${BKW})*${NX * 3}+j*3,r1/${BKW}); A+=w*mix(texelFetch(uBake,q,0),texelFetch(uBake,p,0),h2.z); B+=w*mix(texelFetch(uBake,q+ivec2(1,0),0),texelFetch(uBake,p+ivec2(1,0),0),h2.z); C+=w*mix(texelFetch(uBake,q+ivec2(2,0),0),texelFetch(uBake,p+ivec2(2,0),0),h2.z); } }
  vec4 p4=vec4(hP,1.); hP=vec3(dot(A,p4),dot(B,p4),dot(C,p4)); hN=vec3(dot(A.xyz,hN),dot(B.xyz,hN),dot(C.xyz,hN)); if(bk){ hP=h0.xyz+qrot(h1,hP*h0.w); hN=qrot(h1,hN); } hP.xz=h0.xz+(hP.xz-h0.xz)*(1.+.17*min(0.,h3.w)); hN=normalize(hN+vec3(1e-6));   /* the slim ones are narrower all round */
@@ -188,7 +203,7 @@ function humanMat(u, far) {
       rough: 'roughnessFactor=rgh*mix(1.,.80,uWet*.8);',
       metal: 'metalnessFactor=mtl;',
       norm: 'if(kd<1.5){ vec2 nt=textureGrad(uPN,vec3(vPu,ly),dx_,dy_).xy*2.-1.; nt.y=-nt.y; normal=bumpN(normal,-vViewPosition,vPu,nt,(1.15+fract(vS.w+.001)*skn*1.5)*(1.-.85*nk)); } else if(kd>3.5){ vec2 dh=vec2(dFdx(bmp),dFdy(bmp))*.0016; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 g_=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-g_); }',
-      phys: 'material.specularColor=mix(mix(vec3(.036),vec3(.030),skn),material.specularColor,step(.01,mtl));',
+      /* the painted scalp and the strands over it must shine alike */ phys: 'material.specularColor=mix(mix(vec3(.036)*(1.-.6*hrl),vec3(.030),skn),material.specularColor,step(.01,mtl));',
       emis: `vec3 vv_=normalize(vViewPosition); vec3 nw_=inverseTransformDirection(normal,viewMatrix); float sn_=dot(nw_,uSun); float wr_=clamp((sn_+.5)/1.5,0.,1.)-clamp(sn_,0.,1.); totalEmissiveRadiance+=diffuseColor.rgb*(uFillC*(.40+.60*clamp(dot(normal,normalize(vv_+vec3(.35,.6,0.))),0.,1.))+skn*vec3(1.,.36,.18)*uSunCol*wr_*.30); float rim=pow(clamp(1.-dot(vv_,normal),0.,1.),3.5); totalEmissiveRadiance+=(diffuseColor.rgb*.7+.02)*uSunCol*rim*.42*max(0.,dot(normalize(vWPos-cameraPosition),uSun)+.25);`,
     }),
     far,
@@ -217,7 +232,18 @@ function humanDepth(u, far) {
 }
 /* ---------- load ---------- */
 const JR = j => (j < 22 ? j : j + 5),
-  JF = j => (j < 27 ? j : j < 30 ? 5 : j < 45 ? 9 : 13); /* old joint number -> row, row -> the short list used far away */
+  JF = j =>
+    j < 27
+      ? j
+      : j < 30
+        ? 5
+        : j < 45
+          ? 9
+          : j < 60
+            ? 13
+            : j === 63 || j === 64
+              ? 5
+              : 3; /* old joint number -> row, row -> the short list used far away */
 function undelta(raw, T, o, n, c) {
   const s = new T(raw, o, n * c),
     r = new T(n * c);
@@ -250,7 +276,8 @@ async function loadHumans(progress) {
     await texStack(I.m, 256, false),
     await texStack(I.r, 512, true),
   ];
-  const HS = Q.level > 1 ? 2048 : 1024,
+  const HS =
+      Q.level > 1 && !asset.has('hero') ? 2048 : 1024 /* the hero's older figure is only worn under clothes the new one has not got yet */,
     hc = await texStack(I.hc, HS, true, one),
     hn = await texStack(I.hn, HS, false, one),
     hm = await texStack(
@@ -591,6 +618,7 @@ const packC = c =>
   Math.round(Math.sqrt(sat(c[0])) * 255) * 65536 + Math.round(Math.sqrt(sat(c[1])) * 255) * 256 + Math.round(Math.sqrt(sat(c[2])) * 255);
 /* one part of one person (or a loose thing) into this frame's lists */
 function emitPart(P, lv, row, a, b) {
+  if (P.near && NEARP.take(P, row, a, b)) return; /* seen from close up: 13bb draws him with skin, eyes and hair of his own */
   const L = P.lod[lv < P.lod.length ? lv : P.lod.length - 1],
     M = L.m;
   if (M) {
@@ -686,9 +714,11 @@ function peopleBegin() {
   HUM.cn = 0;
   for (const M of HUM.near) M.n = 0;
   if (HUM.fr) HUM.fr.n = 0;
+  NEARP.begin();
 }
 function peopleEnd() {
   if (!HUM.ready) return;
+  NEARP.end();
   const fin = (g, m, a, n) => {
     g.instanceCount = n;
     m.visible = n > 0;
@@ -701,7 +731,13 @@ function peopleEnd() {
   for (const M of HUM.near) fin(M.g, M.m, M.a, M.n);
   farEnd();
   fin(HUM.fr.g, HUM.fr.m, HUM.fr.a, HUM.fr.n);
-  putRows(HUM.bt, 0, 0, NJ * 3, HUM.rows, HUM.ba);
+  {
+    const n = HUM.rows * NJ * 12,
+      a = HUM.ba,
+      b = HUM.bu;
+    for (let i = 0; i < n; i++) b[i] = a[i];
+  }
+  putRows(HUM.bt, 0, 0, NJ * 3, HUM.rows, HUM.bu);
   putRows(HUM.wt, 0, 0, 6, HUM.n, HUM.wa);
 }
 /* everybody is born with the same fields in the same order, used or not: the engine reads such objects several times faster than ones that grow differently.

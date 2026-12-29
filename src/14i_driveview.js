@@ -602,7 +602,7 @@ drawDriver = (old =>
     old(v, q);
     if (!cockpit(v) || HUM.rows <= r0) return;
     const B = HUM.ba,
-      b = r0 * NB * 12,
+      b = r0 * NJ * 12,
       H = VCAM.head;
     for (const i of [5, 22, 23, 24]) {
       const o = b + i * 12;

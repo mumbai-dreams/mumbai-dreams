@@ -2260,6 +2260,9 @@ bookshop|किताब की दुकान|पुस्तकांचं �
 gift shop|तोहफ़ों की दुकान|भेटवस्तूंचं दुकान
 eating house|भोजनालय|खानावळ
 paan and juice|पान और जूस|पान आणि ज्यूस
+Pakdo! The one in the printed shirt!|पकड़ो! वो छापेदार शर्ट वाला!|पकडा! तो छापील शर्टवाला!
+Your beard, your cab and probably your aunt are known here.|यहाँ आपकी दाढ़ी, टैक्सी और शायद मौसी भी जानी-पहचानी है।|इथे तुमची दाढी, टॅक्सी आणि बहुधा मावशीही ओळखीची आहे.
+Tap once to raise the sight and once more to lower it.|एक बार दबाएँ तो निशाना उठे, दोबारा दबाएँ तो नीचे आए।|एकदा दाबलं की नेम वर, पुन्हा दाबलं की खाली.
 You were knocked out|आप बेहोश हो गए|तुम्ही बेशुद्ध पडलात
 You were arrested|आप गिरफ़्तार हो गए|तुम्हाला अटक झाली
 You were {s}|आप {s}|तुम्ही {s}
@@ -3369,7 +3372,6 @@ Arre arre arre! You forgot something. My money!|अरे अरे अरे! �
 Bhau, that is not a sample.|भाई, वह नमूना नहीं है।|भाऊ, तो नमुना नाही.
 Hello! The counter is on this side!|हैलो! काउंटर इस तरफ़ है!|हॅलो! काउंटर या बाजूला आहे!
 Chor! Chor! Stop, stop!|चोर! चोर! रोको, रोको!|चोर! चोर! थांबवा, थांबवा!
-Pakdo! The one in the printed shirt!|पकड़ो! वो छापेदार शर्ट वाला!|पकडा! तो छापील शर्टवाला!
 Somebody call the police!|कोई पुलिस को बुलाओ!|कुणीतरी पोलिसांना बोलवा!
 You are outside with {s} you did not pay for|आप बिना पैसे दिए बाहर हैं: {s}|पैसे न देता बाहेर आलात: {s}
 one thing|एक चीज़|एक वस्तू
@@ -3399,7 +3401,6 @@ A face behind the counter goes pale|काउंटर के पीछे च�
 Everybody in the lane can hear this.|गली में सब यह सुन सकते हैं।|गल्लीत सगळ्यांना हे ऐकू येतं.
 Bang on the counter|काउंटर पर हाथ मारें|काउंटरवर हात आपटा
 Louder, and worse|और ज़ोर से, और बुरा|अजून मोठ्याने, अजून वाईट
-Your beard, your cab and probably your aunt are known here.|यहाँ आपकी दाढ़ी, टैक्सी और शायद मौसी भी जानी-पहचानी है।|इथे तुमची दाढी, टॅक्सी आणि बहुधा मावशीही ओळखीची आहे.
 Say it was a joke, and send for tea|कहें कि मज़ाक था, और चाय मँगाएँ|मस्करी होती म्हणा, आणि चहा मागवा
 Nobody will laugh, but the tea will be drunk|कोई हँसेगा नहीं, पर चाय पी ली जाएगी|कुणी हसणार नाही, पण चहा प्यायला जाईल
 The best way out of a bad idea.|बुरे खयाल से निकलने का सबसे अच्छा रास्ता।|वाईट कल्पनेतून बाहेर पडायचा सर्वात चांगला मार्ग.
@@ -3775,7 +3776,6 @@ Blue and orange in place of green and red, on the map and for the six crews.|ह
 Lightning, crackers and camera flashes. At 0% there are none.|बिजली, पटाखे और कैमरे की चमक। 0% पर बिलकुल नहीं।|वीज, फटाके आणि कॅमेऱ्याचा लखलखाट. 0% वर अजिबात नाही.
 Hands|हाथ|हात
 Tap once to run and once more to stop, instead of holding the key.|कुंजी दबाए रखने के बजाय एक बार दबाएँ तो दौड़, दोबारा दबाएँ तो रुकना।|की दाबून ठेवण्याऐवजी एकदा दाबलं की धावणं, पुन्हा दाबलं की थांबणं.
-Tap once to raise the sight and once more to lower it.|एक बार दबाएँ तो निशाना उठे, दोबारा दबाएँ तो नीचे आए।|एकदा दाबलं की नेम वर, पुन्हा दाबलं की खाली.
 Keys for one hand|एक हाथ की कुंजियाँ|एका हाताच्या की
 Time|समय|वेळ
 Everything moves more slowly, and you have more time for it.|सब कुछ धीमे चलता है, और आपको ज़्यादा समय मिलता है।|सगळं सावकाश चालतं, आणि तुम्हाला जास्त वेळ मिळतो.
@@ -3892,7 +3892,798 @@ The tank has burst. She is done  {enter}|टंकी फट गई। गाड
 Tyre burst!|टायर फट गया!|टायर फुटला!
 {enter} get off   {act} sit down or stand up   {cam} look out|{enter} उतरें   {act} बैठें या खड़े हों   {cam} बाहर देखें|{enter} उतरा   {act} बसा किंवा उभे राहा   {cam} बाहेर पाहा
 Camera: your own eyes|कैमरा: आपकी अपनी आँखें|कॅमेरा: तुमचे स्वतःचे डोळे
-Camera: outside|कैमरा: बाहर से|कॅमेरा: बाहेरून`.split('\n')) {
+Camera: outside|कैमरा: बाहर से|कॅमेरा: बाहेरून
+Wall paint|दीवार का रंग|भिंतीचा रंग
+Old green|पुराना हरा|जुना हिरवा
+Sky|आसमानी|आकाशी
+Terracotta|गेरुआ|गेरू
+Rose|गुलाबी|गुलाबी
+Bed cover|पलंगपोश|पलंगपोस
+Red Solapur|लाल सोलापुरी|लाल सोलापुरी
+Indigo|नील|नीळ
+Mustard|सरसों पीला|मोहरी पिवळा
+Second-hand colour set|सेकंड-हैंड रंगीन टीवी|सेकंड-हँड रंगीत टीव्ही
+Refrigerator|फ्रिज|फ्रिज
+Small, red|छोटा, लाल|छोटा, लाल
+Floor|फ़र्श|फरशी
+Reed mat|चटाई|चटई
+Cotton durrie, blue|सूती दरी, नीली|सुती सतरंजी, निळी
+Cotton durrie, red|सूती दरी, लाल|सुती सतरंजी, लाल
+Curtain|परदा|पडदा
+Checked, green|चौखाने वाला, हरा|चौकड्यांचा, हिरवा
+Flowers of 1987|1987 के फूल|1987 ची फुलं
+Poster|पोस्टर|पोस्टर
+Calendar only|सिर्फ़ कैलेंडर|फक्त कॅलेंडर
+The hero with the taxi|टैक्सी वाला हीरो|टॅक्सीवाला हिरो
+Up the stairs, out to the gallery, the blue door on the right|सीढ़ियाँ चढ़ें, गैलरी में निकलें, दाहिनी ओर नीला दरवाज़ा|जिना चढा, गॅलरीत या, उजवीकडे निळं दार
+Cricket: three needed from two balls, and the light is fading.|क्रिकेट: दो गेंदों में तीन रन चाहिए, और रोशनी घट रही है।|क्रिकेट: दोन चेंडूंत तीन धावा हव्यात, आणि उजेड कमी होतोय.
+Our serial: she has not told him that the twin is a triplet.|हमारा सीरियल: उसने उसे अभी तक नहीं बताया कि जुड़वाँ असल में तीन हैं।|आमची मालिका: तिने त्याला अजून सांगितलं नाही, की जुळं खरं तर तिळं आहे.
+Weather: sun, then rain, then sun, then your umbrella is on the train.|मौसम: धूप, फिर बारिश, फिर धूप, फिर आपका छाता ट्रेन में।|हवामान: ऊन, मग पाऊस, मग ऊन, मग तुमची छत्री गाडीत.
+And now a song in the hills. Nobody has asked who holds the loudspeaker.|अब पहाड़ों में एक गाना। किसी ने नहीं पूछा कि लाउडस्पीकर किसने पकड़ा है।|आणि आता डोंगरातलं गाणं. लाउडस्पीकर कुणी धरलाय, हे कुणी विचारलं नाही.
+Advertisement: Sonu Glucose. Because dinner is late.|विज्ञापन: सोनू ग्लूकोज़। क्योंकि खाने में देर है।|जाहिरात: सोनू ग्लुकोज. कारण जेवणाला उशीर आहे.
+Traffic: yes.|ट्रैफ़िक: है।|वाहतूक: आहे.
+Cooking: today one onion, ninety minutes.|रसोई: आज एक प्याज़, नब्बे मिनट।|स्वयंपाक: आज एक कांदा, नव्वद मिनिटं.
+Lost in Dadar: one left shoe. The owner is standing beside us.|दादर में खोया: एक बायाँ जूता। मालिक हमारे पास खड़ा है।|दादरमध्ये हरवला: एक डावा बूट. मालक आमच्या शेजारी उभा आहे.
+A taxi was seen in the air yesterday. {n} metres, says a banana seller who measured it with bananas.|कल एक टैक्सी हवा में देखी गई। {n} मीटर, कहना है एक केलेवाले का, जिसने केलों से नापा।|काल एक टॅक्सी हवेत दिसली. {n} मीटर, असं एक केळेवाला सांगतो. त्याने केळ्यांनी मोजलं.
+One driver has carried {n} passengers and lost none. The union calls it a trend.|एक ड्राइवर ने {n} सवारियाँ पहुँचाईं और एक भी नहीं खोई। यूनियन इसे नया चलन कहती है।|एका ड्रायव्हरने {n} प्रवासी पोहोचवले आणि एकही हरवला नाही. युनियन याला नवी पद्धत म्हणते.
+Street cricket: {n} in six balls. The window has been paid for.|गली क्रिकेट: छह गेंदों में {n}। खिड़की के पैसे चुका दिए गए हैं।|गल्ली क्रिकेट: सहा चेंडूंत {n}. खिडकीचे पैसे दिलेत.
+{n} neighbourhoods report quiet nights. Even the dogs are surprised.|{n} मोहल्लों में रातें शांत रहीं। कुत्ते भी हैरान हैं।|{n} वस्त्यांमध्ये रात्री शांत गेल्या. कुत्रेसुद्धा चकित झालेत.
+Lost brass tiffins keep coming home: {n} so far. The smell remains.|खोए हुए पीतल के डिब्बे घर लौट रहे हैं: अब तक {n}। ख़ुशबू रह गई है।|हरवलेले पितळी डबे घरी परततायत: आतापर्यंत {n}. वास मात्र राहिलाय.
+Police look for a man. He is described as "that one". Viewers are asked to look less guilty.|पुलिस एक आदमी को ढूँढ रही है। हुलिया: "वही वाला"। दर्शकों से अनुरोध है कि चेहरे पर कम अपराध रखें।|पोलिस एका माणसाला शोधतायत. वर्णन: "तोच तो". प्रेक्षकांनी चेहऱ्यावर जरा कमी अपराधी भाव ठेवावेत, ही विनंती.
+Property: a driver has bought a flat by the sea. He parks where he always parked.|जायदाद: एक ड्राइवर ने समुद्र किनारे फ़्लैट ले लिया। गाड़ी वहीं लगाता है जहाँ हमेशा लगाता था।|मालमत्ता: एका ड्रायव्हरने समुद्राकाठी फ्लॅट घेतला. गाडी मात्र नेहमीच्याच जागी लावतो.
+Room 14. Three metres by five, and all of it his|खोली नंबर 14. तीन बाई पाँच मीटर, और पूरी की पूरी उसकी|खोली नंबर 14. तीन बाय पाच मीटर, आणि सगळी त्याची
+Not with the police behind you. Lose them first.|पुलिस पीछे हो तब नहीं। पहले उन्हें चकमा दें।|पोलिस मागे असताना नाही. आधी त्यांना चुकवा.
+Not with the police behind you. Lose them first|पुलिस पीछे हो तब नहीं। पहले उन्हें चकमा दें|पोलिस मागे असताना नाही. आधी त्यांना चुकवा
+Somebody is counting on you. Sleep later.|कोई आपके भरोसे बैठा है। सोना बाद में।|कुणीतरी तुमच्या भरवशावर आहे. झोप नंतर.
+The cooker next door has whistled three times. Good morning.|पड़ोस का कुकर तीन सीटी दे चुका है। सुप्रभात।|शेजारच्या कुकरच्या तीन शिट्ट्या झाल्या. सुप्रभात.
+Somebody is singing at the tap. Badly.|नल पर कोई गा रहा है। बेसुरा।|नळावर कुणीतरी गातंय. बेसूर.
+The city never stopped, it only waited.|शहर रुका नहीं था, बस इंतज़ार कर रहा था।|शहर थांबलं नव्हतं, फक्त वाट पाहत होतं.
+One leg is still asleep.|एक पैर अभी भी सो रहा है।|एक पाय अजून झोपलाय.
+Better. Much better.|अब ठीक है। काफ़ी ठीक।|आता बरं वाटतंय. खूपच बरं.
+The heat has gone and left the noise.|गर्मी चली गई और शोर छोड़ गई।|उकाडा गेला आणि गोंगाट ठेवून गेला.
+Move to get up|उठने के लिए चलें|उठायचं असेल तर चालू लागा
+Ginger, two sugars, one flame|अदरक, दो चम्मच चीनी, एक आँच|आलं, दोन चमचे साखर, एक आच
+Misal, extra hot|मिसल, ज़्यादा तीखी|मिसळ, जास्त तिखट
+Sprouts, farsan, courage|अंकुरित मोठ, फरसाण, हिम्मत|मोड आलेली मटकी, फरसाण, हिंमत
+Dosa, first try|डोसा, पहली कोशिश|डोसा, पहिला प्रयत्न
+The first one belongs to the pan|पहला वाला तवे का होता है|पहिला तव्याचा असतो
+Dal, rice, two chapatis|दाल, चावल, दो रोटी|वरण, भात, दोन पोळ्या
+The cooker whistles, the neighbours look up|कुकर सीटी देता है, पड़ोसी सिर उठाते हैं|कुकर शिट्टी देतो, शेजारी वर बघतात
+Joshi Kaku|जोशी काकू|जोशी काकू
+Arjun! Eaten? You look like a bus ticket.|अर्जुन! खाना खाया? बस का टिकट लग रहे हो।|अर्जुन! जेवलास का? बसच्या तिकिटासारखा दिसतोयस.
+Your rent is paid, I checked. Somebody has to.|तुम्हारा किराया भर गया है, मैंने देख लिया। किसी को तो देखना पड़ता है।|तुझं भाडं भरलंय, मी पाहिलं. कुणीतरी पाहायला हवंच.
+Water comes at six. At five past six it is a memory.|पानी छह बजे आता है। छह बजकर पाँच मिनट पर बस याद रह जाता है।|पाणी सहाला येतं. सहा वाजून पाच मिनिटांनी त्याची आठवण उरते.
+That horn of yours, I know it from the main road.|तुम्हारा हॉर्न मैं बड़ी सड़क से ही पहचान लेती हूँ।|तुझा हॉर्न मी मोठ्या रस्त्यावरूनच ओळखते.
+Marry somebody who can fix the tube light.|शादी उससे करना जो ट्यूबलाइट ठीक कर सके।|जिला ट्यूबलाइट दुरुस्त करता येईल, अशा मुलीशी लग्न कर.
+Master Tambe|तांबे मास्टर|तांबे मास्तर
+Forty years of mathematics, and nobody can add up this building’s water.|चालीस साल गणित पढ़ाया, और इस बिल्डिंग के पानी का हिसाब किसी से नहीं बैठता।|चाळीस वर्षं गणित शिकवलं, पण या इमारतीच्या पाण्याचा हिशोब कुणाला जमत नाही.
+Good evening. Your shirt has one button too few.|नमस्ते। तुम्हारी कमीज़ में एक बटन कम है।|नमस्कार. तुझ्या शर्टाचं एक बटण कमी आहे.
+I read that taxis will be blue. I have written a letter.|पढ़ा है कि टैक्सियाँ नीली होंगी। मैंने चिट्ठी लिख दी है।|टॅक्स्या निळ्या होणार, असं वाचलं. मी पत्र लिहिलंय.
+You were my worst pupil. You are now my best taxi.|तुम मेरे सबसे ख़राब छात्र थे। अब मेरी सबसे अच्छी टैक्सी हो।|तू माझा सगळ्यात वाईट विद्यार्थी होतास. आता माझी सगळ्यात चांगली टॅक्सी आहेस.
+Did you hear the train? Four minutes late. Standards.|ट्रेन सुनी? चार मिनट लेट। कोई अनुशासन नहीं।|गाडी ऐकलीस? चार मिनिटं उशीर. शिस्तच उरली नाही.
+Twice a day is a habit, thrice is a loan. Tomorrow.|दिन में दो बार आदत है, तीसरी बार उधार। कल।|दिवसातून दोनदा ही सवय, तिसऱ्यांदा उधारी. उद्या.
+Her door is shut and the light is out. Tomorrow.|उनका दरवाज़ा बंद है, बत्ती बुझी है। कल।|त्यांचं दार बंद आहे, दिवा मालवलाय. उद्या.
+Nobody at her door. Morning and evening are better.|उनके दरवाज़े पर कोई नहीं। सुबह या शाम को मिलेंगी।|त्यांच्या दारात कुणी नाही. सकाळी नाहीतर संध्याकाळी भेटतील.
+She has seen the police jeep. She is very busy just now.|उन्होंने पुलिस की जीप देख ली है। अभी वे बहुत व्यस्त हैं।|त्यांनी पोलिसांची जीप पाहिलीय. आत्ता त्या फार कामात आहेत.
+Less sugar next time. I said that last time also.|अगली बार चीनी कम। पिछली बार भी यही कहा था।|पुढच्या वेळी साखर कमी. मागच्या वेळीही हेच सांगितलं होतं.
+Kaku, last time you had three cups.|काकू, पिछली बार आपने तीन कप पिए थे।|काकू, मागच्या वेळी तुम्ही तीन कप घेतले होते.
+Research. Your mother asked me to look after you, not to be polite.|वह जाँच थी। तुम्हारी माँ ने तुम्हारा ध्यान रखने को कहा है, लिहाज़ करने को नहीं।|ती तपासणी होती. तुझ्या आईने तुझ्याकडे लक्ष द्यायला सांगितलंय, भीड धरायला नाही.
+And? What do you tell her?|फिर? आप उनसे क्या कहती हैं?|मग? तुम्ही तिला काय सांगता?
+That you work, you eat, and the tea is getting better. Two of those are true.|कि तुम काम करते हो, खाते हो, और चाय सुधर रही है। इनमें से दो बातें सच हैं।|की तू काम करतोस, जेवतोस, आणि चहा सुधारतोय. यातल्या दोन गोष्टी खऱ्या आहेत.
+And who minds the stall, beta? After half past five.|और टपरी कौन देखेगा, बेटा? साढ़े पाँच के बाद।|आणि टपरी कोण बघणार, बेटा? साडेपाचनंतर.
+Not today. The boiler is sulking and I must sit beside it.|आज नहीं। बॉयलर रूठा है, मुझे उसके पास बैठना है।|आज नाही. बॉयलर रुसलाय, मला त्याच्याजवळ बसावं लागणार.
+Tea that I do not have to make? I am already walking.|ऐसी चाय जो मुझे नहीं बनानी? मैं तो चल भी पड़ा।|मला करावा लागणार नाही असा चहा? मी निघालोसुद्धा.
+I knocked. Your radio answered. Next time stay for your own tea, beta.|मैंने दरवाज़ा खटखटाया। जवाब तुम्हारे रेडियो ने दिया। अगली बार अपनी चाय पर ख़ुद भी रहना, बेटा।|मी दार वाजवलं. उत्तर तुझ्या रेडिओने दिलं. पुढच्या वेळी स्वतःच्या चहाला घरी थांब, बेटा.
+So this is what it tastes like on the other side of the counter.|तो काउंटर के इस पार ऐसा स्वाद आता है।|म्हणजे काउंटरच्या या बाजूला अशी चव लागते तर.
+And? Say it.|फिर? बोलिए न।|मग? बोला की.
+The ginger is shy. But the glass is clean, that is more than my first customer got.|अदरक शरमा रही है। पर गिलास साफ़ है, मेरे पहले ग्राहक को तो यह भी नहीं मिला था।|आलं लाजतंय. पण ग्लास स्वच्छ आहे, माझ्या पहिल्या गिऱ्हाइकाला तेवढंही मिळालं नव्हतं.
+How is the garage?|गैराज कैसा चल रहा है?|गॅरेज कसं चाललंय?
+Full of cars whose owners said they only touched the wall. Bring yours, we will not laugh much.|उन गाड़ियों से भरा है जिनके मालिक कहते हैं कि बस दीवार को छुआ था। अपनी भी ले आओ, ज़्यादा नहीं हँसेंगे।|भिंतीला फक्त लागली, असं सांगणाऱ्यांच्या गाड्यांनी भरलंय. तुझीही आण, फार हसणार नाही.
+Meetings until half past six. The union eats my evenings.|साढ़े छह तक मीटिंग है। मेरी शामें यूनियन खा जाती है।|साडेसहापर्यंत बैठका. माझ्या संध्याकाळी युनियनच खाते.
+Tonight I must shout at the transport office. Keep a biscuit for me.|आज रात परिवहन दफ़्तर पर चिल्लाना है। मेरे लिए एक बिस्कुट रख देना।|आज रात्री परिवहन कार्यालयावर ओरडायचंय. माझ्यासाठी एक बिस्कीट ठेव.
+One cup, twenty minutes, no politics before the biscuits.|एक कप, बीस मिनट, और बिस्कुट से पहले राजनीति नहीं।|एक कप, वीस मिनिटं, आणि बिस्किटांआधी राजकारण नाही.
+I climbed your stairs for a closed door. I have noted it in the minutes.|तुम्हारी सीढ़ियाँ चढ़ी और दरवाज़ा बंद मिला। कार्यवाही में लिख लिया है।|तुझे जिने चढले आणि दार बंद मिळालं. कामकाजाच्या वहीत नोंद केलीय.
+One chair, one cot, and a view of the whole lane. A minister has less.|एक कुर्सी, एक खाट, और पूरी गली का नज़ारा। मंत्री के पास भी इतना नहीं होता।|एक खुर्ची, एक खाट, आणि अख्ख्या गल्लीचं दृश्य. मंत्र्याकडेही इतकं नसतं.
+A minister has a lift, Tai.|मंत्री के पास लिफ़्ट होती है, ताई।|मंत्र्याकडे लिफ्ट असते, ताई.
+Which is why he never meets anybody. Listen: the drivers speak well of you.|इसीलिए वह किसी से मिल नहीं पाता। सुनो: ड्राइवर तुम्हारी तारीफ़ करते हैं।|म्हणूनच त्याला कधी कुणी भेटत नाही. ऐक: ड्रायव्हर तुझ्याबद्दल चांगलं बोलतात.
+Which drivers?|कौन-से ड्राइवर?|कुठले ड्रायव्हर?
+The two who can keep a secret. By tomorrow all of them will.|वे दो, जो राज़ रख सकते हैं। कल तक सब कहने लगेंगे।|गुपित ठेवू शकणारे दोघे. उद्यापर्यंत सगळेच बोलतील.
+A sofa. The union has existed for forty years and has no sofa.|सोफ़ा। यूनियन चालीस साल से है और उसके पास सोफ़ा नहीं।|सोफा. युनियन चाळीस वर्षांपासून आहे, आणि तिच्याकडे सोफा नाही.
+It came with the flat, Tai. So did the sea.|फ़्लैट के साथ आया, ताई। समुद्र भी।|फ्लॅटबरोबर आला, ताई. समुद्रसुद्धा.
+Then the next meeting is here. Forty drivers, one lift. Buy more glasses.|तो अगली मीटिंग यहीं। चालीस ड्राइवर, एक लिफ़्ट। और गिलास ले आओ।|मग पुढची बैठक इथेच. चाळीस ड्रायव्हर, एक लिफ्ट. आणखी ग्लास आण.
+Deadline at half past five. After that I am a person again.|साढ़े पाँच तक ख़बर देनी है। उसके बाद मैं फिर इंसान हूँ।|साडेपाचपर्यंत बातमी द्यायचीय. त्यानंतर मी पुन्हा माणूस.
+The printer is down and the editor is up. Another day.|प्रिंटर बैठ गया है और एडिटर खड़े हैं। किसी और दिन।|प्रिंटर बसलाय आणि संपादक उभे आहेत. दुसऱ्या दिवशी.
+I bring the gossip, you bring the tea.|गपशप मैं लाती हूँ, चाय तुम लाओ।|गप्पा मी आणते, चहा तू आण.
+I waited nine minutes on your gallery. I now know everything about your neighbours.|तुम्हारी गैलरी में नौ मिनट इंतज़ार किया। अब तुम्हारे पड़ोसियों के बारे में सब जानती हूँ।|तुझ्या गॅलरीत नऊ मिनिटं थांबले. आता तुझ्या शेजाऱ्यांबद्दल मला सगळं माहीत आहे.
+Do not worry, I left the notebook at the office.|फ़िक्र मत करो, नोटबुक दफ़्तर में छोड़ आई हूँ।|काळजी नको, वही ऑफिसात ठेवून आलेय.
+And the pen behind your ear?|और कान के पीछे वाला पेन?|आणि कानामागचं पेन?
+Jewellery. Did you know your building is older than the paper I write for?|गहना है। पता है, तुम्हारी बिल्डिंग मेरे अख़बार से भी पुरानी है?|दागिना आहे. तुला माहितीय, तुझी इमारत माझ्या वर्तमानपत्राहून जुनी आहे?
+It feels like it when the water comes.|जब पानी आता है, तब लगता भी है।|पाणी येतं तेव्हा जाणवतंच.
+I will write that. No names. Everybody will know.|यह लिखूँगी। बिना नाम के। सब समझ जाएँगे।|हे लिहीन. नाव न घेता. सगळ्यांना कळेल.
+Salim|सलीम|सलीम
+I am under a lorry till four. Somebody has to be.|चार बजे तक लॉरी के नीचे हूँ। किसी को तो होना पड़ता है।|चारपर्यंत लॉरीखाली आहे. कुणीतरी असायला हवंच.
+My hands are black to the elbow. Your cups would never forgive me.|मेरे हाथ कोहनी तक काले हैं। तुम्हारे कप मुझे कभी माफ़ नहीं करेंगे।|माझे हात कोपरापर्यंत काळे आहेत. तुझे कप मला कधीच माफ करणार नाहीत.
+Coming. Do you have the biscuits with the holes?|आता हूँ। छेद वाले बिस्कुट हैं क्या?|येतो. भोकं असलेली बिस्किटं आहेत का?
+I came, I knocked, I mended your door hinge. You are welcome.|आया, खटखटाया, तुम्हारे दरवाज़े का कब्ज़ा ठीक कर दिया। शुक्रिया कहने की ज़रूरत नहीं।|आलो, दार वाजवलं, तुझ्या दाराची बिजागरी दुरुस्त केली. आभार नकोत.
+Your fan wobbles.|तुम्हारा पंखा डोलता है।|तुझा पंखा डुलतो.
+It has always wobbled.|वह हमेशा से डोलता है।|तो नेहमीच डुलतो.
+So does the taxi, and there you call me. Left blade, one coin, a bit of tape.|टैक्सी भी डोलती है, तब तो मुझे बुलाते हो। बायाँ पंखा, एक सिक्का, थोड़ी टेप।|टॅक्सीही डुलते, तेव्हा मात्र मला बोलावतोस. डावं पातं, एक नाणं, जरा टेप.
+Drink your tea first.|पहले चाय पियो।|आधी चहा पी.
+I am drinking. I can listen to a fan and drink at the same time.|पी रहा हूँ। पंखा सुनते हुए भी पी सकता हूँ।|पितोय. पंखा ऐकता ऐकताही पिता येतो मला.
+This fan does not wobble. Whose flat is this really?|यह पंखा नहीं डोलता। सच बताओ, फ़्लैट किसका है?|हा पंखा डुलत नाही. खरं सांग, फ्लॅट कुणाचा?
+Mine. Look, the receipt.|मेरा। देखो, रसीद।|माझा. ही बघ पावती.
+The balcony door squeaks. Good. I was beginning to feel useless.|बालकनी का दरवाज़ा चरमराता है। अच्छा है। मैं ख़ुद को बेकार समझने लगा था।|बाल्कनीचं दार करकरतंय. बरं झालं. मला वाटायला लागलं होतं, आपला काही उपयोगच नाही.
+{s} was here today. Sleep once, then ask again.|{s} आज आ चुके हैं। एक नींद लें, फिर बुलाएँ।|{s} आज येऊन गेलेत. एक झोप काढा, मग पुन्हा बोलवा.
+One guest at a time. There is one good cup.|एक बार में एक मेहमान। अच्छा कप एक ही है।|एका वेळी एकच पाहुणा. चांगला कप एकच आहे.
+Nobody comes up while a police jeep stands below.|नीचे पुलिस की जीप खड़ी हो तो ऊपर कोई नहीं आता।|खाली पोलिसांची जीप असताना वर कुणी येत नाही.
+Ask somebody over|किसी को घर बुलाएँ|कुणाला तरी घरी बोलवा
+Ask|बुलाएँ|बोलवा
+They come for the tea. They stay for the window.|आते हैं चाय के लिए। रुकते हैं खिड़की के लिए।|येतात चहासाठी. थांबतात खिडकीसाठी.
+Has been here today|आज आ चुके हैं|आज येऊन गेलेत
+Has time between {a} and {b} in the evening|शाम को {a} से {b} के बीच समय है|संध्याकाळी {a} ते {b} दरम्यान वेळ आहे
+{s} has gone. The room is quieter and a little bigger|{s} चले गए। कमरा शांत है और थोड़ा बड़ा भी|{s} गेले. खोली शांत झाली आणि जराशी मोठीही
+A knock at the door. {s}|दरवाज़े पर दस्तक। {s}|दारावर थाप. {s}
+The cot|खाट|खाट
+The bed|पलंग|पलंग
+The fan has two speeds: off, and helicopter.|पंखे की दो रफ़्तार हैं: बंद, और हेलिकॉप्टर।|पंख्याचे दोन वेग: बंद, आणि हेलिकॉप्टर.
+One hears the sea here, and somebody else’s horn.|यहाँ समुद्र सुनाई देता है, और किसी और का हॉर्न।|इथे समुद्र ऐकू येतो, आणि दुसऱ्याचा हॉर्न.
+Sleep till morning|सुबह तक सोएँ|सकाळपर्यंत झोपा
+Up at seven. Health and stamina full, everything saved|सात बजे उठेंगे। सेहत और दम पूरा, सब कुछ सहेजा हुआ|सातला जाग. तब्येत आणि दम पूर्ण, सगळं जतन
+The fan turns, the city does not|पंखा घूमता है, शहर नहीं|पंखा फिरतो, शहर नाही
+Rest until evening|शाम तक आराम|संध्याकाळपर्यंत आराम
+Up at six, when the light is good|छह बजे उठेंगे, जब रोशनी अच्छी होती है|सहाला जाग, उजेड छान असतो तेव्हा
+One arm over the eyes, till the heat is gone|आँखों पर एक बाँह, गर्मी जाने तक|डोळ्यांवर एक हात, उकाडा जाईपर्यंत
+Two hours|दो घंटे|दोन तास
+Shoes off, eyes shut|जूते उतारे, आँखें बंद|बूट काढले, डोळे मिटले
+Two hours. The neighbour’s radio agrees|दो घंटे। पड़ोसी का रेडियो भी राज़ी है|दोन तास. शेजाऱ्यांच्या रेडिओचंही हेच मत आहे
+With a view of the television|सामने टीवी|समोर टीव्ही
+Just for a minute|बस एक मिनट के लिए|फक्त मिनिटभर
+The trunk underneath|नीचे रखी पेटी|खालची पेटी
+The chest at its foot|पैताने का संदूक|पायथ्याची पेटी
+Keep things you do not want to carry|वे चीज़ें रखें जो साथ नहीं ढोनी|बरोबर न्यायच्या नाहीत त्या वस्तू ठेवा
+The trunk is full.|पेटी भर गई है।|पेटी भरलीय.
+A moth, and one sock|एक पतंगा, और एक मोज़ा|एक पाखरू, आणि एक मोजा
+The trunk|पेटी|पेटी
+The chest|संदूक|संदूक
+In the trunk|पेटी में|पेटीत
+In the bag|बैग में|पिशवीत
+Holds {n} things. Mothballs included.|{n} चीज़ें आती हैं। फ़िनाइल की गोलियाँ साथ में।|{n} वस्तू मावतात. डांबरगोळ्यांसकट.
+The table|मेज़|टेबल
+The desk|डेस्क|डेस्क
+One leg is shorter. The newspaper under it is from 1994.|एक पाया छोटा है। उसके नीचे का अख़बार 1994 का है।|एक पाय आखूड आहे. त्याखालचं वर्तमानपत्र 1994 चं आहे.
+The telephone works. Nobody knows the number.|टेलीफ़ोन चलता है। नंबर किसी को पता नहीं।|टेलिफोन चालतो. नंबर कुणालाच माहीत नाही.
+Tea stains, and the noise of the lane|चाय के दाग़, और गली का शोर|चहाचे डाग, आणि गल्लीचा गोंगाट
+Diary|डायरी|रोजनिशी
+What is found, flown, won and still open|क्या मिला, क्या उड़ा, क्या जीता और क्या बाकी है|काय सापडलं, उडालं, जिंकलं आणि काय बाकी आहे
+{s} is on the way|{s} रास्ते में हैं|{s} वाटेत आहेत
+Tea is better with an argument|बहस के साथ चाय अच्छी लगती है|वादासोबत चहा जास्त छान लागतो
+Radio: next station|रेडियो: अगला स्टेशन|रेडिओ: पुढचं केंद्र
+Playing|चल रहा है|सुरू आहे
+Two stations and a lot of sea|दो स्टेशन और ढेर सारी लहरों की सरसराहट|दोन केंद्रं आणि भरपूर खरखर
+Click. Now one hears the neighbours.|खट। अब पड़ोसी सुनाई देते हैं।|खट. आता शेजारी ऐकू येतात.
+Paint and furniture|रंग और सामान|रंग आणि सामान
+Walls, covers, a television. Paid once, kept for good|दीवारें, चादरें, टीवी। एक बार पैसे, हमेशा के लिए आपका|भिंती, चादरी, टीव्ही. एकदा पैसे, कायमचं तुमचं
+The big story|बड़ी कहानी|मोठी गोष्ट
+Next: {s}|आगे: {s}|पुढे: {s}
+somebody is waiting|कोई इंतज़ार कर रहा है|कुणीतरी वाट पाहतंय
+Told, from beginning to end|पूरी हुई, शुरू से आख़िर तक|पूर्ण झाली, सुरुवातीपासून शेवटपर्यंत
+{n} of {m} flown, best {a} m|{m} में से {n} उड़े, सबसे लंबी छलाँग {a} मी|{m} पैकी {n} उडाले, सर्वांत लांब {a} मी
+Six-ball cricket|छह गेंदों का क्रिकेट|सहा चेंडूंचं क्रिकेट
+Best {n} runs|सबसे अच्छा {n} रन|सर्वोत्तम {n} धावा
+Work on the side|ऊपर की कमाई|जोडधंदे
+{n} of {m} kinds tried|{m} में से {n} तरह के काम किए|{m} पैकी {n} प्रकार करून पाहिले
+Things that happened|जो कुछ हुआ|जे जे घडलं
+{n} of {m} kinds seen|{m} में से {n} तरह की बातें देखीं|{m} पैकी {n} प्रकार पाहिले
+Union standing|यूनियन में दर्जा|युनियनमधला मान
+Nights slept here|यहाँ सोई रातें|इथे झोपलेल्या रात्री
+Yours. Changing it costs nothing|आपका है। बदलने के पैसे नहीं लगते|तुमचंच आहे. बदलायला पैसे लागत नाहीत
+Look at it first, pay if you like it|पहले देखें, पसंद आए तो पैसे दें|आधी बघा, आवडलं तर पैसे द्या
+IN USE|लगा है|वापरात
+There. Almost new.|लो। लगभग नया।|झालं. जवळजवळ नवं.
+Joshi Kaku has already seen it. She approves.|जोशी काकू देख भी चुकीं। उन्हें पसंद है।|जोशी काकूंनी बघूनही झालं. त्यांना आवडलं.
+The room looks one metre longer.|कमरा एक मीटर लंबा लगता है।|खोली एक मीटर लांब वाटते.
+Now it only needs guests.|अब बस मेहमानों की कमी है।|आता फक्त पाहुणे हवेत.
+{s}. The second-hand man gives half|{s}। कबाड़ी आधे दाम देता है|{s}. जुन्या बाजारवाला निम्मे पैसे देतो
+He carries it down the stairs on his head, singing.|वह गाते हुए उसे सिर पर सीढ़ियों से ले जाता है।|तो गात गात ते डोक्यावरून जिन्याने खाली नेतो.
+Nothing to sell|बेचने को कुछ नहीं|विकायला काही नाही
+Only things that are paid and not in use|सिर्फ़ वे चीज़ें जिनके पैसे दिए हैं और जो लगी नहीं हैं|फक्त पैसे दिलेल्या आणि वापरात नसलेल्या वस्तू
+Sell|बेचें|विका
+Delivered up the stairs by two men and one opinion.|दो आदमी और एक सलाह के साथ सीढ़ियों से पहुँचाया।|दोन माणसं आणि एक सल्ला, जिन्याने वर पोहोच.
+The kitchen|रसोई|स्वयंपाकघर
+Cook|पकाएँ|शिजवा
+Gas cylinder: half full, says the optimist.|गैस सिलिंडर: आधा भरा, कहता है आशावादी।|गॅस सिलिंडर: अर्धा भरलेला, असं आशावादी म्हणतो.
+With the vegetables from his bag: better, and paid for already|उसकी बैग की सब्ज़ी से: ज़्यादा अच्छा, और पैसे पहले ही दिए हुए|त्याच्या पिशवीतल्या भाजीने: जास्त छान, आणि पैसे आधीच दिलेले
+Home cooking|घर का खाना|घरचं जेवण
+Dinner from the big pot|बड़े पतीले से खाना|मोठ्या पातेल्यातलं जेवण
+The pot is empty until tomorrow|पतीला कल तक ख़ाली है|पातेलं उद्यापर्यंत रिकामं आहे
+Kaku’s dal and rice. Health and stomach full|काकू की दाल और चावल। सेहत और पेट दोनों भरे|काकूंचा वरण-भात. तब्येत आणि पोट दोन्ही भरतं
+You have eaten it. All of it. Twice.|आप खा चुके हैं। सारा। दो बार।|तुम्ही ते खाल्लंय. सगळं. दोनदा.
+Chai for two|दो जनों की चाय|दोघांसाठी चहा
+She has been here today|वे आज आ चुकी हैं|त्या आज येऊन गेल्यात
+Ask Joshi Kaku from next door|पड़ोस की जोशी काकू को बुलाएँ|शेजारच्या जोशी काकूंना बोलवा
+A glass of water|एक गिलास पानी|एक ग्लास पाणी
+From the clay pot, cool as a morning|मटके का, सुबह जैसा ठंडा|माठातलं, सकाळीसारखं गार
+The washing corner|मोरी|मोरी
+Water from six to seven. After that, memories of water.|पानी छह से सात तक। उसके बाद पानी की यादें।|पाणी सहा ते सात. त्यानंतर पाण्याच्या आठवणी.
+Wash hands and face|हाथ-मुँह धोएँ|हात-तोंड धुवा
+Cold, honest water|ठंडा, ईमानदार पानी|गार, प्रामाणिक पाणी
+Awake. Properly awake|जाग गए। अच्छी तरह जाग गए|जाग आली. अगदी चांगली जाग आली
+Shave, moustache, hair|दाढ़ी, मूँछ, बाल|दाढी, मिशी, केस
+In the small glass over the tap|नल के ऊपर वाले छोटे शीशे में|नळावरच्या छोट्या आरशात
+Open the door: {s}|दरवाज़ा खोलें: {s}|दार उघडा: {s}
+The stove|चूल्हा|शेगडी
+Change clothes|कपड़े बदलें|कपडे बदला
+Light off|बत्ती बंद|दिवा बंद
+Light on|बत्ती जलाएँ|दिवा लावा
+Stop the fan|पंखा बंद करें|पंखा बंद करा
+Start the fan|पंखा चलाएँ|पंखा लावा
+Light the small lamp|दीया जलाएँ|दिवा लावा
+A small flame. Aai and Baba look on from the frame|एक छोटी लौ। तस्वीर से आई और बाबा देख रहे हैं|एक छोटी ज्योत. फ्रेममधून आई आणि बाबा बघतायत
+Television off|टीवी बंद|टीव्ही बंद
+Television on|टीवी चालू|टीव्ही चालू
+Look out of the window|खिड़की से बाहर देखें|खिडकीतून बाहेर बघा
+Sit on the sofa|सोफ़े पर बैठें|सोफ्यावर बसा
+Sit and look at the sea|बैठकर समुद्र देखें|बसून समुद्र बघा
+Lift to the street|लिफ़्ट से सड़क पर|लिफ्टने रस्त्यावर
+Fourth floor. The sea comes with the flat|चौथी मंज़िल। फ़्लैट के साथ समुद्र मुफ़्त|चौथा मजला. फ्लॅटबरोबर समुद्र मिळतो
+The flat by the sea|समुद्र किनारे का फ़्लैट|समुद्राकाठचा फ्लॅट
+One room, one balcony, four thousand evenings.|एक कमरा, एक बालकनी, चार हज़ार शामें।|एक खोली, एक बाल्कनी, चार हजार संध्याकाळी.
+Buy the flat|फ़्लैट ख़रीदें|फ्लॅट विकत घ्या
+Bed, sofa, kitchen, balcony, and the sea at no extra cost|पलंग, सोफ़ा, रसोई, बालकनी, और समुद्र बिना अलग दाम के|पलंग, सोफा, स्वयंपाकघर, बाल्कनी, आणि समुद्र फुकटात
+Flat by the sea|समुद्र किनारे फ़्लैट|समुद्राकाठी फ्लॅट
+The owner cried a little. So did Arjun|मालिक थोड़ा रोया। अर्जुन भी|मालक जरासा रडला. अर्जुनही
+The owner cried a little. So did Arjun.|मालिक थोड़ा रोया। अर्जुन भी।|मालक जरासा रडला. अर्जुनही.
+Think about it|सोच लें|विचार करा
+It will still be here. The price may not|फ़्लैट यहीं रहेगा। दाम शायद नहीं|फ्लॅट इथेच असेल. किंमत कदाचित नसेल
+Lift to the flat|लिफ़्ट से फ़्लैट तक|लिफ्टने फ्लॅटकडे
+Look at the flat for sale|बिकाऊ फ़्लैट देखें|विकायचा फ्लॅट बघा
+Buy this flat  ·  ₹{n}|यह फ़्लैट ख़रीदें  ·  ₹{n}|हा फ्लॅट घ्या  ·  ₹{n}
+Sit on the bench|बेंच पर बैठें|बाकावर बसा
+Arjun’s room|अर्जुन की खोली|अर्जुनची खोली
+As it came from the union|जैसी यूनियन से मिली|युनियनकडून जसा मिळाला तसा
+Cotton vest|सूती बनियान|सुती बनियन
+For the heat, the night, and washing the taxi.|गर्मी के लिए, रात के लिए, और टैक्सी धोने के लिए।|उकाड्यासाठी, रात्रीसाठी, आणि टॅक्सी धुण्यासाठी.
+White|सफ़ेद|पांढरा
+Grey|स्लेटी|राखाडी
+Navy|गहरा नीला|गडद निळा
+Cotton shirt|सूती कमीज़|सुती शर्ट
+Sky blue|आसमानी नीला|आकाशी निळा
+Bottle green|बोतल हरा|बाटली हिरवा
+Maroon|मरून|मरून
+Pista|पिस्ता|पिस्ता
+Checked shirt|चौखाने वाली कमीज़|चौकड्यांचा शर्ट
+Brown|भूरा|तपकिरी
+Striped shirt|धारीदार कमीज़|पट्ट्यांचा शर्ट
+Blue on white|सफ़ेद पर नीला|पांढऱ्यावर निळा
+Red on cream|क्रीम पर लाल|क्रीमवर लाल
+Green on white|सफ़ेद पर हरा|पांढऱ्यावर हिरवा
+Black on grey|स्लेटी पर काला|राखाडीवर काळा
+Office shirt|दफ़्तर की कमीज़|ऑफिसचा शर्ट
+Makes passengers sit up straight.|सवारियाँ सीधी होकर बैठ जाती हैं।|प्रवासी ताठ बसतात.
+White, blue line|सफ़ेद, नीली लकीर|पांढरा, निळी रेघ
+Blue, white line|नीला, सफ़ेद लकीर|निळा, पांढरी रेघ
+Grey, dark line|स्लेटी, गहरी लकीर|राखाडी, गडद रेघ
+Goa shirt|गोवा शर्ट|गोवा शर्ट
+Two hibiscus louder than the horn.|दो गुड़हल, हॉर्न से भी ज़्यादा शोर वाले।|दोन जास्वंदी, हॉर्नपेक्षाही गोंगाट करणाऱ्या.
+Sea|समुद्री|समुद्री
+Banana leaf|केले का पत्ता|केळीचं पान
+Dotted shirt|बुंदकियों वाली कमीज़|ठिपक्यांचा शर्ट
+T-shirt|टी-शर्ट|टी-शर्ट
+Sea blue|समुद्री नीला|समुद्री निळा
+Pink|गुलाबी|गुलाबी
+Striped T-shirt|धारीदार टी-शर्ट|पट्ट्यांचा टी-शर्ट
+Navy and white|गहरा नीला और सफ़ेद|गडद निळा आणि पांढरा
+Red and black|लाल और काला|लाल आणि काळा
+Green and cream|हरा और क्रीम|हिरवा आणि क्रीम
+Printed T-shirt|छपाई वाली टी-शर्ट|छापील टी-शर्ट
+Fluent in truck.|ट्रकों की भाषा में माहिर।|ट्रकच्या भाषेत पारंगत.
+Horn OK Please, black|हॉर्न ओके प्लीज़, काली|हॉर्न ओके प्लीज, काळा
+Kaali-Peeli, white|काली-पीली, सफ़ेद|काळी-पिवळी, पांढरा
+The 9:04 fast, grey|9:04 की फ़ास्ट, स्लेटी|9:04 ची फास्ट, राखाडी
+Cutting, brown|कटिंग, भूरी|कटिंग, तपकिरी
+Horn OK Please, green|हॉर्न ओके प्लीज़, हरी|हॉर्न ओके प्लीज, हिरवा
+Kaali-Peeli, sky|काली-पीली, आसमानी|काळी-पिवळी, आकाशी
+Cricket jersey, Arjun 7|क्रिकेट जर्सी, अर्जुन 7|क्रिकेट जर्सी, अर्जुन 7
+The selectors have not called. The jersey is ready.|चयन समिति का फ़ोन नहीं आया। जर्सी तैयार है।|निवड समितीचा फोन आला नाही. जर्सी तयार आहे.
+Blue and saffron|नीला और केसरिया|निळा आणि केशरी
+Maroon and gold|मरून और सुनहरा|मरून आणि सोनेरी
+Green and white|हरा और सफ़ेद|हिरवा आणि पांढरा
+Black and red|काला और लाल|काळा आणि लाल
+Cotton kurta|सूती कुर्ता|सुती कुर्ता
+Cream|क्रीम|क्रीम
+Powder blue|हल्का नीला|फिकट निळा
+Saffron|केसरिया|केशरी
+Wine|गहरा लाल|गडद लाल
+Olive|जैतूनी|शेवाळी
+Block-print kurta|ठप्पे की छपाई का कुर्ता|ठशांच्या छपाईचा कुर्ता
+Small mangoes, printed by hand. Count them if you have time.|छोटी-छोटी अंबियाँ, हाथ से छपी हुई। फ़ुर्सत हो तो गिन लें।|छोट्या छोट्या कोयऱ्या, हाताने छापलेल्या. वेळ असेल तर मोजा.
+Madder|मजीठ|मंजिष्ठ
+White and red|सफ़ेद और लाल|पांढरा आणि लाल
+Bandhani kurta|बंधेज का कुर्ता|बांधणीचा कुर्ता
+Each dot was tied with a thread. By somebody very patient.|हर बिंदी धागे से बाँधी गई है। किसी बहुत धीरज वाले ने।|प्रत्येक ठिपका दोऱ्याने बांधलाय. कुणीतरी फार संयमी माणसाने.
+Peacock|मोरपंखी|मोरपंखी
+Magenta|रानी रंग|राणी रंग
+Festival kurta, gold thread|त्योहार का कुर्ता, ज़री वाला|सणाचा कुर्ता, जरीचा
+For weddings, Diwali, and one very short argument with a tailor.|शादियों के लिए, दिवाली के लिए, और दर्ज़ी से एक छोटी-सी बहस के लिए।|लग्नांसाठी, दिवाळीसाठी, आणि शिंप्याशी एका छोट्याशा वादासाठी.
+Cream and gold|क्रीम और सुनहरा|क्रीम आणि सोनेरी
+Royal blue and gold|शाही नीला और सुनहरा|राजेशाही निळा आणि सोनेरी
+Bottle green and gold|बोतल हरा और सुनहरा|बाटली हिरवा आणि सोनेरी
+Jacket|जैकेट|जॅकेट
+There are eleven evenings a year when you need it.|साल में ग्यारह शामें ऐसी होती हैं जब इसकी ज़रूरत पड़ती है।|वर्षातल्या अकरा संध्याकाळी याची गरज पडते.
+Denim blue|डेनिम नीला|डेनिम निळा
+Trousers|पतलून|पॅन्ट
+Dark grey, his own|गहरी स्लेटी, उसकी अपनी|गडद राखाडी, त्याची स्वतःची
+Khaki|ख़ाकी|खाकी
+Light grey|हल्का स्लेटी|फिकट राखाडी
+Pin-striped trousers|महीन धारियों वाली पतलून|बारीक रेघांची पॅन्ट
+Charcoal|कोयले जैसा|कोळशासारखा
+Jeans|जींस|जीन्स
+Dark blue|गहरा नीला|गडद निळा
+Old jeans|पुरानी जींस|जुनी जीन्स
+Somebody was paid to make them look like this.|इसे ऐसा दिखाने के किसी को पैसे मिले हैं।|ती अशी दिसावी म्हणून कुणाला तरी पैसे दिलेत.
+Faded blue|उड़ा हुआ नीला|विटका निळा
+Stone|पत्थर जैसा|दगडी
+Brown wash|भूरी धुलाई|तपकिरी धुलाई
+Checked trousers|चौखाने वाली पतलून|चौकड्यांची पॅन्ट
+Every uncle, every Sunday.|हर अंकल, हर रविवार।|प्रत्येक काका, प्रत्येक रविवारी.
+Track pants|ट्रैक पैंट|ट्रॅक पॅन्ट
+Two lines down the side. Faster by nothing at all.|बगल में दो लकीरें। रफ़्तार में रत्ती भर फ़र्क़ नहीं।|बाजूला दोन रेघा. वेगात काडीचाही फरक नाही.
+Navy and red|गहरा नीला और लाल|गडद निळा आणि लाल
+Lungi|लुंगी|लुंगी
+Air conditioning, invented some thousand years ago.|एयर कंडीशनर, जो हज़ारों साल पहले ही बन गया था।|हजारो वर्षांपूर्वीच शोधलेला एअर कंडिशनर.
+Blue madras|नीली मद्रासी|निळी मद्रासी
+Red madras|लाल मद्रासी|लाल मद्रासी
+Green madras|हरी मद्रासी|हिरवी मद्रासी
+Purple madras|बैंगनी मद्रासी|जांभळी मद्रासी
+His old cap|उसकी पुरानी टोपी|त्याची जुनी टोपी
+As it was|जैसी थी|होती तशी
+No cap|बिना टोपी|टोपीशिवाय
+His own hair|अपने बाल|स्वतःचे केस
+Dyed cap|रंगी हुई टोपी|रंगवलेली टोपी
+Rust|ज़ंग जैसा|गंजासारखा
+Moustache and goatee|मूँछ और ठोड़ी की दाढ़ी|मिशी आणि हनुवटीवरची दाढी
+His own, since 1998.|उसकी अपनी, 1998 से।|त्याची स्वतःची, 1998 पासून.
+Three days|तीन दिन की|तीन दिवसांची
+Proper moustache|असली मूँछ|खरीखुरी मिशी
+Three weeks in one morning. Do not ask.|एक ही सुबह में तीन हफ़्ते। पूछिए मत।|एका सकाळीत तीन आठवडे. विचारू नका.
+Hair colour|बालों का रंग|केसांचा रंग
+Black, his own|काले, अपने|काळे, स्वतःचे
+Henna|मेहँदी|मेंदी
+Build|डील-डौल|अंगकाठी
+As he is|जैसा है|आहे तसा
+Thin|दुबला|बारीक
+Solid|गठीला|भरदार
+Well fed|खाते-पीते घर का|खात्यापित्या घरचा
+Skin|त्वचा का रंग|त्वचेचा रंग
+Lighter|थोड़ा हल्का|थोडा उजळ
+Wheat|गेहुँआ|गव्हाळ
+Darker|साँवला|सावळा
+Deep|गहरा|गडद
+Get out first. There is no room for trousers behind the wheel|पहले उतरिए। स्टीयरिंग के पीछे पतलून बदलने की जगह नहीं|आधी उतरा. स्टीअरिंगमागे पॅन्ट बदलायला जागा नाही
+Not while they are looking for you|जब तक आपकी तलाश हो रही है, तब तक नहीं|तुमचा शोध सुरू असताना नाही
+Shirts|कमीज़ें|शर्ट
+Caps|टोपियाँ|टोप्या
+Face|चेहरा|चेहरा
+For known faces only. Work a little more|सिर्फ़ जाने-पहचाने चेहरों के लिए। थोड़ा और काम कीजिए|फक्त ओळखीच्या चेहऱ्यांसाठी. अजून थोडं काम करा
+This one I keep for {s}. Come back.|यह मैं इनके लिए रखता हूँ: {s}। फिर आइए।|हा मी यांच्यासाठी ठेवतो: {s}. पुन्हा या.
+Take it|ले लें|घ्या
+Waistcoat, brown|बंडी, भूरी|बंडी, तपकिरी
+Waistcoat, black|बंडी, काली|बंडी, काळी
+Waistcoat, cream|बंडी, क्रीम|बंडी, क्रीम
+Waistcoat, green|बंडी, हरी|बंडी, हिरवी
+Over a kurta it wins elections.|कुर्ते पर पहनो तो चुनाव जिता दे।|कुर्त्यावर घातली की निवडणूक जिंकून देते.
+Red gamcha|लाल गमछा|लाल गमछा
+Blue gamcha|नीला गमछा|निळा गमछा
+Green gamcha|हरा गमछा|हिरवा गमछा
+Towel, scarf, dust mask, flag.|तौलिया, मफ़लर, धूल का नक़ाब, झंडा।|टॉवेल, मफलर, धुळीचा रुमाल, झेंडा.
+Fitting room|ट्रायल रूम|ट्रायल रूम
+Tap a thing to see its colours.|कोई चीज़ चुनें तो उसके रंग दिखेंगे।|एखादी वस्तू निवडा, तिचे रंग दिसतील.
+More of everything in the clothes, shoe and cap shops.|कपड़ों, जूतों और टोपियों की दुकानों में सब कुछ और भी है।|कपड्यांच्या, बुटांच्या आणि टोप्यांच्या दुकानांत सगळं अजून आहे.
+Try things on|पहनकर देखें|घालून बघा
+Look in the mirror|शीशे में देखें|आरशात बघा
+Pani puri, a round of six|पानी पूरी, छह की एक प्लेट|पाणीपुरी, सहाची एक प्लेट
+One after the other, no talking in between. He counts, you cry.|एक के बाद एक, बीच में बात नहीं। गिनता वह है, रोते आप हैं।|एकामागून एक, मध्ये बोलायचं नाही. मोजतो तो, रडता तुम्ही.
+Sev puri|सेव पूरी|शेवपुरी
+Everything at once, and then the crunch.|सब कुछ एक साथ, और फिर कुरकुर।|सगळं एकदम, आणि मग कुरकुर.
+Bhel puri|भेल पूरी|भेळपुरी
+Eat fast. In four minutes it is soup.|जल्दी खाइए। चार मिनट में सूप बन जाती है।|पटकन खा. चार मिनिटांत तिचं सूप होतं.
+Bombay sandwich|बॉम्बे सैंडविच|बॉम्बे सँडविच
+Beetroot, potato, cucumber, tomato, and a green chutney with opinions.|चुकंदर, आलू, खीरा, टमाटर, और अपनी राय रखने वाली हरी चटनी।|बीट, बटाटा, काकडी, टोमॅटो, आणि स्वतःचं मत असलेली हिरवी चटणी.
+Masala toast|मसाला टोस्ट|मसाला टोस्ट
+Pressed over coals until it gives in.|कोयलों पर तब तक दबाया, जब तक हार न मान ले।|निखाऱ्यांवर दाबून ठेवलेला, तो शरण येईपर्यंत.
+Roasted corn|भुट्टा|भाजलेलं कणीस
+Lime, salt, chilli. Tastes best when the sky is dark.|नींबू, नमक, मिर्च। बादल घिरे हों तो सबसे अच्छा लगता है।|लिंबू, मीठ, तिखट. आभाळ दाटून आलं की सगळ्यात छान लागतं.
+Paper cone of peanuts|मूँगफली की पुड़िया|शेंगदाण्यांची पुडी
+Still warm from the sand.|रेत की गर्मी अभी बाकी है।|वाळूची ऊब अजून आहे.
+Bag of vegetables|सब्ज़ी की थैली|भाजीची पिशवी
+For the pot at home. Coriander on top is free, that is the law.|घर की हँडिया के लिए। ऊपर से धनिया मुफ़्त, यही क़ानून है।|घरच्या पातेल्यासाठी. वर कोथिंबीर फुकट, हाच कायदा.
+Vada pav stall|वड़ा पाव का ठेला|वडापावची गाडी
+Straight from the oil. Blow first, bite later.|सीधे तेल से। पहले फूँको, फिर खाओ।|थेट तेलातून. आधी फुंका, मग चावा.
+Dry chutney, wet chutney, or a short life with both?|सूखी चटनी, गीली चटनी, या दोनों के साथ छोटी-सी ज़िंदगी?|सुकी चटणी, ओली चटणी, की दोन्ही घेऊन छोटंसं आयुष्य?
+Pani puri and bhel|पानी पूरी और भेल|पाणीपुरी आणि भेळ
+Spicy, medium, or for beginners?|तीखा, मीडियम, या नए लोगों वाला?|तिखट, मध्यम, की नवशिक्यांसाठी?
+Stand here, open wide, no talking.|यहाँ खड़े हो, मुँह बड़ा खोलो, बात मत करो।|इथे उभे राहा, तोंड मोठं उघडा, बोलू नका.
+The water is made fresh. The tears also.|पानी ताज़ा बनता है। आँसू भी।|पाणी ताजं बनतं. डोळ्यांतलंही.
+Sandwich stall|सैंडविच का ठेला|सँडविचची गाडी
+Plain, toast, or toast with everything?|सादा, टोस्ट, या सब कुछ डालकर टोस्ट?|साधं, टोस्ट, की सगळं घालून टोस्ट?
+Butter on both sides. We are not a hospital.|दोनों तरफ़ मक्खन। यह अस्पताल नहीं है।|दोन्ही बाजूंना लोणी. हे रुग्णालय नाही.
+I cut it in four. You eat it in three.|मैं चार टुकड़े करता हूँ। आप तीन निवालों में खा जाते हैं।|मी चार तुकडे करतो. तुम्ही तीन घासांत संपवता.
+Lime and ginger inside? Of course inside.|नींबू-अदरक डालूँ? अरे, डालना ही है।|लिंबू-आलं घालू? घालायचंच की.
+The bell means it is fresh. Listen to the bell.|घुँघरू बजे तो समझो ताज़ा है। घुँघरू सुनो।|घुंगरू वाजलं म्हणजे ताजा. घुंगरू ऐका.
+Full glass, no ice, no questions.|पूरा गिलास, बिना बर्फ़, बिना सवाल।|पूर्ण ग्लास, बर्फ नाही, प्रश्न नाहीत.
+Choose your cob. Not that one, that one is mine.|अपना भुट्टा चुनो। वह नहीं, वह मेरा है।|तुमचं कणीस निवडा. ते नाही, ते माझं आहे.
+More lime? There is always more lime.|और नींबू? नींबू हमेशा और होता है।|अजून लिंबू? लिंबू नेहमीच अजून असतं.
+When it rains I sell double. Look at the sky.|बारिश में दुगुना बिकता है। आसमान देखो।|पाऊस आला की दुप्पट विकतं. आभाळ बघा.
+Paan stall|पान की टपरी|पानाची टपरी
+News is free with every paan.|हर पान के साथ ख़बर मुफ़्त।|प्रत्येक पानाबरोबर बातमी फुकट.
+Tea stall|चाय की टपरी|चहाची टपरी
+Glass is hot. Hold it like a secret.|गिलास गरम है। राज़ की तरह पकड़ो।|ग्लास गरम आहे. गुपितासारखा धरा.
+Sit on the kerb, that is first class.|फुटपाथ के किनारे बैठो, वही फ़र्स्ट क्लास है।|फुटपाथच्या कडेला बसा, तोच फर्स्ट क्लास.
+Fresh vegetables|ताज़ी सब्ज़ी|ताजी भाजी
+From Vashi this morning. From the ground yesterday.|आज सुबह वाशी से आई। कल ज़मीन से।|आज सकाळी वाशीहून आली. काल जमिनीतून.
+Touch, touch. Do not squeeze.|छूकर देखो। दबाओ मत।|हात लावा, लावा. दाबू नका.
+Coriander is free. Do not tell the others.|धनिया मुफ़्त है। दूसरों को मत बताना।|कोथिंबीर फुकट. बाकीच्यांना सांगू नका.
+Shirts on the pavement|फुटपाथ पर कमीज़ें|फुटपाथवरचे शर्ट
+Export quality! Exported from that shop there.|एक्सपोर्ट क्वालिटी! उस सामने वाली दुकान से एक्सपोर्ट हुई है।|एक्स्पोर्ट क्वालिटी! त्या समोरच्या दुकानातून एक्स्पोर्ट झालीय.
+Large is medium, medium is hope.|लार्ज मतलब मीडियम, मीडियम मतलब उम्मीद।|लार्ज म्हणजे मीडियम, मीडियम म्हणजे आशा.
+Try it on. The street is the mirror.|पहनकर देखो। सड़क ही शीशा है।|घालून बघा. रस्ता हाच आरसा.
+Slippers and shoes|चप्पल और जूते|चपला आणि बूट
+Left one, right one, both same price.|बायाँ, दायाँ, दोनों का एक दाम।|डावा, उजवा, दोन्हींची एकच किंमत.
+Walk ten steps. Come back also ten steps.|दस क़दम चलो। लौटना भी दस क़दम।|दहा पावलं चाला. परत येतानाही दहाच.
+These have never lost a race. They have never run one.|ये कभी दौड़ नहीं हारे। कभी दौड़े ही नहीं।|हे कधी शर्यत हरले नाहीत. कधी धावलेच नाहीत.
+Old books|पुरानी किताबें|जुनी पुस्तकं
+Every book here has already been loved once.|यहाँ की हर किताब को कोई एक बार चाह चुका है।|इथल्या प्रत्येक पुस्तकावर कुणीतरी एकदा प्रेम केलंय.
+The one you want is at the bottom. It is always at the bottom.|जो आपको चाहिए वह सबसे नीचे है। हमेशा सबसे नीचे ही होती है।|तुम्हाला हवं ते सगळ्यात खाली आहे. नेहमी सगळ्यात खालीच असतं.
+Reading is free up to page four.|चौथे पन्ने तक पढ़ना मुफ़्त।|चौथ्या पानापर्यंत वाचणं फुकट.
+Your model? I have nearly your model.|आपका मॉडल? लगभग आपका ही मॉडल है।|तुमचं मॉडेल? जवळजवळ तुमचंच मॉडेल आहे.
+Original. Look, it says original.|ओरिजिनल है। देखो, लिखा है ओरिजिनल।|ओरिजिनल आहे. बघा, लिहिलंय ओरिजिनल.
+It fits. Press harder.|बैठता है। और ज़ोर से दबाओ।|बसतं. जोरात दाबा.
+Pots and pans|बर्तन|भांडी
+Knock on it. Hear that? That is steel.|ठोककर देखो। सुना? यह स्टील है।|वाजवून बघा. ऐकलंत? हे स्टील आहे.
+Old pots taken in exchange, old husbands not.|पुराने बर्तन बदले में लेते हैं, पुराने पति नहीं।|जुनी भांडी बदल्यात घेतो, जुने नवरे नाही.
+By weight, like gold. Not price like gold.|तौलकर, सोने की तरह। दाम सोने जैसा नहीं।|वजनावर, सोन्यासारखं. किंमत सोन्यासारखी नाही.
+Bangles and earrings|चूड़ियाँ और झुमके|बांगड्या आणि कानातली
+For sister? For wife? For peace?|बहन के लिए? बीवी के लिए? शांति के लिए?|बहिणीसाठी? बायकोसाठी? शांततेसाठी?
+Glass from Firozabad. Careful, it sings.|फ़िरोज़ाबाद का काँच। सँभालकर, यह गाता है।|फिरोजाबादची काच. जपून, ती गाते.
+Take two dozen, one always breaks from joy.|दो दर्जन ले लो, एक तो ख़ुशी से टूट ही जाती है।|दोन डझन घ्या, एखादी आनंदाने फुटतेच.
+Tops, kites and toys|लट्टू, पतंग और खिलौने|भोवरे, पतंग आणि खेळणी
+Wind it up. Not so much!|चाबी भरो। इतनी नहीं!|चावी द्या. एवढी नको!
+Guaranteed until the corner.|नुक्कड़ तक की गारंटी।|नाक्यापर्यंत गॅरंटी.
+Clear sky? That is what they all said.|साफ़ आसमान? सबने यही कहा था।|आभाळ मोकळं? सगळे असंच म्हणाले होते.
+Opens with one hand. Closes with a prayer.|एक हाथ से खुलता है। बंद दुआ से होता है।|एका हाताने उघडते. मिटते मात्र प्रार्थनेने.
+Nobody is behind the stall just now|अभी ठेले पर कोई नहीं है|आत्ता गाडीवर कुणी नाही
+What else is there?|और क्या है?|अजून काय आहे?
+Kalbadevi|कालबादेवी|काळबादेवी
+Colaba Causeway|कोलाबा कॉज़वे|कुलाबा कॉजवे
+Commuter motorcycle|रोज़मर्रा की मोटरसाइकिल|रोजची मोटारसायकल
+Auto-rickshaw|ऑटो रिक्शा|रिक्षा
+Mayura saloon|मयूरा कार|मयूरा गाडी
+Leather, silence, and a clock that costs more than your taxi. Kaka washes his hands before he touches it.|चमड़ा, ख़ामोशी, और एक घड़ी जो आपकी टैक्सी से भी महँगी है। काका इसे छूने से पहले हाथ धोते हैं।|चामडं, शांतता, आणि तुमच्या टॅक्सीपेक्षाही महाग घड्याळ. काका आधी हात धुतात, मगच तिला हात लावतात.
+Delivery bike|डिलीवरी बाइक|डिलिव्हरीची बाइक
+Comes with the bag. The smell of biryani is free.|थैले के साथ मिलती है। बिरयानी की ख़ुशबू मुफ़्त।|पिशवीसकट मिळते. बिर्याणीचा वास फुकट.
+Retired ambulance|रिटायर एंबुलेंस|निवृत्त रुग्णवाहिका
+She has seen everything. Please do not use the siren to buy milk.|इसने सब कुछ देखा है। दूध लाने के लिए सायरन मत बजाइए।|हिने सगळं पाहिलंय. दूध आणायला सायरन वाजवू नका.
+Bicycle|साइकिल|सायकल
+No petrol, no papers, no excuses.|न पेट्रोल, न काग़ज़, न बहाने।|ना पेट्रोल, ना कागदपत्रं, ना सबबी.
+Goods three-wheeler|माल ढोने वाला तिपहिया|मालवाहू तीनचाकी
+Turns round inside a tea stall. Please do not try.|चाय की टपरी के अंदर भी मुड़ जाता है। कृपया आज़माएँ नहीं।|चहाच्या टपरीतही वळतो. कृपया करून बघू नका.
+Mini goods carrier|छोटा मालवाहक|छोटा मालवाहक
+Small lorry, large promises.|छोटी लॉरी, बड़े वादे।|छोटी लॉरी, मोठी आश्वासनं.
+Tempo Traveller|टेंपो ट्रैवलर|टेम्पो ट्रॅव्हलर
+Sixteen seats, thirty-one relatives.|सोलह सीटें, इकतीस रिश्तेदार।|सोळा सीट, एकतीस नातेवाईक.
+Water tanker|पानी का टैंकर|पाण्याचा टँकर
+In April the whole building waves at you.|अप्रैल में पूरी बिल्डिंग आपको देखकर हाथ हिलाती है।|एप्रिलमध्ये अख्खी इमारत तुम्हाला हात करते.
+Double-decker bus|डबल डेकर बस|डबल डेकर बस
+Take the pearl off|मोतिया चमक हटाएँ|मोतिया चमक काढा
+Pearl lacquer|मोतिया पॉलिश|मोतिया पॉलिश
+Two colours, and she decides which|दो रंग, और कौन-सा दिखे यह वही तय करती है|दोन रंग, आणि कुठला दिसावा हे तीच ठरवते
+Pearl lacquer: {s}|मोतिया पॉलिश: {s}|मोतिया पॉलिश: {s}
+Over the colour she has. Best at sunset.|मौजूदा रंग के ऊपर। सूरज ढलते समय सबसे सुंदर।|आहे त्या रंगावर. सूर्यास्ताला सगळ्यात सुंदर.
+Twin stripes|दोहरी धारियाँ|दुहेरी पट्टे
+Over bonnet and roof, all the way to Pune|बोनट और छत पर से, सीधे पुणे तक|बॉनेट आणि छतावरून, थेट पुण्यापर्यंत
+Side band|बगल की पट्टी|बाजूची पट्टी
+She looks longer, you look faster|गाड़ी लंबी दिखती है, आप तेज़|गाडी लांब दिसते, तुम्ही वेगवान
+Chequered band|चौखानों की पट्टी|चौकटींची पट्टी
+Like a cab, only without the meter|टैक्सी जैसी, बस मीटर के बिना|टॅक्सीसारखी, फक्त मीटरशिवाय
+No stripes|बिना धारियों के|पट्टे नकोत
+Plain and honest|सीधी-सादी|साधीसरळ
+Stripes: {s}|धारियाँ: {s}|पट्टे: {s}
+The wheels she came with|जो पहिए साथ आए थे|आली तेव्हाची चाकं
+Honest steel.|ईमानदार स्टील।|प्रामाणिक पोलाद.
+Five-spoke wheels|पाँच तीलियों वाले पहिए|पाच आऱ्यांची चाकं
+Cast, not pressed. You can hear the difference. No, you cannot.|ढले हुए, दबाए हुए नहीं। फ़र्क़ सुनाई देता है। नहीं, नहीं देता।|ओतलेली, दाबलेली नाहीत. फरक ऐकू येतो. नाही, येत नाही.
+Twenty slim spokes|बीस पतली तीलियाँ|वीस बारीक आरे
+Takes Bunty an hour to clean. Each.|साफ़ करने में बंटी को एक घंटा लगता है। हर पहिए पर।|साफ करायला बंटीला एक तास लागतो. प्रत्येकी.
+Chrome caps|क्रोम के ढक्कन|क्रोमची झाकणं
+You can shave in these, too.|इनमें देखकर दाढ़ी भी बना सकते हैं।|यांत बघून दाढीही करता येते.
+Four wheels, fitted|चारों पहिए, लगाकर|चारही चाकं, बसवून
+Back to how she was|जैसी थी वैसी ही|होती तशीच
+Settled|मामला निपटा|मिटलं
+₹{n} for the dent|डेंट के ₹{n}|डेंटचे ₹{n}
+Pay ₹{n} for the dent|डेंट के ₹{n} दें|डेंटचे ₹{n} द्या
+Arre bhai! This car is new!|अरे भाई! नई गाड़ी है!|अरे भाऊ! नवी गाडी आहे!
+Can you not look where you drive?|देखकर नहीं चला सकते क्या?|बघून चालवता येत नाही का?
+I have not even paid it off yet!|अभी तो क़िस्त भी पूरी नहीं हुई!|अजून हप्तेसुद्धा फिटले नाहीत!
+Hello! Eyes in front!|ओ भाई! सामने देखो!|ओ! समोर बघा!
+And who will pay for this?|और इसके पैसे कौन देगा?|आणि याचे पैसे कोण देणार?
+Arre boss, brakes! Heard of them?|अरे बॉस, ब्रेक! नाम सुना है?|अरे बॉस, ब्रेक! ऐकलंय का कधी?
+One signal, one scratch. Every day the same story.|एक सिग्नल, एक खरोंच। रोज़ की यही कहानी।|एक सिग्नल, एक ओरखडा. रोजचीच गोष्ट.
+Hey hero, move the car!|ओ हीरो, गाड़ी हटा!|ए हिरो, गाडी काढ!
+This is a road, not a parking lot!|यह सड़क है, पार्किंग नहीं!|हा रस्ता आहे, पार्किंग नाही!
+Move your car aside a little!|गाड़ी थोड़ी साइड में लो!|गाडी जरा बाजूला घ्या!
+Boss, side please! Side!|बॉस, साइड दो! साइड!|बॉस, साइड द्या! साइड!
+Hey! Stop! I have your number!|ए! रुक! तेरा नंबर लिख लिया है!|ए! थांब! तुझा नंबर घेतलाय!
+Hey! Wait!|ए! रुको!|ए! थांब!
+Where are you running? Come back!|कहाँ भाग रहा है? वापस आ!|कुठे पळतोस? परत ये!
+All right, all right. Be careful next time.|ठीक है, ठीक है। अगली बार ध्यान रखना।|बरं, बरं. पुढच्या वेळी जपून.
+Fine, that settles it. Drive carefully.|चलो, हिसाब बराबर। सँभालकर चलाना।|चला, हिशोब मिटला. जपून चालवा.
+Okay, chalo. Finished. Drive nicely.|ठीक है, चलो। हो गया। अच्छे से चलाना।|ओके, चला. झालं. नीट चालवा.
+Will a sorry take the dent out? Leave it. Go.|सॉरी से डेंट निकलेगा क्या? छोड़ो। जाओ।|सॉरीने डेंट निघणार का? जाऊ दे. जा.
+Let it be. Next time, look.|रहने दो। अगली बार देखकर।|असू दे. पुढच्या वेळी बघून.
+Sorry, he says. Fine. Go, go.|कहता है सॉरी। ठीक है। जाओ, जाओ।|सॉरी म्हणे. बरं. जा, जा.
+place of worship|पूजा का स्थान|प्रार्थनास्थळ
+railway station|रेलवे स्टेशन|रेल्वे स्टेशन
+Setting a vehicle on fire|गाड़ी में आग लगाना|गाडीला आग लावणं
+Wanted: disturbance, {s}|तलाश: हंगामा, {s}|शोध: गोंधळ, {s}
+Raw? Take them home. The stove is up the stairs.|कच्ची? घर ले जाइए। चूल्हा सीढ़ियों के ऊपर है।|कच्ची? घरी न्या. शेगडी जिन्याच्या वर आहे.
+For the pot at home|घर की हँडिया के लिए|घरच्या पातेल्यासाठी
+The {s} are after you now|अब ये आपके पीछे हैं: {s}|आता हे तुमच्या मागे आहेत: {s}
+The {s} are behind you|ये आपके पीछे लगे हैं: {s}|हे तुमच्या मागे लागलेत: {s}
+Come along with me  ({n} of {m})|मेरे साथ चलो  ({n} / {m})|माझ्याबरोबर चल  ({n} / {m})
+Not in here, among all these people|यहाँ नहीं, इतने लोगों के बीच|इथे नाही, एवढ्या लोकांमध्ये
+Silence zone: {s}. Not here|शांति क्षेत्र: {s}। यहाँ नहीं|शांतता क्षेत्र: {s}. इथे नाही
+The paper goes in his pocket until the next bin|काग़ज़ अगले कूड़ेदान तक जेब में रहेगा|कागद पुढच्या कचरापेटीपर्यंत खिशात
+The empty glass goes back on the counter|ख़ाली गिलास वापस काउंटर पर|रिकामा ग्लास परत काउंटरवर
+The empty packet goes in his pocket until the next bin|ख़ाली पैकेट अगले कूड़ेदान तक जेब में रहेगा|रिकामं पाकीट पुढच्या कचरापेटीपर्यंत खिशात
+The empty tin goes in his pocket until the next bin|ख़ाली डिब्बा अगले कूड़ेदान तक जेब में रहेगा|रिकामा डबा पुढच्या कचरापेटीपर्यंत खिशात
+The leaf bowl goes in the next bin. A cow would take it too|पत्ते का दोना अगले कूड़ेदान में। गाय भी ले लेगी|पानाचा द्रोण पुढच्या कचरापेटीत. गायसुद्धा घेईल
+The bare cob travels with him to the next bin|ख़ाली भुट्टा अगले कूड़ेदान तक साथ चलेगा|रिकामं कणीस पुढच्या कचरापेटीपर्यंत सोबत
+My stomach is doing the talking now.|अब मेरा पेट बोल रहा है।|आता माझं पोट बोलतंय.
+One vada pav. Is that too much to ask of this city?|बस एक वड़ा पाव। इस शहर से इतना भी न माँगूँ?|एक वडापाव. या शहराकडे एवढंही मागू नये का?
+Even the horn sounds hungry.|हॉर्न की आवाज़ भी भूखी लगती है।|हॉर्नचा आवाजसुद्धा भुकेला वाटतोय.
+Spilled. All of it.|गिर गया। सारा का सारा।|सांडलं. सगळं.
+There goes lunch.|गया खाना।|गेलं जेवण.
+Stall owner|ठेले वाला|गाडीवाला
+My plate, bhau! The plate!|मेरी प्लेट, भाऊ! प्लेट!|माझी प्लेट, भाऊ! प्लेट!
+Eat here! The plate has a family.|यहीं खाओ! प्लेट का भी परिवार है।|इथेच खा! प्लेटलाही कुटुंब आहे.
+That plate came with the shop!|वह प्लेट दुकान के साथ आई थी!|ती प्लेट दुकानाबरोबर आलीय!
+He hands the plate to the boy who ran after him|वह पीछे दौड़कर आए लड़के को प्लेट थमा देता है|मागे धावत आलेल्या मुलाला तो प्लेट देतो
+Empty his pockets into the bin|जेबें कूड़ेदान में ख़ाली करें|खिसे कचरापेटीत रिकामे करा
+The bin has eaten better than he has today|आज कूड़ेदान ने उससे अच्छा खाया है|आज कचरापेटीने त्याच्यापेक्षा छान खाल्लंय
+Clean Mumbai, one paper at a time|साफ़ मुंबई, एक-एक काग़ज़ से|स्वच्छ मुंबई, एकेका कागदाने
+Very hungry|बहुत भूखा|खूप भूक लागलीय
+Hungry|भूखा|भूक लागलीय
+Your letter came. The postman read it first, he says you are eating well.|तुम्हारी चिट्ठी मिली। डाकिए ने पहले पढ़ी, कहता है तुम ठीक से खा रहे हो।|तुझं पत्र मिळालं. पोस्टमनने आधी वाचलं, म्हणतो तू नीट जेवतोस.
+Do not send money. Send a photograph where you smile.|पैसे मत भेजो। हँसते हुए की एक फ़ोटो भेजो।|पैसे पाठवू नकोस. हसतानाचा एक फोटो पाठव.
+It rained through the roof exactly where your bed used to be. The goat is offended.|छत ठीक वहीं टपकी जहाँ तुम्हारा बिस्तर होता था। बकरी नाराज़ है।|छप्पर नेमकं तुझी गादी असायची तिथेच गळलं. बकरी रागावलीय.
+Baba says a taxi is not a tractor, drive slowly. I say drive home.|बाबा कहते हैं टैक्सी ट्रैक्टर नहीं है, धीरे चलाना। मैं कहती हूँ घर आ जाना।|बाबा म्हणतात टॅक्सी म्हणजे ट्रॅक्टर नाही, हळू चालव. मी म्हणते घरी ये.
+A taxi is not a tractor, drive slowly. And once in a while drive to Satara.|टैक्सी ट्रैक्टर नहीं है, धीरे चलाना। और कभी-कभी सातारा भी आ जाना।|टॅक्सी म्हणजे ट्रॅक्टर नाही, हळू चालव. आणि कधीतरी साताऱ्यालाही ये.
+I read your letter to the whole lane. Now everybody wants to visit Mumbai for one week.|तुम्हारी चिट्ठी पूरी गली को पढ़कर सुनाई। अब सब हफ़्ते भर के लिए मुंबई आना चाहते हैं।|तुझं पत्र अख्ख्या गल्लीला वाचून दाखवलं. आता सगळ्यांना आठवडाभर मुंबईला यायचंय.
+You wrote that the sea is free. What is the use, can one drink it?|तुमने लिखा कि समुद्र मुफ़्त है। क्या फ़ायदा, पी सकते हैं क्या?|तू लिहिलंस समुद्र फुकट आहे. काय उपयोग, पिता येतो का?
+The mangoes are ready. I have sent twelve. If nine arrive, forgive the bus.|आम पक गए हैं। बारह भेजे हैं। नौ पहुँचें तो बस को माफ़ कर देना।|आंबे पिकलेत. बारा पाठवलेत. नऊ पोहोचले तर एसटीला माफ कर.
+Sulabha’s daughter is a teacher now. I only mention it.|सुलभा की बेटी अब टीचर है। बस यूँ ही बता रही हूँ।|सुलभाची मुलगी आता शिक्षिका झालीय. मी आपलं सांगितलं.
+Wear the sweater. I know there is no winter there. Wear it for me.|स्वेटर पहनना। पता है वहाँ ठंड नहीं होती। मेरे लिए पहनना।|स्वेटर घाल. माहितीय तिथे थंडी नसते. माझ्यासाठी घाल.
+We have painted the door blue. Like yours, you said. Is it the same blue?|हमने दरवाज़ा नीला रंगवा दिया। तुमने कहा था तुम्हारे जैसा। वही नीला है न?|आम्ही दार निळं रंगवलं. तुझ्यासारखं, असं तू म्हणालास. तोच निळा आहे ना?
+You will go far today, mostly in second gear.|आज आप दूर तक जाएँगे, ज़्यादातर दूसरे गियर में।|आज तुम्ही लांब जाल, बहुतेक दुसऱ्या गिअरमध्ये.
+Somebody is thinking of you. It may be the owner of the taxi.|कोई आपको याद कर रहा है। शायद टैक्सी का मालिक।|कुणीतरी तुमची आठवण काढतंय. कदाचित टॅक्सीचा मालक.
+Money comes on a Tuesday and leaves with you on Wednesday.|पैसा मंगलवार को आता है और बुधवार को आपके साथ निकल जाता है।|पैसा मंगळवारी येतो आणि बुधवारी तुमच्याबरोबर निघून जातो.
+Avoid short cuts. They are not.|शॉर्टकट से बचें। वे शॉर्ट नहीं होते।|शॉर्टकट टाळा. ते शॉर्ट नसतात.
+A stranger will ask the way. Send them the long one, the road by the sea.|कोई अजनबी रास्ता पूछेगा। उसे लंबा वाला बताना, समुद्र किनारे का।|एक अनोळखी माणूस वाट विचारेल. त्याला लांबची सांगा, समुद्राकाठची.
+Your lucky number is on somebody else’s bus.|आपका शुभ अंक किसी और की बस पर है।|तुमचा शुभ अंक दुसऱ्याच्या बसवर आहे.
+Be careful with bananas.|केलों से सावधान।|केळ्यांपासून सावध.
+You are heavier than you think and lighter than you were.|आप जितना सोचते हैं उससे भारी हैं, और पहले से हल्के।|तुम्हाला वाटतं त्यापेक्षा तुम्ही जड आहात, आणि पूर्वीपेक्षा हलके.
+What you have lost is under the seat.|जो खोया है वह सीट के नीचे है।|जे हरवलंय ते सीटखाली आहे.
+Great love, small change.|बड़ा प्यार, छुट्टे पैसे।|मोठं प्रेम, सुटे पैसे.
+Same sun every day. Nobody has ever asked for the money back.|रोज़ वही सूरज। आज तक किसी ने पैसे वापस नहीं माँगे।|रोज तोच सूर्य. आजवर कुणी पैसे परत मागितले नाहीत.
+Four kilometres of wall, and always one free place.|चार किलोमीटर की दीवार, और एक जगह हमेशा ख़ाली।|चार किलोमीटरचा कठडा, आणि एक जागा नेहमी रिकामी.
+If the taxi had this view, I would never carry anybody.|टैक्सी से यह नज़ारा दिखता, तो मैं किसी को बिठाता ही नहीं।|टॅक्सीतून असं दिसलं असतं, तर मी कुणाला बसवलंच नसतं.
+Letter home|घर की चिट्ठी|घरी पत्र
+Posted. She will answer when the neighbour has read it to her|डाल दी। पड़ोसी पढ़कर सुना दे, तब जवाब आएगा|टाकलं. शेजाऱ्याने वाचून दाखवलं की उत्तर येईल
+Weighing machine|वज़न की मशीन|वजनाचं मशीन
+It wants one rupee|इसे एक रुपया चाहिए|त्याला एक रुपया हवाय
+The ticket|टिकट|तिकीट
+{n} kilos. {s}|{n} किलो। {s}|{n} किलो. {s}
+Sit on the wall|कठड़े पर बैठें|कठड्यावर बसा
+Post a letter to Aai|आई को चिट्ठी डालें|आईला पत्र टाका
+Post a letter to Aaji|आजी को चिट्ठी डालें|आजीला पत्र टाका
+a red rose|एक लाल गुलाब|एक लाल गुलाब
+Rose for madam, saheb? Twenty rupees. Peace at home, one full day.|मैडम के लिए गुलाब, साहब? बीस रुपये। घर में पूरे दिन शांति।|मॅडमसाठी गुलाब, साहेब? वीस रुपये. घरात पूर्ण दिवस शांतता.
+Fresh rose! It was still sleeping an hour ago.|ताज़ा गुलाब! घंटे भर पहले तक सो रहा था।|ताजं गुलाब! तासाभरापूर्वी झोपलेलं होतं.
+a jasmine gajra|चमेली का एक गजरा|मोगऱ्याचा एक गजरा
+Gajra! Hang it on the mirror, the whole taxi will smell of a wedding.|गजरा! शीशे पर टाँग दो, पूरी टैक्सी शादी जैसी महकेगी।|गजरा! आरशाला लावा, अख्खी टॅक्सी लग्नासारखी दरवळेल.
+Fresh jasmine, fifteen rupees only!|ताज़ी चमेली, सिर्फ़ पंद्रह रुपये!|ताजा मोगरा, फक्त पंधरा रुपये!
+a pinwheel|एक फिरकी|एक भिरभिरं
+Pinwheel, saheb! Runs on wind, no petrol, no permit.|फिरकी, साहब! हवा से चलती है, न पेट्रोल, न परमिट।|भिरभिरं, साहेब! वाऱ्यावर चालतं, ना पेट्रोल, ना परमिट.
+One for the dashboard? When it turns, you are moving.|डैशबोर्ड के लिए एक? घूमे तो समझो गाड़ी चल रही है।|डॅशबोर्डसाठी एक? फिरलं की समजा गाडी चालतेय.
+a box of tissues|टिशू का एक डिब्बा|टिश्यूचा एक डबा
+Tissue box, boss! In this heat you need two.|टिशू बॉक्स, बॉस! इस गर्मी में दो लगेंगे।|टिश्यू बॉक्स, बॉस! या उकाड्यात दोन लागतील.
+Forty rupees, a hundred sheets, no crying.|चालीस रुपये, सौ पन्ने, रोना मना है।|चाळीस रुपये, शंभर कागद, रडायचं नाही.
+a paperback|एक किताब|एक पुस्तक
+New book, saheb! At this signal you can finish one chapter.|नई किताब, साहब! इस सिग्नल पर एक अध्याय पूरा हो जाएगा।|नवं पुस्तक, साहेब! या सिग्नलला एक प्रकरण संपेल.
+Best-seller! The ending is very good. I will not tell.|बेस्टसेलर! अंत बहुत अच्छा है। बताऊँगा नहीं।|बेस्टसेलर! शेवट फार छान आहे. सांगणार नाही.
+a cold bottle of water|पानी की एक ठंडी बोतल|पाण्याची एक थंड बाटली
+Thanda paani! Twenty rupees!|ठंडा पानी! बीस रुपये!|थंड पाणी! वीस रुपये!
+Cold water, boss? The signal is long.|ठंडा पानी, बॉस? सिग्नल लंबा है।|थंड पाणी, बॉस? सिग्नल लांब आहे.
+a sun shade|धूप रोकने का एक परदा|उन्हासाठी एक पडदा
+Sun shade! Your steering will thank you.|धूप का परदा! आपका स्टीयरिंग दुआ देगा।|उन्हाचा पडदा! तुमचं स्टीअरिंग आभार मानेल.
+an umbrella|एक छाता|एक छत्री
+Chhatri, saheb? The sky is asking for it.|छतरी, साहब? आसमान माँग रहा है।|छत्री, साहेब? आभाळच मागतंय.
+Umbrella! Opens every time, closes sometimes.|छाता! खुलता हर बार है, बंद कभी-कभी।|छत्री! उघडते प्रत्येक वेळी, मिटते कधीकधी.
+Pandals in Girgaon, Khetwadi, Fort and Colaba. The last procession goes to Chowpatty.|गिरगाँव, खेतवाड़ी, फ़ोर्ट और कोलाबा में पंडाल। आख़िरी जुलूस चौपाटी जाता है।|गिरगाव, खेतवाडी, फोर्ट आणि कुलाब्यात मंडप. शेवटची मिरवणूक चौपाटीला जाते.
+Garba on the open grounds after dark.|अँधेरा होते ही मैदानों में गरबा।|अंधार पडला की मैदानांवर गरबा.
+Lamps at every door. Marine Drive has the best view of the sky.|हर दरवाज़े पर दीये। आसमान सबसे अच्छा मरीन ड्राइव से दिखता है।|प्रत्येक दारात दिवे. आभाळ सगळ्यात छान मरीन ड्राइव्हवरून दिसतं.
+Colours until the afternoon. Nobody goes home clean.|दोपहर तक रंग। कोई साफ़ घर नहीं जाता।|दुपारपर्यंत रंग. स्वच्छ घरी कुणी जात नाही.
+Lights and sweets around Masjid Bunder and Pydhonie.|मस्जिद बंदर और पायधुनी के आसपास रोशनी और मिठाइयाँ।|मशीद बंदर आणि पायधुनीभोवती रोषणाई आणि मिठाई.
+Woman with colours|रंग लिए हुए महिला|रंग घेतलेली बाई
+Man with colours|रंग लिए हुए आदमी|रंग घेतलेला माणूस
+Now you look like everybody else!|अब तुम सबके जैसे दिख रहे हो!|आता तुम्ही सगळ्यांसारखे दिसताय!
+Happy Holi, bhau!|होली मुबारक, भाऊ!|होळीच्या शुभेच्छा, भाऊ!
+Volunteer|कार्यकर्ता|कार्यकर्ता
+Sweet seller|मिठाई वाला|मिठाईवाला
+Prasad. No money, bhau, this is from everybody. Bappa Morya!|प्रसाद है। पैसे नहीं, भाऊ, यह सबकी तरफ़ से है। बप्पा मोरया!|प्रसाद आहे. पैसे नकोत, भाऊ, हा सगळ्यांकडून. बाप्पा मोरया!
+First one is a gift. Eid Mubarak!|पहली वाली तोहफ़ा है। ईद मुबारक!|पहिली भेट म्हणून. ईद मुबारक!
+Take a modak|मोदक लें|मोदक घ्या
+Take a sweet|मिठाई लें|मिठाई घ्या
+Fold your hands|हाथ जोड़ें|हात जोडा
+Arre, dekh ke chalo!|अरे, देख के चलो!|अरे, बघून चाला!
+Dhakka mat do, bhau!|धक्का मत दो, भाऊ!|धक्का देऊ नका, भाऊ!
+Kya jaldi hai?|क्या जल्दी है?|काय घाई आहे?
+Aankhein hain ki batan?|आँखें हैं कि बटन?|डोळे आहेत की बटणं?
+Baju ho, boss!|बाजू हो, बॉस!|बाजूला व्हा, बॉस!
+Oye! Footpath tumhare baap ka hai kya?|ओए! फुटपाथ तुम्हारे बाप का है क्या?|ए! फुटपाथ तुझ्या बापाचा आहे का?
+Zara sambhal ke!|ज़रा सँभल के!|जरा जपून!
+Door raho!|दूर रहो!|लांब राहा!
+Arre, dikhta nahi kya?|अरे, दिखता नहीं क्या?|अरे, दिसत नाही का?
+Kya kar rahe ho, bhaiya?|क्या कर रहे हो, भैया?|काय करताय, दादा?
+No bhai, I am almost home.|नहीं भाई, घर पास ही है।|नको भाऊ, घर जवळच आहे.
+Walking is free, boss.|पैदल चलना मुफ़्त है, बॉस।|चालणं फुकट आहे, बॉस.
+Too much traffic. The train is faster.|बहुत ट्रैफ़िक है। ट्रेन जल्दी पहुँचाती है।|फार ट्रॅफिक आहे. गाडी लवकर पोहोचवते.
+As built|जैसे बने थे|बनवले तसे
+Pressed steel|दबाया हुआ स्टील|दाबलेलं पोलाद
+Five spokes|पाँच तीलियाँ|पाच आरे
+Office madam|ऑफ़िस मैडम|ऑफिस मॅडम
+Fruit seller|फलवाला|फळवाला
+The graphics card stopped twice. Close other games and tabs, then reload the page. Your progress is saved.|ग्राफ़िक्स कार्ड दो बार रुका। बाकी खेल और टैब बंद करके पेज दोबारा खोलें। आपका खेल सहेजा हुआ है।|ग्राफिक्स कार्ड दोनदा थांबलं. इतर खेळ आणि टॅब बंद करून पान पुन्हा उघडा. तुमचा खेळ जतन आहे.
+The graphics card ran out of memory. Starting again with {s} graphics, your progress is saved …|ग्राफ़िक्स कार्ड की मेमोरी भर गई। हल्की सेटिंग से फिर शुरू हो रहा है: {s}। आपका खेल सहेजा हुआ है …|ग्राफिक्स कार्डाची मेमरी संपली. हलक्या सेटिंगने पुन्हा सुरू होतंय: {s}. तुमचा खेळ जतन आहे …
+Please reload the page. Your progress is saved.|कृपया पेज दोबारा खोलें। आपका खेल सहेजा हुआ है।|कृपया पान पुन्हा उघडा. तुमचा खेळ जतन आहे.
+Photo mode|फ़ोटो मोड|फोटो मोड
+Look|रंगत|रंगसंगती
+Warm evening|सुनहरी शाम|सोनेरी संध्याकाळ
+After the rain|बारिश के बाद|पावसानंतर
+Faded album|पुराना एल्बम|जुना अल्बम
+Neon night|नियॉन रात|निऑन रात्र
+Frame|फ़्रेम|चौकट
+Whole screen|पूरी स्क्रीन|पूर्ण स्क्रीन
+Cinema|सिनेमा|सिनेमा
+Upright|खड़ी|उभी
+Postcard|पोस्टकार्ड|पोस्टकार्ड
+Blur behind him|पीछे धुंधला|मागे धूसर
+Sharp|साफ़ क्या दिखे|स्पष्ट काय दिसावं
+Him|वह|तो
+Middle of the picture|तस्वीर का बीच|चित्राचा मध्य
+By hand|हाथ से|हाताने
+Tilt|झुकाव|कल
+Hour|समय|वेळ
+In the picture|तस्वीर में|चित्रात
+Only him|सिर्फ़ वह|फक्त तो
+Nobody|कोई नहीं|कुणी नाही
+His face|उसका चेहरा|त्याचा चेहरा
+Friendly|मिलनसार|मैत्रीपूर्ण
+Laughing|हँसता हुआ|हसरा
+Angry|ग़ुस्से में|रागावलेला
+Surprised|हैरान|चकित
+Sly|शरारती|मिश्किल
+Tired|थका हुआ|थकलेला
+Sad|उदास|उदास
+Lines|रेखाएँ|रेषा
+Thirds|तिहाई|तृतीयांश
+Back to him|वापस उसके पास|परत त्याच्याकडे
+Take the picture|तस्वीर लें|फोटो काढा
+Look round|देखें|बघा
+Lower, higher|नीचे, ऊपर|खाली, वर
+Lens|लेंस|लेन्स
+Look at him|उसकी ओर देखें|त्याच्याकडे बघा
+Hide this|यह छिपाएँ|हे लपवा
+The blur needs the setting High or Ultra.|धुंधलेपन के लिए “ऊँची” या “सबसे ऊँची” सेटिंग चाहिए।|धूसरपणासाठी “उच्च” किंवा “सर्वोच्च” सेटिंग लागते.
+Down here it is always the same hour.|यहाँ नीचे हमेशा एक ही समय रहता है।|इथे खाली नेहमी एकच वेळ असते.
+Saving the picture …|तस्वीर सहेजी जा रही है …|फोटो जतन होतोय …
+Picture not saved. It is in the gallery of the phone|तस्वीर सहेजी नहीं गई। वह फ़ोन की गैलरी में है|फोटो जतन झाला नाही. तो फोनच्या गॅलरीत आहे
+This window cannot save pictures. It is in the gallery of the phone|यह विंडो तस्वीर नहीं सहेज सकती। वह फ़ोन की गैलरी में है|या विंडोला फोटो जतन करता येत नाही. तो फोनच्या गॅलरीत आहे
+Tap once to raise the sight or your arms, and once more to lower them.|एक बार दबाकर निशाना या हाथ उठाएँ, दोबारा दबाकर नीचे करें।|एकदा दाबून नेम किंवा हात वर करा, पुन्हा दाबून खाली करा.
+Point in the middle|बीच में बिंदु|मध्यभागी ठिपका
+A small white point stays still in the middle of the screen while the city moves. Many people feel less ill with it.|शहर हिलता रहे, तब भी स्क्रीन के बीच एक छोटा सफ़ेद बिंदु स्थिर रहता है। इससे बहुत लोगों को चक्कर कम आते हैं।|शहर हलत असतानाही स्क्रीनच्या मध्ये एक छोटा पांढरा ठिपका स्थिर राहतो. त्यामुळे अनेकांना कमी गरगरतं.
+Calm picture|शांत तस्वीर|शांत चित्र
+Set|लगाएँ|लावा
+Several rows in one go: no shaking, no speed blur, no drops on the lens, few flashes, a camera that never turns by itself, and the point in the middle.|एक साथ कई चीज़ें: कोई कंपन नहीं, रफ़्तार का धुंधलापन नहीं, लेंस पर बूँदें नहीं, कम चमक, कैमरा जो अपने-आप कभी नहीं घूमता, और बीच में बिंदु।|एकाच वेळी अनेक गोष्टी: हादरे नाहीत, वेगाचा धूसरपणा नाही, लेन्सवर थेंब नाहीत, कमी चमक, आपोआप कधीच न वळणारा कॅमेरा, आणि मध्यभागी ठिपका.
+Set. Every one of them can still be changed.|लग गया। हर चीज़ अब भी अलग से बदली जा सकती है।|लावलं. प्रत्येक गोष्ट अजूनही वेगळी बदलता येते.
+The picture is already calm.|तस्वीर पहले से शांत है।|चित्र आधीच शांत आहे.
+Hearing|सुनना|ऐकणं
+Same sound in both ears|दोनों कानों में एक-सी आवाज़|दोन्ही कानांत सारखा आवाज
+For one good ear or a single earphone: nothing is heard on one side only.|एक ही कान ठीक हो या एक ही इयरफ़ोन हो: कोई आवाज़ सिर्फ़ एक तरफ़ नहीं आती।|एकच कान चांगला असेल किंवा एकच इअरफोन असेल: कुठलाही आवाज फक्त एका बाजूला येत नाही.
+Weapon wheel|हथियार चक्र|हत्यारांचं चक्र
+Tap once to open the wheel and once more to take what you have chosen. The quick change to the last weapon stays on {swap}.|एक बार दबाकर चक्र खोलें, दोबारा दबाकर चुना हुआ हथियार लें। पिछले हथियार पर तुरंत लौटना {swap} पर ही रहता है।|एकदा दाबून चक्र उघडा, पुन्हा दाबून निवडलेलं हत्यार घ्या. मागच्या हत्यारावर पटकन जाणं {swap} वरच राहतं.
+Breaking free|छूटना|सुटका
+Press quickly|जल्दी-जल्दी दबाएँ|भराभर दाबा
+One press|एक बार दबाएँ|एकदा दाबा
+When an officer holds you or a net is over you: press again and again, or just once.|जब कोई अफ़सर पकड़ ले या जाल पड़ जाए: बार-बार दबाएँ, या बस एक बार।|अधिकाऱ्याने पकडलं किंवा जाळं पडलं की: पुन्हा पुन्हा दाबा, किंवा फक्त एकदा.
+Skip a scene|दृश्य छोड़ना|दृश्य वगळणं
+Hold the key until the ring is full, or tap it once.|घेरा भरने तक बटन दबाए रखें, या बस एक बार दबाएँ।|वर्तुळ भरेपर्यंत बटण दाबून ठेवा, किंवा फक्त एकदा दाबा.
+Megh Mahal|मेघ महल|मेघ महाल
+Megh Mahal helipad|मेघ महल हेलीपैड|मेघ महाल हेलिपॅड
+Lift up to the swing garden|लिफ़्ट से झूलों के बाग़ तक|लिफ्टने झोपाळ्यांच्या बागेत
+Lift up to the pool garden|लिफ़्ट से तालाब वाले बाग़ तक|लिफ्टने तळ्याच्या बागेत
+Lift up to the hanging garden|लिफ़्ट से झूलते बाग़ तक|लिफ्टने झुलत्या बागेत
+Lift up to the garden of lamps|लिफ़्ट से दीयों के बाग़ तक|लिफ्टने दिव्यांच्या बागेत
+Lift up to the roof|लिफ़्ट से छत तक|लिफ्टने गच्चीवर
+Sign the visitors' book|आगंतुकों की किताब में नाम लिखें|पाहुण्यांच्या वहीत सही करा
+Lift down to the gate|लिफ़्ट से नीचे फाटक तक|लिफ्टने खाली फाटकापाशी
+Ask the guard to open|चौकीदार से फाटक खोलने को कहें|रखवालदाराला फाटक उघडायला सांगा
+Good. The garden is open to guests, day and night.|ठीक है। बाग़ मेहमानों के लिए दिन-रात खुला है।|ठीक आहे. बाग पाहुण्यांसाठी दिवसरात्र उघडी आहे.
+Please keep to the left, bhau. The fountain does not move.|बाईं ओर चलिए, भाऊ। फ़व्वारा अपनी जगह से नहीं हटता।|डावीकडून चला, भाऊ. कारंजं जागचं हलत नाही.
+Name, time, purpose. "To look." Everybody writes that.|नाम, समय, काम। "देखने आए हैं।" सब यही लिखते हैं।|नाव, वेळ, काम. "बघायला." सगळे हेच लिहितात.
+The birds are made of stone. People still bring them rice.|पक्षी पत्थर के हैं। लोग फिर भी उनके लिए चावल लाते हैं।|पक्षी दगडाचे आहेत. तरी लोक त्यांच्यासाठी तांदूळ आणतात.
+Take the lift from garden to garden. Leave the flowers where they are.|एक बाग़ से दूसरे बाग़ तक लिफ़्ट से जाइए। फूल वहीं रहने दीजिए।|एका बागेतून दुसरीकडे लिफ्टने जा. फुलं तिथेच राहू द्या.
+Guard|चौकीदार|रखवालदार
+Somebody asked for a garden and got five, one on top of the other. The peacock on the roof is for the clouds.|किसी ने एक बाग़ माँगा और पाँच मिले, एक के ऊपर एक। छत का मोर बादलों के लिए है।|कुणीतरी एक बाग मागितली आणि पाच मिळाल्या, एकावर एक. गच्चीवरचा मोर ढगांसाठी आहे.
+Last seen|आख़िरी बार यहाँ|शेवटचं इथे
+Next job|अगला काम|पुढचं काम
+The whole story told|पूरी कहानी ख़त्म|सगळी गोष्ट पूर्ण
+{i} of {n} missions|{n} में से {i} मिशन|{n} पैकी {i} मोहिमा
+{c} of 6 corners|6 में से {c} इलाक़े|6 पैकी {c} भाग
+The usual, Arjun bhau? It is already on the fire.|वही रोज़ वाला, अर्जुन भाऊ? आँच पर चढ़ा भी दिया है।|नेहमीचंच, अर्जुन भाऊ? आधीच शेगडीवर चढवलंय.
+Part of the game did not arrive. Please check the connection and reload the page.|खेल का एक हिस्सा नहीं पहुँचा। कनेक्शन देखें और पेज फिर से खोलें।|खेळाचा एक भाग पोचला नाही. कनेक्शन तपासा आणि पान पुन्हा उघडा.
+Next signal, boss. Next signal.|अगले सिग्नल पे, बॉस। अगले सिग्नल पे।|पुढच्या सिग्नलला, बॉस. पुढच्या सिग्नलला.
+Khush raho, saheb! Green light, go, go!|ख़ुश रहो, साहब! बत्ती हरी है, चलो, चलो!|खूश राहा, साहेब! दिवा हिरवा झाला, चला, चला!
+Boni ho gayi! Drive slowly.|बोहनी हो गई! गाड़ी धीरे चलाना।|बोहनी झाली! गाडी हळू चालवा.
+Thank you, boss. May every signal be green for you.|शुक्रिया, बॉस। आपको हर सिग्नल हरा मिले।|धन्यवाद, बॉस. तुम्हाला प्रत्येक सिग्नल हिरवा मिळो.
+Hawker|फेरीवाला|फेरीवाला
+knocked out|होश खो बैठे|शुद्ध हरपली
+Next stop, {s}.|अगला स्टॉप, {s}।|पुढील थांबा, {s}.
+City Centre|सिटी सेंटर|सिटी सेंटर
+{s}, please. Jaldi, my train is leaving.|{s} चलिए। जल्दी, मेरी ट्रेन छूट रही है।|{s}, पटकन चला. माझी ट्रेन सुटतेय.
+The usual: {s}|हमेशा वाला: {s}|नेहमीचं: {s}
+Ten per cent off for a face they know.|जाने-पहचाने चेहरे के लिए दस फ़ीसदी छूट।|ओळखीच्या चेहऱ्याला दहा टक्के सूट.
+The barber’s mirror|नाई का आईना|न्हाव्याचा आरसा
+Every colour he has, on you|उसके पास जितने रंग हैं, सब आप पर|त्याच्याकडचे सगळे रंग, तुमच्या अंगावर
+Behind a bedsheet that his cousin holds up. Nobody looks. Much.|एक चादर की आड़ में, जिसे उसका भाई पकड़े खड़ा है। कोई नहीं देखता। ज़्यादा नहीं।|चादरीच्या आड, जी त्याचा भाऊ धरून उभा आहे. कोणी बघत नाही. फारसं.
+A small room, a round stage, and nobody laughs.|छोटा सा कमरा, गोल चबूतरा, और कोई हँसता नहीं।|छोटीशी खोली, गोल चौथरा, आणि कोणी हसत नाही.
+Goods tempo|माल वाला टेंपो|मालवाहू टेम्पो
+You are not Bala. Bala always comes himself.|तू बाला नहीं है। बाला हमेशा ख़ुद आता है।|तू बाळा नाहीस. बाळा नेहमी स्वतः येतो.
+Where is Bala? Bala always comes himself.|बाला कहाँ है? बाला हमेशा ख़ुद आता है।|बाळा कुठे आहे? बाळा नेहमी स्वतः येतो.
+{s}, {t} and {n} more|{s}, {t} और {n} चीज़ें और|{s}, {t} आणि आणखी {n}
+{s} and {t}|{s} और {t}|{s} आणि {t}
+Taxi yellow|टैक्सी वाला पीला|टॅक्सीचा पिवळा
+{n} colours|{n} रंग|{n} रंग
+{n} colour|{n} रंग|{n} रंग
+{n} of {m} found|{m} में से {n} मिले|{m} पैकी {n} सापडले
+Groceries: {s}|राशन: {s}|किराणा: {s}
+Buy this flat|यह फ़्लैट ख़रीदें|हा फ्लॅट विकत घ्या
+{s} bhau|{s} भाऊ|{s} भाऊ
+{s}  +{n} {t}   {wheel} weapon wheel|{s}  +{n} {t}   {wheel} हथियारों का चक्र|{s}  +{n} {t}   {wheel} शस्त्रांचं चक्र
+{s}  +{n} {t}|{s}  +{n} {t}|{s}  +{n} {t}
+Win back {s} from the {t}|{s} वापस जीतें, सामने: {t}|{s} परत जिंका, समोर: {t}
+to skip|छोड़ने के लिए|पुढे जाण्यासाठी
+Show one kind only|सिर्फ़ एक तरह दिखाएँ|फक्त एक प्रकार दाखवा
+Click a line to hide it|छिपाने के लिए लाइन पर क्लिक करें|लपवण्यासाठी ओळीवर क्लिक करा
+This game needs WebGL 2.|इस खेल को WebGL 2 चाहिए।|या खेळाला WebGL 2 लागतं.
+WebGL 2 is not available in this browser. Turn on hardware acceleration and reload.|इस ब्राउज़र में WebGL 2 नहीं है। हार्डवेयर एक्सेलरेशन चालू करें और पेज फिर से खोलें।|या ब्राउझरमध्ये WebGL 2 नाही. हार्डवेअर अ‍ॅक्सेलरेशन सुरू करा आणि पान पुन्हा उघडा.
+Vicky|विकी|विकी
+Pinto|पिंटो|पिंटो
+Pandurang Dada|पांडुरंग दादा|पांडुरंग दादा
+Mr. D’Mello|मिस्टर डिमेलो|मिस्टर डिमेलो
+The Dent Clinic buys vehicles and asks nothing. Special ones hang on its wall list|डेंट क्लिनिक गाड़ियाँ ख़रीदता है और कुछ नहीं पूछता। ख़ास गाड़ियाँ दीवार की सूची में हैं|डेंट क्लिनिक गाड्या विकत घेतं आणि काही विचारत नाही. खास गाड्या भिंतीवरच्या यादीत आहेत
+Buy {s}  ₹{n}|खरीदें: {s}  ₹{n}|विकत घ्या: {s}  ₹{n}
+A small flame. Baba looks on from the frame|एक छोटी सी लौ। बाबा तस्वीर से देख रहे हैं|एक छोटी ज्योत. बाबा तसबिरीतून पाहत आहेत
+Tour van|टूर वैन|टूर व्हॅन
+Read the notice|नोटिस पढ़ें|नोटीस वाचा
+Hold: {s}|दबाए रखें: {s}|दाबून ठेवा: {s}
+Short full beard|छोटी भरी दाढ़ी|छोटी भरदार दाढी
+His own. It arrived five years ago and stayed.|उसकी अपनी। पाँच साल पहले आई और टिक गई।|त्याची स्वतःची. पाच वर्षांपूर्वी आली आणि राहिली.
+Dents, glass, lamps, engine. Half price with Rustom’s coupon|डेंट, शीशे, लाइटें, इंजन। रुस्तम के कूपन से आधा दाम|डेंट, काचा, दिवे, इंजिन. रुस्तमच्या कूपनने अर्धी किंमत
+Mend, paint, parts|मरम्मत, पेंट, पुर्ज़े|दुरुस्ती, रंग, सुटे भाग
+I saw your taxi and started pouring.|आपकी टैक्सी देखी और चाय उँडेलनी शुरू कर दी।|तुमची टॅक्सी दिसली आणि चहा ओतायला घेतला.
+Same as always? Same as always.|हमेशा वाला? हमेशा वाला।|नेहमीचंच? नेहमीचंच.
+Bring her to Dinkar|दिनकर के पास ले जाएँ|दिनकरकडे घेऊन जा`.split('\n')) {
   const q = l.split('|');
   if (q.length === 3 && q.every(Boolean)) WORDS_[q[0]] = [q[1], q[2]];
   else if (l.trim()) console.warn('words: ' + l.slice(0, 60));

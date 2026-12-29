@@ -768,7 +768,7 @@ const { LAWGEAR, roadblockAt, burstTyre, mendTyres } = (() => {
     setTimeout(() => ZAP.hiss && ZAP.hiss(p[0], p[1]), 60);
     if (v === PL.on) {
       shake(0.7);
-      UI.toast(v.tyre.reduce((a, b) => a + b) > 1 ? 'Another tyre gone' : 'Tyre burst! Kaka can mend it');
+      UI.toast(v.tyre.reduce((a, b) => a + b) > 1 ? 'Another tyre gone' : 'Tyre burst! A garage can mend it');
     }
     return true;
   }

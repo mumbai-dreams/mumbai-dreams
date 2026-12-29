@@ -32,6 +32,7 @@
       p.inV = null;
       p.weapon = null;
       p.pz = null;
+      /* the bones of a fall belong to the place where he fell */ p.rd = p.ro = null;
     }
     HERO.umb = null;
     HERO.phone = 0;
@@ -161,6 +162,103 @@
     Object.assign(PHONE, { call: null, app: null, stack: [], i: 0, word: '', later: null, nt: 0 });
     off(PHONE.el.n);
     mailT = 22;
+  });
+  /* 18s: in front of the mirror. The panel has been shut without its own ending: out of the changing room, back to no shop */
+  R('mirror', () => {
+    MIR.back = MIR.shop = MIR.try = null;
+    if (MIR.on) mirClose();
+  });
+  /* 16e 16f 14m: in a train, or down in the metro. Whoever was put aside up in the street belongs to the other game; nobody is made anew yet, that comes when he has his place */
+  R('rails', () => {
+    if (PL.ride && PL.ride.rail) rideDown();
+    TT.ride = null;
+    METRO.stash = null;
+    if (RAIL.ug) {
+      const on = GAME.on;
+      GAME.on = false;
+      try {
+        ugLeave(0);
+      } finally {
+        GAME.on = on;
+      }
+    }
+    Object.assign(METRO, { side: undefined, pass: -1, nag: 0 });
+    RLOW = 0;
+    ADAPT.k = 0;
+    UGC.own = false;
+    RCAM.eye = 0;
+    for (let i = RF.P.length - 1; i >= 0; i--) dropMan(RF.P[i], i);
+    RF.fix = [];
+    RF.fixS = RF.S = null;
+    RF.t = 0;
+  });
+  /* 18p 18qa 18qb: what he holds goes back on its shelf and what was sold today is there again; customers and their places; the shopkeepers have not met him today */
+  R('rooms', () => {
+    const H = HANDS;
+    if (H.aim && (H.r || WALK.now)) aimSet(H.r || WALK.now, null);
+    handsDrop();
+    if (H.seat && H.seat.s.p === PL) H.seat.s.p = null;
+    Object.assign(H, { due: null, stand: null, seat: null, aim: null, off: 0, look: 0 });
+    H.hand.l = H.hand.r = 0;
+    PLSALE.buy.t = 9;
+    if (PL.person) PL.person.hand = null;
+    SOLD.clear();
+    WALK.met.clear();
+    WALK.k = 0;
+    for (const r of ROOM.L.values()) {
+      for (const p of (r.folk || []).slice()) {
+        if (p.buy) custFree(p);
+        p.gone = true;
+      }
+      if (r.folk) r.folk.length = 0;
+      r.front = null;
+      r.took = 0;
+      r.busy = 0;
+      if (r.items && r.slot && r.ready) for (const q of r.items) if (q.gone) itemBack(r, q);
+    }
+    CUST.n = CUST.take = 0;
+    CUST.t = 0.5;
+  });
+  /* 15m 16i: fires, the next car that was about to catch, wheels on their way, scorched road, clouds. The dead entry lets the step of 15m run once more: only there does the fire fall silent */
+  R('fire', () => {
+    const N = BLAST.N;
+    for (const v of BLAST.ON) v.bl = null;
+    BLAST.ON.clear();
+    for (const w of BLAST.WH) {
+      w.t = 99;
+      w.im.visible = false;
+    }
+    N.last.length = N.marks.length = 0;
+    N.soon.length = 0;
+    N.soon.push([{ gone: 1 }, 0]);
+    N.heat = 0;
+    if (N.mk) {
+      N.mk.visible = false;
+      N.mk.geometry.setDrawRange(0, 0);
+    }
+    if (BLZ.clear) BLZ.clear();
+    else {
+      BLZ.P.length = BLZ.TH.length = BLZ.BITS.length = 0;
+      BLZ.FIRES.clear();
+      BLZ.D.quiet = 9;
+    }
+  });
+  /* 14o 14n 14q 14r: the man with the dent, cars about to pull out, the hawker at the window, a procession, folded hands */
+  R('road', () => {
+    Object.assign(TMPR, { act: null, cool: 0, block: 0 });
+    KRB.act.length = 0;
+    KRB.t = 4;
+    HAWK.win = null;
+    for (const p of HAWK.list) {
+      p.gone = true;
+      p.keep = false;
+    }
+    HAWK.list.length = 0;
+    HAWK.fresh = true;
+    HAWK.t = 0;
+    if (FEST.march) marchEnd();
+    if (FEST.bow > 0) FEST.bow = 0;
+    if (PL.person) PL.person.ho = null;
   });
   /* 14g 16: water in the low streets, rain called by a magic word */
   R('weather', () => {

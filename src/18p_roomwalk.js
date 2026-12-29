@@ -138,6 +138,21 @@ function roomNav(r) {
   }
   r.nav = { C, W, V, nx, nz, ok, near };
 }
+/* where the house next door leaves only half a doorway, the stools and crates behind it do not count: one squeezes past them */
+{
+  const rn = roomNav;
+  roomNav = function (r) {
+    rn(r);
+    const l = (RX[r.k] || RX.general).lay;
+    if (r.floor > 0.9 || l === layStall || l === layHeap) return;
+    const L = r.bx.filter(b => b[4] > 0.95 || b[3] < -1.3);
+    if (L.length < r.bx.length) {
+      r.bx = L;
+      r.solids = r.solids.filter(b => L.includes(b));
+      rn(r);
+    }
+  };
+}
 /* the shortest way over the free squares, corners cut where nothing stands between */
 const RPATH = { par: new Int32Array(0), q: null };
 function roomPath(r, u0, v0, u1, v1) {
@@ -516,19 +531,19 @@ ROOMHOOK.off.push(r => {
   if (WALK.now === r) WALK.now = null;
 });
 /* ---------- E at the counter ---------- */
-const atCounter = r => {
-  const [u, v] = worldToRoom(r, PL.x, PL.z),
-    c = r.ctr;
-  if (c) {
-    const s = Math.abs(Math.sin(c.yaw)) > 0.7,
-      a = s ? c.d : c.w,
-      b = s ? c.w : c.d,
-      dx = Math.max(0, Math.abs(u - c.x) - a / 2),
-      dz = Math.max(0, Math.abs(v - c.z) - b / 2);
-    if (dx * dx + dz * dz < 0.9) return true;
-  }
-  return r.keep.some(q => hyp(u - q[0], v - q[1]) < 1.6) || r.que.some(q => hyp(u - q[0], v - q[1]) < 0.7);
-};
+const byDesk = (r, u, v, lim = 0.9) => {
+    const c = r.ctr;
+    if (c) {
+      const s = Math.abs(Math.sin(c.yaw)) > 0.7,
+        a = s ? c.d : c.w,
+        b = s ? c.w : c.d,
+        dx = Math.max(0, Math.abs(u - c.x) - a / 2),
+        dz = Math.max(0, Math.abs(v - c.z) - b / 2);
+      if (dx * dx + dz * dz < lim) return true;
+    }
+    return r.keep.some(q => hyp(u - q[0], v - q[1]) < 1.6) || r.que.some(q => hyp(u - q[0], v - q[1]) < 0.7);
+  },
+  atCounter = r => byDesk(r, ...worldToRoom(r, PL.x, PL.z));
 {
   const at = bzAt;
   bzAt = function (x, z, r) {

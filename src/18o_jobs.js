@@ -742,7 +742,7 @@ GIGS.push({
   x: 575.2 + 5.6,
   z: -1668.6 + 3.2,
   r: 2,
-  d: 'A car has given up somewhere. Bring it to Kaka on the tow bar, in one piece.',
+  d: 'A car has given up somewhere. Bring it to Dinkar on the tow bar, in one piece.',
   giver: null,
   run: function* (lv) {
     const P = GPLACE[0],
@@ -750,7 +750,7 @@ GIGS.push({
       v = jobCar('tow', 'tempo', { x: sp[0], z: sp[1], yaw: sp[2] }, { paint: srgb('#e0a01a') });
     jobCarOff(v);
     yield* tellMe(
-      'Kaka',
+      'Dinkar',
       pickL([
         'Take the yellow tempo. The one that starts.',
         'His radiator is boiling and so is he. Hurry.',
@@ -822,13 +822,13 @@ GIGS.push({
     sendAway(ow);
     const back = findRoute(v.x, v.z, sp[0], sp[1]);
     SIDE.left = (back ? back.len : 700) / 6.5 + 40;
-    SIDE.obj = () => 'Bring her to Kaka  ·  ' + Math.max(0, Math.round(100 - hitsOf(v) * 6 - SIDE.tow?.hurt * 4)) + ' per cent';
-    yield* arrive(P.x + Math.sin(P.yaw) * 7.5, P.z + Math.cos(P.yaw) * 7.5, 'Kaka’s Garage', { r: 6, slow: 1.4 });
+    SIDE.obj = () => 'Bring her to Dinkar  ·  ' + Math.max(0, Math.round(100 - hitsOf(v) * 6 - SIDE.tow?.hurt * 4)) + ' per cent';
+    yield* arrive(P.x + Math.sin(P.yaw) * 7.5, P.z + Math.cos(P.yaw) * 7.5, 'Dinkar’s Auto Works', { r: 6, slow: 1.4 });
     const ok = clamp(100 - hitsOf(v) * 6 - SIDE.tow.hurt * 4, 0, 100);
     towOff();
     SND.clank(0.4);
     UI.say(
-      'Kaka',
+      'Dinkar',
       ok > 85
         ? 'In one piece! Who are you, and what did you do with Arjun?'
         : ok > 40

@@ -3,6 +3,8 @@
         PROLOGUE.play() -> a promise that is kept when it is over, watched to the end, skipped or broken (it never holds up the game)
         PROLOGUE.warm() gets the drawings ready while the menu is open. A new game shows it by itself, before its first mission makes its first step.
         Skip: hold Space, Enter, a mouse button, a finger or the lower button of a controller, as in every film
+        The first film of the game can take over the last picture: SCN.M01_train.ink = (S, seconds) => { }. PROLOGUE.view() says where its lens has to stand,
+        SCN.M01_train.title = { x: .05, y: .045, k: .42 } where the title stands in it (parts of the window and of the height between the bars) and how large
    ============================================================ */
 const PROLOGUE = (() => {
   const P = { on: false, i: 0, t: 0, ph: '', hold: 0, tipT: 0, res: 1 },
@@ -177,6 +179,8 @@ const PROLOGUE = (() => {
     A.bed = {};
     A.n = 0;
     A.dv = 0;
+    A.ck = 0;
+    A.cn = 0;
     A.next = C.currentTime + 0.1;
     A.live = [];
   };
@@ -454,6 +458,13 @@ const PROLOGUE = (() => {
   A.tick = () => {
     const C = A.C;
     if (!C) return;
+    if (A.ck > 0.01) {
+      if (A.cn < C.currentTime) A.cn = C.currentTime + 0.05;
+      while (A.cn < C.currentTime + 0.3) {
+        clack(A.cn - C.currentTime, A.ck);
+        A.cn += 0.58;
+      }
+    }
     if (A.next < C.currentTime - 0.5) A.next = C.currentTime + 0.05;
     while (A.next < C.currentTime + 0.3) {
       const k = A.n % 4;
@@ -629,6 +640,7 @@ const PROLOGUE = (() => {
       );
     }
   };
+  const recede = t => mix(1.17, 0.925, go(t, 0, 13)); /* the city falls back behind the train */
   const SC = [
     {
       id: 'city',
@@ -1197,10 +1209,10 @@ const PROLOGUE = (() => {
       f: (l, t, it) => {
         const n = l.n,
           g = grow(t, n === 'man' || n === 'shirt' ? 0.25 : 0, 0.8),
-          j = 1.5 * sin(t * 11.2) * Math.pow(0.5 + 0.5 * sin(t * 5.6), 6);
+          j = 1.5 * sin(t * 11.2) * Math.pow(0.5 + 0.5 * sin(t * 5.6), 6) * go(t, 8.4, 7.4);
         const K = (INKST.sc.train || {}).k || {},
           v = K.vp || [249, 438];
-        if (n === 'far') by(g, { px: v[0], py: v[1], s: mix(1.17, 1.0, t / 9) });
+        if (n === 'far') by(g, { px: v[0], py: v[1], s: recede(t) });
         if (n === 'mid') {
           const u = (t * 0.62 + 0.2) % 1,
             s = 0.035 / (0.035 + u * u * 0.9);
@@ -1219,7 +1231,8 @@ const PROLOGUE = (() => {
             bed('rain', 0.08, 0.8);
             bed('rails', 0.3, 0.8);
             A.dv = 0.2;
-            for (let i = 0; i < 26; i++) clack(0.2 + i * 0.58, 0.8);
+            A.ck = 0.8;
+            A.cn = A.C ? A.C.currentTime + 0.2 : 0;
           },
         ],
         [
@@ -1361,7 +1374,7 @@ const PROLOGUE = (() => {
     const K = (INKST.sc.train || {}).k || {},
       q = K.sign,
       v = K.vp,
-      s = mix(1.17, 1.0, t / 9);
+      s = recede(t);
     if (P.T && q)
       INKST.seal(
         P.T.far,
@@ -1376,6 +1389,9 @@ const PROLOGUE = (() => {
   const css = `#prol{--u:min(100vw/1280,100vh/720);position:fixed;inset:0;z-index:13;background:#efe6d2;opacity:0;pointer-events:none;overflow:hidden;color:#17120f;font-family:"Baloo 2",system-ui,sans-serif;-webkit-user-select:none;user-select:none}#prol.on{opacity:1;pointer-events:auto}#prol.off{transition:opacity .55s;opacity:0}#prol canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #prol .w{position:absolute;left:50%;bottom:calc(var(--u)*30);transform:translateX(-50%);width:min(calc(var(--u)*1120),92vw);text-align:center;isolation:isolate;font-weight:700;font-size:calc(var(--u)*27*var(--sub,1));line-height:1.28;text-wrap:balance;opacity:0;transition:opacity .4s}#prol .w.on{opacity:1}#prol .w::before{content:"";position:absolute;inset:calc(var(--u)*-34) calc(var(--u)*-90);background:radial-gradient(closest-side,#efe6d2e8 0,#efe6d2c4 46%,#efe6d200 100%);z-index:-1}#prol .w.dk::before{background:radial-gradient(closest-side,#14110fa8 0,#14110f80 46%,#14110f00 100%)}#prol .w p{margin:0;--g:#efe6d2;text-shadow:0 0 calc(var(--u)*3) var(--g),0 0 calc(var(--u)*7) var(--g),0 0 calc(var(--u)*12) var(--g),0 0 calc(var(--u)*20) var(--g)}#prol .w.dk p{color:#f4ecd9;--g:#14110f}#prol .w .b{font-weight:500;font-size:.72em;line-height:1.4;opacity:.86;margin-top:.12em}#prol .w span{display:inline-block;white-space:pre;opacity:0;animation:prIn .5s ease-out forwards}@keyframes prIn{0%{opacity:0;filter:blur(.12em)}100%{opacity:1;filter:none}}
 #prol .k{position:absolute;inset:0;background:#0c0a09;opacity:0}#prol .k.on{opacity:1}#prol .t{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);width:max-content;text-align:right;opacity:0;text-transform:uppercase}#prol .t.on{opacity:1}#prol .t h1{font:400 calc(var(--u)*268)/.98 Anton,Khand,sans-serif;letter-spacing:.012em;margin:0;color:#ffc21a;background:linear-gradient(#ffe39a 12%,#ffc21a 48%,#ee9f00 92%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}#prol .t.on h1{animation:prHit .5s cubic-bezier(.16,.84,.3,1)}@keyframes prHit{0%{transform:scale(1.10);opacity:0}40%{opacity:1}100%{transform:none}}#prol .t b{display:block;font:400 calc(var(--u)*62)/1.15 Anton,Khand,sans-serif;letter-spacing:.42em;margin-right:-.21em;color:#fff;opacity:0}#prol .t i{display:block;font:600 calc(var(--u)*22)/1.4 "Barlow Condensed",Khand,"Baloo 2",sans-serif;font-style:normal;letter-spacing:.44em;margin:calc(var(--u)*8) .16em 0 0;color:#e9e4d8;opacity:0}#prol .t i:not([lang=en]){letter-spacing:.06em;margin-right:0;font-size:calc(var(--u)*27)}#prol .t.on b{transition:opacity .5s .28s;opacity:1}#prol .t.on i{transition:opacity .7s .60s;opacity:1}
+/* over the first film: only the picture and then the title, nothing that catches a hand */
+#prol.tail{z-index:2;background:none;pointer-events:none}.over #prol.tail{visibility:hidden}#prol .t.sky{--u:calc(min(100vw/1280,100vh/720)*var(--tk,.42));left:calc(100vw*var(--tx,.05));top:calc(var(--bar,11.6vh) + (100vh - 2*var(--bar,11.6vh))*var(--ty,.045));transform:none;text-align:left;filter:drop-shadow(0 1px 2px #000b) drop-shadow(0 2px 14px #000a)}#prol .t.sky b,#prol .t.sky i{margin-right:0;margin-left:.05em}#prol .t.sky i{font-size:max(12px,calc(var(--u)*29))}#prol .t.sky i:not([lang=en]){font-size:max(14px,calc(var(--u)*40));margin-right:0}#prol .t.sky.on h1{animation:prSky 1s cubic-bezier(.2,.7,.2,1)}@keyframes prSky{0%{transform:scale(1.05);opacity:0}100%{transform:none;opacity:1}}#prol .t.sky.off{transition:opacity .8s;opacity:0}
+.inkout #cine .bar{transition:none}.inkout #cine .bar.t{transform:translateY(-102%)}.inkout #cine .bar.b{transform:translateY(102%)}.inkout #skip{opacity:0!important}.inkgo #cine .bar{transition:transform 1.8s cubic-bezier(.45,0,.25,1)}
 #prol .s{position:absolute;right:calc(var(--u)*30);top:calc(var(--u)*24);display:flex;align-items:center;gap:calc(var(--u)*9);font-weight:700;font-size:max(13px,calc(var(--u)*16));padding:calc(var(--u)*5) calc(var(--u)*13) calc(var(--u)*3) calc(var(--u)*7);background:#14110de6;color:#f4ecd9;border-radius:99px;opacity:0;transition:opacity .25s}#prol .s.on{opacity:1}#prol .s svg{width:calc(var(--u)*30);height:calc(var(--u)*30);min-width:24px;min-height:24px}#prol .s circle{fill:none;stroke-width:3.6}#prol .s .z{stroke:#fff3d633}#prol .s .a{stroke:#ffc21a;stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%}#prol kbd{font:inherit;border:1.5px solid #f4ecd988;border-radius:4px;padding:0 .45em}`;
   let E = null;
   const dom = () => {
@@ -1638,7 +1654,8 @@ const PROLOGUE = (() => {
       const quiet = SC[P.i + 1] && !SC[P.i + 1].say;
       if (P.t >= s.d && P.t > (P.vend || 0) + (quiet ? -2.5 : 0.25)) {
         if (s.end) {
-          title();
+          if (waits()) handOver();
+          else title();
           return;
         }
         if (here(P.i + 1)) {
@@ -1674,9 +1691,9 @@ const PROLOGUE = (() => {
     P.ms = m * 1000;
     if (m > 0.0245 && P.res > 0.5 && !window.TESTING) P.res = Math.max(0.5, P.res * (m > 0.04 ? 0.7 : 0.84));
   };
-  const card = () => {
+  const card = sky => {
       hush();
-      E.k.classList.add('on');
+      if (!sky) E.k.classList.add('on');
       E.i.textContent = NAME[li()];
       E.i.lang = ['en', 'hi', 'mr'][li()];
       E.t.classList.add('on');
@@ -1737,6 +1754,151 @@ const PROLOGUE = (() => {
     if (f) f(!cut);
   };
   P.skip = () => finish(true);
+  /* ---------- the last picture becomes the real one. The ink stays over the game until the first picture of the film is there, then it goes, the dark parts first; the bars of the film close
+     meanwhile, and the title stands in the real sky. Nobody can take over, or something fails: the ink goes by itself ---------- */
+  const HEIR = 'M01_train',
+    GONE = 1.8,
+    TIT = [2.4, 5.4],
+    mark = (c, on) => document.body.classList.toggle(c, on),
+    noInk = () => {
+      has(() => INKST.shut());
+      if (E.cv) {
+        E.cv.remove();
+        E.cv = null;
+      }
+    };
+  const waits = () => !!has(() => P.game && (CINE.S ? CINE.S.name : P.next) === HEIR && typeof SCN[HEIR].ink === 'function');
+  const wipe = () => {
+    const q = P.tail;
+    P.tail = null;
+    P.clean = null;
+    if (q && q.sc !== undefined) OPTIC.scissor = q.sc;
+    mark('inkout', false);
+    mark('inkgo', false);
+    E.r.classList.remove('on', 'off', 'tail');
+    E.t.classList.remove('on', 'off', 'sky');
+    for (const k of ['x', 'y', 'k']) E.t.style.setProperty('--t' + k, '');
+    noInk();
+    A.shut(0.5, 0);
+  };
+  const handOver = () => {
+    P.ph = 'end';
+    const q = (P.tail = { S: null, t: 0, s: 0, go: false, out: false, ti: 0, sc: undefined });
+    listen(false);
+    hush();
+    V.stop();
+    P.old = null;
+    E.s.classList.remove('on');
+    E.r.classList.add('tail');
+    mark('inkout', true);
+    if (typeof OPTIC !== 'undefined') {
+      q.sc = OPTIC.scissor;
+      OPTIC.scissor = false; /* the whole window is drawn until the bars have closed */
+    }
+    has(() => {
+      CINE.fade = 1;
+    });
+    P.on = false;
+    P.over = true;
+    if (typeof PAD !== 'undefined' && PAD.b) PAD.b[0] = 1;
+    P.clean = wipe;
+    const f = P.done;
+    P.done = null;
+    if (f) f(true);
+  };
+  P.after = raw => {
+    const q = P.tail;
+    if (!q || q.out) return;
+    q.t += raw;
+    try {
+      A.tick();
+      const S = CINE.S,
+        dt = Math.min(raw, 0.066);
+      if (!q.S && S && S.name === HEIR) q.S = S;
+      if (q.S ? S !== q.S || q.S.ended : q.t > 3) {
+        /* skipped, or it never came */ q.out = true;
+        mark('inkout', false);
+        if (E.cv) {
+          E.cv.style.transition = 'opacity .35s';
+          E.cv.style.opacity = 0;
+        }
+        E.t.classList.add('off');
+        A.shut(0.5, 0);
+        setTimeout(() => {
+          if (P.tail === q) wipe();
+        }, 420);
+        return;
+      }
+      if (!q.go && ((CINE.shot && CINE.shot.n > 3 && CINE.fade < 0.04) || q.t > 7)) {
+        q.go = true;
+        mark('inkout', false);
+        mark('inkgo', true);
+        bed('rain', 0, GONE);
+        bed('rails', 0, GONE);
+        if (q.S) has(() => SCN[HEIR].ink(q.S, GONE));
+      }
+      if (q.go) {
+        q.s += dt;
+        A.ck = 0.8 * (1 - go(q.s, 0, GONE));
+      }
+      if (E.cv) {
+        const k = go(q.s, 0, GONE);
+        P.t += dt;
+        if (k >= 1 || INKST.lost) noInk();
+        else {
+          size();
+          INKST.lift(k, () => paint(SC[P.i], P.t, null, 1));
+        }
+      }
+      if (q.sc !== undefined && q.s > GONE + 0.05) {
+        OPTIC.scissor = q.sc;
+        q.sc = undefined;
+        mark('inkgo', false);
+      }
+      if (q.ti === 0 && q.s >= TIT[0]) {
+        q.ti = 1;
+        const z = SCN[HEIR].title || {};
+        for (const k of ['x', 'y', 'k']) if (z[k] >= 0) E.t.style.setProperty('--t' + k, z[k]);
+        E.t.classList.add('sky');
+        card(true);
+        A.dv = 0.16;
+        drum(0, 0.62);
+        for (const [s, v] of [
+          [-12, 0.05],
+          [0, 0.06],
+          [7, 0.055],
+          [12, 0.055],
+          [19, 0.045],
+        ])
+          reed(0.03, s, 3.2, v);
+      }
+      if (q.ti === 1 && q.s >= TIT[1]) {
+        q.ti = 2;
+        E.t.classList.add('off');
+        A.shut(2.6, 0.3);
+      }
+      if (q.ti === 2 && q.s >= TIT[1] + 1) wipe();
+    } catch (e) {
+      console.error('prologue:', e);
+      wipe();
+    }
+  };
+  /* what the last picture sees once it rests, in metres: x along the train towards its head, y up from the rails, z out from the side of the coach, 0 0 0 below the middle of the door.
+     dir = through the middle of the window, fov = its angle from top to bottom, mm = the lens of a picture 36 mm wide */
+  P.view = (A_ = innerWidth / innerHeight) => {
+    const f = 500 / Math.tan(((36.9 / 2) * Math.PI) / 180),
+      c = INKST.matrix(lens(SC[SC.length - 1], 1e3), 0.4, A_ * 1e3, 1e3),
+      x = (A_ * 500 - c.m[6]) / c.s - 800,
+      y = (500 - c.m[7]) / c.s - 438,
+      d = [-0.939 * f + 0.344 * x, -y, -0.344 * f - 0.939 * x],
+      l = Math.hypot(...d);
+    return {
+      eye: [3.4, 2.42, 1.93],
+      dir: d.map(v => v / l),
+      fov: (2 * Math.atan(500 / c.s / f) * 180) / Math.PI,
+      mm: (36 * f * c.s) / (A_ * 1e3),
+    };
+  };
   /* the drawings are fetched and the strings are made while the menu is open */
   P.warm = () =>
     P.w ||
@@ -1772,6 +1934,7 @@ const PROLOGUE = (() => {
       P.old = null;
       P.ot = 0;
       P.hold = 0;
+      P.next = o.next;
       P.key = P.pd = P.pf = 0;
       P.mouse = false;
       P.res = 1;
@@ -1809,6 +1972,12 @@ const PROLOGUE = (() => {
   /* one picture at one moment, for our own checks */
   P.pose = async (id, t, before, k = 1) => {
     dom();
+    if (id === 'sky') {
+      E.r.classList.add('on', 'tail');
+      E.t.classList.add('sky');
+      card(true);
+      return;
+    }
     if (!E.cv) {
       E.cv = document.createElement('canvas');
       E.r.insertBefore(E.cv, E.r.firstChild);
@@ -1866,7 +2035,7 @@ if (typeof startGame === 'function' && typeof startMission === 'function') {
     film = function* (name, ctx) {
       if (fresh && (name === 'M01_train' || name === 'intro') && !(typeof cineOff === 'function' && cineOff()) && !window.NOPROLOGUE) {
         fresh = false;
-        PROLOGUE.play({ game: true });
+        PROLOGUE.play({ game: true, next: name });
         yield () => !PROLOGUE.on;
       }
       return yield* ff(name, ctx);
@@ -1876,8 +2045,13 @@ if (typeof startGame === 'function' && typeof startMission === 'function') {
 if (typeof frame === 'function') {
   const f0 = frame;
   frame = function (dt, raw) {
-    if (!PROLOGUE.on) return f0(dt, raw);
-    PROLOGUE.step(raw === undefined ? dt : raw);
+    if (PROLOGUE.on) {
+      PROLOGUE.step(raw === undefined ? dt : raw);
+      return;
+    }
+    const r = f0(dt, raw);
+    if (PROLOGUE.tail && !GAME.paused) PROLOGUE.after(raw === undefined ? dt : raw);
+    return r;
   };
 }
 if (typeof pauseGame === 'function') {

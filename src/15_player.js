@@ -1,7 +1,7 @@
 /* ============================================================
    15  PLAYER, INPUT, CAMERA, COMBAT
    ============================================================ */
-const HERO = { ty: 'raghu', k: 'm', skin: srgb('#93603f'), shirt: srgb('#b39a63'), pant: srgb('#2f3540'), size: 0.985, umb: null };
+const HERO = { ty: 'raghu', k: 'm', skin: srgb('#93603f'), shirt: srgb('#b39a63'), pant: srgb('#2f3540'), size: 1, umb: null };
 const PL = {
   x: 0,
   y: CURB,

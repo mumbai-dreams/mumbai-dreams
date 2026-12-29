@@ -9,7 +9,7 @@ const SPOTK = {
     d: 'गॅरेज',
     c: '#ff9a4a',
     i: 'M19.500 7.200a4.600 4.600 0 0 1-6 5.700L7 19.400a2 2 0 0 1-2.800-2.800l6.500-6.500a4.600 4.600 0 0 1 5.700-6l-2.700 2.700.7 2.400 2.400.7z',
-    tip: 'Kaka’s garage: repairs, paint, parts, and room for your own vehicles. Drive up and press {act}',
+    tip: 'Garages: repairs, paint, parts. Your own vehicles stand at Rathod Motors. Drive up and press {act}',
   },
   work: {
     n: 'Work',

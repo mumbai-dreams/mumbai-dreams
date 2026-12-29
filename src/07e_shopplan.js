@@ -76,6 +76,8 @@ const WIDE = {
   shoes: 0.14,
 };
 function planShops() {
+  /* first: which houses have shops at all (07ea) */ shopStreets();
+  streetMarks();
   const F = [],
     N = MAP.nb;
   let n = 0;
@@ -204,62 +206,206 @@ function planShops() {
     }
     return w;
   };
+  /* outside the old bazaars no trade comes twice within forty metres, across the street and round the corner too */
+  const TG = new Map(),
+    tk = (a, b) => a * 4096 + b,
+    put = (t, x, z) => {
+      const k = tk(Math.floor(x / 40), Math.floor(z / 40));
+      let l = TG.get(k);
+      if (!l) TG.set(k, (l = []));
+      l.push(t, x, z);
+    },
+    same = (t, x, z, r) => {
+      const i = Math.floor(x / 40),
+        j = Math.floor(z / 40);
+      for (let a = -1; a < 2; a++)
+        for (let b = -1; b < 2; b++) {
+          const l = TG.get(tk(i + a, j + b));
+          if (l) for (let k = 0; k < l.length; k += 3) if (l[k] === t && (l[k + 1] - x) ** 2 + (l[k + 2] - z) ** 2 < r * r) return true;
+        }
+      return false;
+    };
+  const at = (q, k) => {
+      const u = k + 0.5 - q.k / 2;
+      return [q.x + q.dx * u, q.z + q.dz * u];
+    },
+    open = new Set(),
+    sdOf = i => Math.floor(hash(i * 7 + 3) * 65535);
+  /* the shops one remembers a street by come first, so that the others keep their distance: two bays at the corner */
+  for (const q of F) {
+    const m = q.f ? null : PLAN.markAt.get(q.i);
+    if (!m || !m.shop) continue;
+    const d = PLAN.door[q.i] - 1,
+      right = !!(MAP.bg[q.i] & BF.RR),
+      L = Array.from({ length: q.k }, (_, k) => (right ? q.k - 1 - k : k)).filter(k => k !== d);
+    let a = L[0],
+      b = L.find(k => Math.abs(k - a) === 1);
+    if (a === undefined) continue;
+    const t = TRI[m.k],
+      nm = cnt[t]++,
+      lo = b === undefined ? a : Math.min(a, b);
+    m.id = q.s + lo;
+    for (const k of b === undefined ? [a] : [a, b]) {
+      const id = q.s + k,
+        [x, z] = at(q, k);
+      PLAN.x[id] = x;
+      PLAN.z[id] = z;
+      PLAN.t[id] = t;
+      PLAN.nm[id] = nm;
+      PLAN.fl[id] = b === undefined ? 0 : k === lo ? PWIDE : PJOIN;
+      open.add(id);
+      put(t, x, z);
+    }
+  }
   for (const q of F) {
     if (q.b !== lastB) {
       seq += 20;
       lastB = q.b;
     }
     const w = weights(q),
-      L = [],
-      ids = Array.from({ length: q.k }, (_, i) => (q.d > 0 ? i : q.k - 1 - i));
+      ids = Array.from({ length: q.k }, (_, i) => (q.d > 0 ? i : q.k - 1 - i)),
+      apart = PLAN.sk[q.i] > 0,
+      sb = { sd: sdOf(q.i), zn: q.zn };
     let skip = false;
+    /* the door to the stairs, and sometimes a window or an office beside it */ const door = q.f ? -1 : PLAN.door[q.i] - 1,
+      win = apart && door >= 0 && q.k > 3 && hash(q.i * 37 + 2) < 0.42 ? (door > 0 ? door - 1 : 1) : -1;
     for (let j = 0; j < q.k; j++) {
       const k = ids[j],
         id = q.s + k,
-        u = k + 0.5 - q.k / 2;
-      PLAN.x[id] = q.x + q.dx * u;
-      PLAN.z[id] = q.z + q.dz * u;
+        [x, z] = at(q, k);
+      PLAN.x[id] = x;
+      PLAN.z[id] = z;
       seq++;
       if (skip) {
         skip = false;
         continue;
       }
+      if (open.has(id)) {
+        rec[PLAN.t[id]] = seq;
+        continue;
+      }
+      if (k === door || k === win) {
+        const c = k === door ? 0 : 1;
+        PLAN.fl[id] = PUSE(c, houseRow(sb, 0, k, c));
+        continue;
+      }
       let t = -1;
       for (const m of MARKETS)
-        if (hyp(PLAN.x[id] - m[0], PLAN.z[id] - m[1]) < m[2] && R.b(m[3])) {
-          t = R.p(m[4]);
-          break;
-        }
-      if (t < 0) {
-        for (let e = 0; e < 40; e++) {
-          /* throw, and throw again if that trade was here a moment ago */ let r = R() * w.sum,
-            i = 0;
-          while (i < nt - 1 && (r -= w[i]) > 0) i++;
-          if (seq - rec[i] > 8) {
-            t = i;
+        if (hyp(x - m[0], z - m[1]) < m[2] && R.b(m[3])) {
+          const c = R.p(m[4]);
+          if (!apart || !same(c, x, z, 40)) {
+            t = c;
             break;
           }
         }
-        if (t < 0) t = 0;
+      if (t < 0) {
+        let far = -1;
+        for (let e = 0; e < 70; e++) {
+          /* throw, and throw again if that trade was here a moment ago */ let r = R() * w.sum,
+            i = 0;
+          while (i < nt - 1 && (r -= w[i]) > 0) i++;
+          if (seq - rec[i] <= 8) continue;
+          if (!apart || !same(i, x, z, 44)) {
+            t = i;
+            break;
+          }
+          if (far < 0 && !same(i, x, z, 24)) far = i;
+        }
+        if (t < 0) {
+          /* every likely one is about: a rare trade then */ const o = Math.floor(R() * nt);
+          for (let e = 0; e < nt && t < 0; e++) if (!same((o + e) % nt, x, z, 44)) t = (o + e) % nt;
+        }
+        if (t < 0) t = Math.max(0, far);
       }
       rec[t] = seq;
       const nm = cnt[t]++;
       PLAN.t[id] = t;
       PLAN.nm[id] = nm;
+      put(t, x, z);
       const p = WIDE[TRADES[t].k] || 0.03,
         k2 = ids[j + 1];
-      if (k2 !== undefined && R.b(p)) {
+      if (k2 !== undefined && k2 !== door && k2 !== win && !open.has(q.s + k2) && R.b(p)) {
         /* a double shop: the lower bay number leads */ const a = Math.min(k, k2),
           o = Math.max(k, k2);
         PLAN.t[q.s + a] = PLAN.t[q.s + o] = t;
         PLAN.nm[q.s + a] = PLAN.nm[q.s + o] = nm;
         PLAN.fl[q.s + a] = PWIDE;
         PLAN.fl[q.s + o] = PJOIN;
+        put(t, ...at(q, k2));
         skip = true;
-      } else if (R.b(0.085)) PLAN.fl[id] = PSHUT;
+      } else if (R.b(0.04)) PLAN.fl[id] = PSHUT;
     }
   }
-  PLAN.faces = F.length;
+  /* and only shops one can walk into */ fitShops();
+  {
+    /* last look round: where two of one trade still are less than forty metres apart (at the edge of a bazaar, or both dealt early), the one outside the bazaar sells something else. A shop one remembers the street by stays, its neighbour changes */
+    const C = new Map(),
+      live = id => !(PLAN.fl[id] & (PSHUT | PJOIN)),
+      known = new Set(PLAN.marks.map(m => m.id)),
+      row = new Map(F.map(q => [q.s, q]));
+    for (let id = 0; id < n; id++)
+      if (live(id)) {
+        const k = tk(Math.floor(PLAN.x[id] / 40), Math.floor(PLAN.z[id] / 40));
+        let l = C.get(k);
+        if (!l) C.set(k, (l = []));
+        l.push(id);
+      }
+    const twins = (id, t) => {
+      const x = PLAN.x[id],
+        z = PLAN.z[id],
+        L = [];
+      for (let a = -1; a < 2; a++)
+        for (let b = -1; b < 2; b++)
+          for (const j of C.get(tk(Math.floor(x / 40) + a, Math.floor(z / 40) + b)) || [])
+            if (j !== id && PLAN.t[j] === t && (PLAN.x[j] - x) ** 2 + (PLAN.z[j] - z) ** 2 < 1600) L.push(j);
+      return L;
+    };
+    /* a kitchen behind a hatch needs a deeper room than was measured here, three others a wider one */ const kitchen = i =>
+        !!((typeof RX !== 'undefined' && RX[TRADES[i].k]) || {}).hatch,
+      wider = ['lodge', 'salon', 'gym'];
+    const change = (id, q) => {
+      const w = weights(q),
+        had = kitchen(PLAN.t[id]),
+        fits = i => (had || !kitchen(i)) && !wider.includes(TRADES[i].k) && !twins(id, i).length;
+      let t = -1;
+      for (let e = 0; e < 60 && t < 0; e++) {
+        let r = R() * w.sum,
+          i = 0;
+        while (i < nt - 1 && (r -= w[i]) > 0) i++;
+        if (fits(i)) t = i;
+      }
+      for (let e = 0; e < nt && t < 0; e++) if (fits(e)) t = e;
+      if (t < 0) return;
+      PLAN.changed++;
+      const nm = cnt[t]++;
+      PLAN.t[id] = t;
+      PLAN.nm[id] = nm;
+      if (PLAN.fl[id] & PWIDE) {
+        PLAN.t[id + 1] = t;
+        PLAN.nm[id + 1] = nm;
+      }
+    };
+    PLAN.changed = 0;
+    for (const q of F)
+      if (PLAN.sk[q.i])
+        for (let k = 0; k < q.k; k++) {
+          const id = q.s + k;
+          if (!live(id)) continue;
+          const L = twins(id, PLAN.t[id]);
+          if (!L.length) continue;
+          if (!known.has(id)) change(id, q);
+          else
+            for (const j of L)
+              if (!known.has(j)) {
+                const f = faceOf(j);
+                change(j, row.get(PLAN.start.get(f.i * 4 + f.f)));
+              }
+        }
+  }
+  let g = n;
+  for (let i = 0; i < n; i++) g = Math.imul(g ^ (PLAN.t[i] + (PLAN.fl[i] << 8)), 16777619) >>> 0;
+  PLAN.sig = g;
+  /* a saved game sees by this number whether the doors still have the same numbers */ PLAN.faces = F.length;
   PLAN.ms = performance.now() - T0;
 }
 const _pr0 = {};
@@ -277,6 +423,15 @@ function bayOf(id) {
   return { id: o, t, k: TRADES[t].k, sd, shut: !!(fl & PSHUT), wide: !!(fl & (PWIDE | PJOIN)), half: fl & PJOIN ? 1 : 0, nm: PLAN.nm[o] };
 }
 const bayName = q => q.q || (q.q = shopName(q.t, q.nm, q.sd));
+/* names of the shops one remembers a street by are asked for late: they need the plan */
+const streetMarkName = m => {
+  if (!m.en && m.id >= 0) {
+    const q = bayName(bayOf(m.id));
+    m.en = q.en;
+    m.dv = q.dv;
+  }
+  return m;
+};
 /* the painted shelves for far away: the nearest of the sixteen painted cells */
 function bayCell(id) {
   const q = PLAN.fl[id] & PJOIN ? id - 1 : id,
@@ -317,9 +472,12 @@ function bayCell(id) {
     const d = sd - b.sd,
       id = bayId(b.i, Math.floor(d / 101), Math.round((d % 101) / 5));
     if (id < 0 || id >= PLAN.n) return null;
+    const use = useOf(id);
+    if (use) return [use[0], 3 - use[1], b.tint, 1];
     const kk = bayCell(id);
     return [kk & 3, 3 - (kk >> 2), PLAN.enc ? [((id & 255) + 0.5) / 255, ((id >> 8) + 0.5) / 255, 1] : tint];
   };
+  let cutting = false;
   const wn = FB.prototype.wallN;
   FB.prototype.wallN = function (A, B, n0, n1, y0, y1, u0, u1, v0, v1, lay, kind, tint, sd, lit) {
     if (lay === FL.shop && kind === 1) {
@@ -330,7 +488,52 @@ function bayCell(id) {
         v0 = q[1];
         v1 = v0 + 1;
         tint = q[2];
+        if (q[3]) {
+          lay = FL.ground;
+          kind = 0;
+          lit = 0.8;
+        }
       }
+    }
+    /* a ground floor without shops: every bay by itself, with a make-up of its own (07ea) */ else if (
+      lay === FL.ground &&
+      kind === 0 &&
+      PLAN.b &&
+      !cutting &&
+      PLAN.sk
+    ) {
+      const b = PLAN.b,
+        n = Math.max(1, Math.round(u1 - u0)),
+        f = Math.round((sd - b.sd) / 3) & 3,
+        o = Math.round(u0),
+        mid = (P, Q, t) => [lerp(P[0], Q[0], t), lerp(P[1], Q[1], t)];
+      cutting = true;
+      try {
+        for (let j = 0; j < n; j++) {
+          const c = (o + j) & 3,
+            r = houseRow(b, f, j, c);
+          this.wallN(
+            mid(A, B, j / n),
+            mid(A, B, (j + 1) / n),
+            mid(n0, n1, j / n),
+            mid(n0, n1, (j + 1) / n),
+            y0,
+            y1,
+            c,
+            c + 1,
+            3 - r,
+            4 - r,
+            lay,
+            kind,
+            tint,
+            sd + j * 7,
+            lit,
+          );
+        }
+      } finally {
+        cutting = false;
+      }
+      return;
     }
     const H = y0 < 4.6 && y1 - y0 > 0.5 ? wallHoles(A[0], A[1], B[0], B[1], y0) : null;
     if (!H) return wn.call(this, A, B, n0, n1, y0, y1, u0, u1, v0, v1, lay, kind, tint, sd, lit);
@@ -366,6 +569,11 @@ function bayCell(id) {
         v0 = q[1];
         v1 = v0 + 1;
         tint = q[2];
+        if (q[3]) {
+          lay = FL.ground;
+          kind = 0;
+          lit = 0.8;
+        }
       }
     }
     const H = y0 < 4.6 && y1 - y0 > 0.5 ? wallHoles(x0, z0, x1, z1, y0) : null;

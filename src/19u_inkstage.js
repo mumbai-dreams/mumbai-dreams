@@ -3,7 +3,7 @@
         The drawings are made by build/pr_*.py from the game's own people and things and packed into build/pack/prologue.txt (see skills/ink-prologue).
         A sheet is 1600 x 1000 units. A stroke is a ribbon with a moment of birth at every point, so a line grows as if a pen drew it; a wash is a small
         picture of tones whose edges are made sharp here, at any size of window; a shape behind each layer hides what lies further back.
-        INKST.open() -> the drawings are there · INKST.show(canvas) · INKST.ready(id) prepares one, a few milliseconds at a time · INKST.frame([...]) · INKST.shut()
+        INKST.open() -> the drawings are there · INKST.show(canvas) · INKST.ready(id) prepares one, a few milliseconds at a time · INKST.frame([...]) · INKST.lift(k, draw) lets it go · INKST.shut()
    ============================================================ */
 const INKST = (() => {
   const S = { gl: null, cv: null, sc: {}, D: null, k: 1, n: 0, work: [], slice: 5 },
@@ -391,6 +391,11 @@ void main(){ vec4 n1=texture(uPap,vU/420.),n2=texture(uPap,vU/1500.+.4); vec2 s=
       'out vec2 vU;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vU=p*.5+.5;gl_Position=vec4(p,0.,1.);}',
       'uniform sampler2D uPap;uniform vec2 uO,uR;uniform float uF,uI;in vec2 vU;out vec4 o;void main(){vec2 p=vec2(vU.x*uR.x/uR.y,1.-vU.y),q=vec2(uO.x*uR.x/uR.y,uO.y);vec4 a=texture(uPap,p*.55),b=texture(uPap,p*1.9+.3);vec2 d=p-q;float an=atan(d.y,d.x+1e-5),r=length(d)*.62;float sp=.10*sin(an*7.+3.*b.b)+.07*sin(an*17.+5.);float f=r*(1.+sp)+.55*(a.b-.5)+.30*(a.g-.5)+.12*(b.g-.5)+.18;if(uI>.5)f=1.42-f;float k=smoothstep(f-.012,f+.012,uF*1.75),e=smoothstep(f+.012,f+.10,uF*1.75);float g=mix(.80+.10*(b.r-.5),.985,e);o=vec4(vec3(.055,.050,.048)*k*g,k*g);}',
     ],
+    /* a finished picture gives way to what lies under the page: ink first, then the greys, bare paper last, with a ragged edge */
+    lift: [
+      'out vec2 vU;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);vU=p*.5+.5;gl_Position=vec4(p,0.,1.);}',
+      'uniform sampler2D uTex,uPap;uniform vec2 uR;uniform float uF;in vec2 vU;out vec4 o;void main(){vec4 c=texelFetch(uTex,ivec2(gl_FragCoord.xy),0);vec2 p=vec2(vU.x*uR.x/uR.y,vU.y);float n=(texture(uPap,p*.55).b-.5)*.30+(texture(uPap,p*1.9+.3).g-.5)*.16,l=dot(c.rgb,vec3(.2126,.7152,.0722)),t=mix(-.35,1.32,clamp(uF,0.,1.)),k=smoothstep(t-.16,t+.16,l+n);o=vec4(c.rgb*k,k);}',
+    ],
     /* birds: two strokes each */
     bird: [
       'uniform mat3 uM;uniform vec2 uR;uniform float uS,uPx,uK;uniform vec4 uG;out float vD,vH,vA;float h(float n){return fract(sin(n*57.31)*43758.5453);}void main(){float i=float(gl_InstanceID),s=float(gl_VertexID&1)*2.-1.,k=float(gl_VertexID>>1)/8.*2.-1.;float a=h(i+1.3),b=h(i+5.1),c=h(i+9.9);float sz=uG.w*(.55+.75*c),t=uS*(.030+.012*a)+b*.55+i*.013;t=fract(t);vec2 o=uG.xy+vec2((t-.5)*uG.z*1.9,-60.*sin(t*3.1)+(b-.5)*150.+14.*sin(uS*1.3+i));float fl=sin(uS*(7.+3.*a)+i*2.1);vec2 p=vec2(k*sz,-abs(k)*sz*(.42+.48*fl)+k*k*sz*.62*(.4+.6*fl)+sz*.05);vec2 d=vec2(1.,-sign(k)*(.42+.48*fl)+2.*k*.62*(.4+.6*fl));d/=max(length(d),1e-4);vec2 q=(uM*vec3(o+p,1.)).xy;float w=sz*.085*(1.-.8*abs(k))*uPx;q+=vec2(-d.y,d.x)*s*(w+1.);vD=s*(w+1.);vH=w;vA=uK*smoothstep(0.,.06,t)*smoothstep(1.,.94,t);gl_Position=vec4(q.x/uR.x*2.-1.,1.-q.y/uR.y*2.,0.,1.);}',
@@ -425,7 +430,7 @@ void main(){ vec4 n1=texture(uPap,vU/420.),n2=texture(uPap,vU/1500.+.4); vec2 s=
   };
   S.show = cv => {
     const g = cv.getContext('webgl2', {
-      alpha: false,
+      alpha: true,
       antialias: false,
       depth: false,
       stencil: false,
@@ -437,6 +442,7 @@ void main(){ vec4 n1=texture(uPap,vU/420.),n2=texture(uPap,vU/1500.+.4); vec2 s=
     S.cv = cv;
     S.P = {};
     S.sc = {};
+    S.lf = null;
     S.lost = false;
     S.onlost = e => {
       e.preventDefault();
@@ -693,6 +699,51 @@ void main(){ vec4 n1=texture(uPap,vU/420.),n2=texture(uPap,vU/1500.+.4); vec2 s=
       g.bindVertexArray(S.none);
     }
   };
+  /* k 0..1: how much of the picture that draw() paints has gone. The canvas is clear where it has gone, so the page behind shows */
+  S.lift = (k, draw) => {
+    if (k <= 0) return draw();
+    const g = S.gl,
+      W = S.cv.width,
+      H = S.cv.height;
+    let L = S.lf;
+    if (!L || L.w !== W || L.h !== H) {
+      if (L) {
+        g.deleteTexture(L.t);
+        g.deleteFramebuffer(L.f);
+      }
+      const t = g.createTexture(),
+        f = g.createFramebuffer();
+      g.activeTexture(g.TEXTURE0);
+      g.bindTexture(g.TEXTURE_2D, t);
+      g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, W, H);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.NEAREST);
+      g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MAG_FILTER, g.NEAREST);
+      g.bindFramebuffer(g.FRAMEBUFFER, f);
+      g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0);
+      g.bindTexture(g.TEXTURE_2D, null);
+      L = S.lf = { t, f, w: W, h: H };
+    }
+    g.bindFramebuffer(g.FRAMEBUFFER, L.f);
+    try {
+      draw();
+    } finally {
+      g.bindFramebuffer(g.FRAMEBUFFER, null);
+    }
+    const p = prog('lift'),
+      u = p.u;
+    g.viewport(0, 0, W, H);
+    g.disable(g.BLEND);
+    g.useProgram(p.p);
+    g.bindVertexArray(S.none);
+    g.activeTexture(g.TEXTURE0);
+    g.bindTexture(g.TEXTURE_2D, L.t);
+    g.uniform1i(u.uTex, 0);
+    g.uniform1i(u.uPap, 1);
+    g.uniform2f(u.uR, W, H);
+    g.uniform1f(u.uF, k);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+    g.bindTexture(g.TEXTURE_2D, null);
+  };
   S.rain = (t, n, k, col, W, H) => {
     const g = S.gl,
       p = prog('rain'),
@@ -792,6 +843,7 @@ void main(){ vec4 n1=texture(uPap,vU/420.),n2=texture(uPap,vU/1500.+.4); vec2 s=
     S.P = null;
     S.sc = {};
     S.pt = null;
+    S.lf = null;
     const w = S.work;
     S.work = [];
     for (const r of w) r();

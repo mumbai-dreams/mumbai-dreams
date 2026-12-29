@@ -1,0 +1,112 @@
+# The first 100 lines of Mumbai Dreams, the ones people see most. English|हिन्दी|मराठी
+# How to use this file: see README.md in this folder. Lines that begin with # are notes.
+
+# THE MAIN MENU. What everybody sees first. (src/19p_words.js, src/19t_title.js)
+Continue|जारी रखें|पुढे चला
+New game|नया खेल|नवीन खेळ
+Five years away. A shut garage, a debt, and a ledger.|पाँच साल दूर। एक बंद गैरेज, एक क़र्ज़, और एक बहीखाता।|पाच वर्षं दूर. एक बंद गॅरेज, एक कर्ज, आणि एक खातेवही.
+Missions|मिशन|मोहिमा
+Play any job again, or go straight to the next one.|कोई भी काम दोबारा खेलो, या सीधे अगले पर चलो।|कोणतंही काम पुन्हा खेळा, किंवा थेट पुढच्यावर जा.
+Saved games|सहेजे हुए खेल|जतन केलेले खेळ
+Three places for three lives, and files in and out.|तीन ज़िंदगियों के लिए तीन जगहें, और फ़ाइल में बाहर-भीतर।|तीन आयुष्यांसाठी तीन जागा, आणि फाइलमध्ये ये-जा.
+Settings|सेटिंग|सेटिंग्ज
+Picture, sound, keys, language, and how hard it is.|तस्वीर, आवाज़, बटन, भाषा, और खेल कितना मुश्किल।|चित्र, आवाज, बटणं, भाषा, आणि खेळ किती अवघड.
+How to play|कैसे खेलें|कसं खेळायचं
+Which button does what, and how the city works.|कौन सा बटन क्या करता है, और शहर कैसे चलता है।|कोणतं बटण काय करतं, आणि शहर कसं चालतं.
+Full screen|पूरी स्क्रीन|पूर्ण स्क्रीन
+Credits|आभार|आभार
+Build with us|हमारे साथ बनाओ|आमच्यासोबत बनवा
+Mumbai Dreams is open source. It is made in India, by people who love this city.|मुंबई ड्रीम्स ओपन सोर्स है। इसे भारत में वे लोग बनाते हैं जिन्हें इस शहर से प्यार है।|मुंबई ड्रीम्स ओपन सोर्स आहे. या शहरावर प्रेम करणारी माणसं ते भारतात बनवतात.
+
+# THE PAUSE MENU AND SAVED GAMES. Press Esc while you play. (src/19p_words.js, src/19p_words2.js, src/19t_title.js)
+Back to the street|वापस सड़क पर|परत रस्त्यावर
+Save|सहेजें|जतन करा
+Journal|रोज़नामचा|रोजनिशी
+Photo mode|फ़ोटो मोड|फोटो मोड
+Main menu|मुख्य मेनू|मुख्य मेनू
+Back|वापस|मागे
+Close|बंद करें|बंद करा
+Yes|हाँ|हो
+No|नहीं|नाही
+Begin a new game?|नया खेल शुरू करें?|नवीन खेळ सुरू करायचा?
+Begin|शुरू करें|सुरू करा
+Stay here|यहीं रहें|इथेच राहा
+Empty|खाली|रिकामी
+Load|खोलें|उघडा
+Saved|सहेजा गया|जतन झालं
+just now|अभी-अभी|आत्ताच
+{n} minutes ago|{n} मिनट पहले|{n} मिनिटांपूर्वी
+yesterday {t}|कल {t}|काल {t}
+
+# THE SETTINGS. Short words: many of them stand on small buttons. (src/19p_words.js)
+Picture|तस्वीर|चित्र
+Quality|गुणवत्ता|दर्जा
+Low|कम|कमी
+Medium|मध्यम|मध्यम
+High|ऊँची|उच्च
+Ultra|सबसे ऊँची|सर्वोच्च
+Brightness|चमक|उजळपणा
+Time of day|दिन का समय|दिवसाची वेळ
+Morning|सुबह|सकाळ
+Midday|दोपहर|दुपार
+Sunset|सूर्यास्त|सूर्यास्त
+Night|रात|रात्र
+Rain|बारिश|पाऊस
+On|चालू|चालू
+Off|बंद|बंद
+Sound|आवाज़|आवाज
+Music|संगीत|संगीत
+Voices|बोलने की आवाज़|बोलण्याचा आवाज
+Vehicles|गाड़ियाँ|वाहनं
+City around you|आसपास का शहर|आजूबाजूचं शहर
+Subtitles|संवाद की भाषा|संवादांची भाषा
+Size of subtitles|संवाद का आकार|संवादांचा आकार
+Small|छोटा|लहान
+Large|बड़ा|मोठा
+Controls|नियंत्रण|नियंत्रणं
+Mouse and controller|माउस और कंट्रोलर|माऊस आणि कंट्रोलर
+Comfort|सुविधा|सोय
+Language|भाषा|भाषा
+
+# IN THE STREET. Prompts and short messages. The words in curly brackets are filled in by the game: a key, a name, a number. (src/19p_words.js, src/19p_words2.js)
+{move}  Walk     {run}  hold to sprint|{move}  चलें     {run}  दबाए रखें, तेज़ दौड़ें|{move}  चाला     {run}  दाबून ठेवा, जोरात धावा
+{look}  Look round|{look}  चारों ओर देखें|{look}  आजूबाजूला पाहा
+{enter}  Get in. It works with every vehicle|{enter}  बैठें। यह हर गाड़ी के लिए है|{enter}  बसा. प्रत्येक गाडीसाठी हेच
+{gas}  Go     {brake}  Brake, then reverse     {steer}  Steer|{gas}  चलें     {brake}  ब्रेक, फिर पीछे     {steer}  मोड़ें|{gas}  चला     {brake}  ब्रेक, मग मागे     {steer}  वळवा
+Get in: {s}|बैठें: {s}|बसा: {s}
+Get out|उतरना|उतरणं
+Sit down|बैठें|बसा
+Stand up|खड़े हों|उभे राहा
+Talk to {s}|बात करें: {s}|बोला: {s}
+Pick up: {s}|उठाएँ: {s}|उचला: {s}
+Put it down first  {drop}|पहले इसे नीचे रखें  {drop}|आधी ते खाली ठेवा  {drop}
+Somebody wants a ride. Stop beside the green sign|किसी को सवारी चाहिए। हरे निशान के पास रुकें|कोणाला तरी जायचं आहे. हिरव्या खुणेजवळ थांबा
+Pick up the passenger|सवारी को बैठाएँ|प्रवाशाला घ्या
+Meter ₹{n}|मीटर ₹{n}|मीटर ₹{n}
+tip ₹{n}|बख्शीश ₹{n}|बक्षिसी ₹{n}
+Not enough money|पैसे कम हैं|पैसे पुरेसे नाहीत
+Finish what you are doing first|पहले जो कर रहे हैं उसे पूरा करें|आधी जे करताय ते पूर्ण करा
+Slow down first|पहले धीमे हों|आधी वेग कमी करा
+The road is wet: brake much earlier|सड़क गीली है: बहुत पहले ब्रेक लगाएँ|रस्ता ओला आहे: बराच आधी ब्रेक लावा
+Health up|सेहत बढ़ी|तब्येत सुधारली
+Police are looking for you|पुलिस आपको ढूँढ रही है|पोलीस तुम्हाला शोधत आहेत
+Mission passed|मिशन पूरा|मोहीम फत्ते
+Mission failed|मिशन अधूरा|मोहीम फसली
+Try again from the last checkpoint|पिछले पड़ाव से फिर कोशिश करें|मागच्या टप्प्यापासून पुन्हा प्रयत्न करा
+{n} m|{n} मी|{n} मी
+{n} km|{n} किमी|{n} किमी
+
+# SHOPS, PHONE AND MAP. (src/19p_words2.js, src/19p_words.js)
+Buy|खरीदें|विकत घ्या
+Open|खोलें|उघडा
+closed|बंद|बंद
+Bag|झोला|पिशवी
+Phone|फ़ोन|फोन
+Contacts|संपर्क|संपर्क
+Messages|संदेश|निरोप
+Camera|कैमरा|कॅमेरा
+Radio|रेडियो|रेडिओ
+City map|शहर का नक्शा|शहराचा नकाशा
+Taxi fares|टैक्सी की सवारियाँ|टॅक्सीची भाडी
+Nearest open shop|सबसे पास की खुली दुकान|सर्वात जवळचं उघडं दुकान
+Something to eat|कुछ खाने को|काहीतरी खायला

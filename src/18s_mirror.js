@@ -384,7 +384,16 @@ const MRAIL = [
     ],
     ck: 'capc',
   },
-  { k: 'chin', t: 'face', n: 'Moustache and goatee', p: 0, own: 1, o: { beard: 0, shave: 0 }, d: 'His own, since 1998.', cw: [['', null]] },
+  {
+    k: 'chin',
+    t: 'face',
+    n: 'Short full beard',
+    p: 0,
+    own: 1,
+    o: { beard: 0, shave: 0 },
+    d: 'His own. It arrived five years ago and stayed.',
+    cw: [['', null]],
+  },
   { k: 'clean', t: 'face', n: 'Clean shave', p: 0, own: 1, o: { beard: 0, shave: 1 }, d: 'Alum, slap, mirror.', cw: [['', null]] },
   { k: 'stub', t: 'face', n: 'Three days', p: 0, own: 1, o: { beard: 3, shave: 1 }, d: 'The hero in the second half.', cw: [['', null]] },
   {

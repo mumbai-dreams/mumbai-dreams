@@ -39,6 +39,35 @@
     if (BZ.shut) BZ.shut.visible = false;
   };
 }
+/* the telephone looks for a shop in the streets that are built; when there is none of the kind near by, the plan of the whole city knows one */
+{
+  const fs = findShop;
+  findShop = function (bs) {
+    const r = fs(bs);
+    if ((r && r[2] < 160) || !PLAN.n) return r;
+    let b = r ? r[2] - 20 : 1e9,
+      id = -1;
+    const cl = i => {
+      const q = faceOf(i),
+        sd = Math.floor(hash(q.i * 7 + 3) * 65535) + q.f * 101;
+      return { board: PLAN.t[i], painted: false, bay: i, h: n => hash(sd * 7 + q.k * 131 + n * 977 + 5) };
+    };
+    for (let i = 0; i < PLAN.n; i++) {
+      if (PLAN.fl[i] & (PSHUT | PJOIN) || !bs.includes(PLAN.t[i])) continue;
+      const d = hyp(PLAN.x[i] - PL.x, PLAN.z[i] - PL.z);
+      if (d < b && bzOpen(cl(i))) {
+        b = d;
+        id = i;
+      }
+    }
+    if (id < 0) return r;
+    const q = faceOf(id),
+      yaw = MAP.bYaw[q.i] + [0, PI / 2, PI, -PI / 2][q.f],
+      n = bayName(bayOf(id)),
+      p = [PLAN.x[id] + Math.sin(yaw) * 1.45, PLAN.z[id] + Math.cos(yaw) * 1.45];
+    return [Object.assign(cl(id), { name: n.en, dev: n.dv, x: PLAN.x[id], z: PLAN.z[id] }), p, b];
+  };
+}
 /* the panel at the counter shows the board you have just walked under */
 {
   const op = openPanel;

@@ -1374,6 +1374,50 @@
         { pv: live },
       ),
       bar('Camera shake', 'shake', 0, 1, 0.1, 1, 'Blows, crashes and thunder move the picture. At 0% it stays calm.', { pv: live }),
+      sw(
+        'Point in the middle',
+        'mdot',
+        0,
+        'A small white point stays still in the middle of the screen while the city moves. Many people feel less ill with it.',
+        { pv: live },
+      ),
+      go(
+        'Calm picture',
+        'Set',
+        'Several rows in one go: no shaking, no speed blur, no drops on the lens, few flashes, a camera that never turns by itself, and the point in the middle.',
+        () => {
+          for (const [k, v] of [
+            ['shake', 0],
+            ['blur', 0],
+            ['lens', 0],
+            ['flash', 0.2],
+            ['cauto', 0],
+            ['mdot', 1],
+          ])
+            setPut(k, v);
+          menuPage(MENU.p, true);
+          menuNav();
+          menuSay(tr('Set. Every one of them can still be changed.'));
+        },
+        {
+          off: () => SET.shake === 0 && SET.blur === 0 && SET.lens === 0 && SET.cauto === 0 && SET.mdot === 1 && SET.flash <= 0.2,
+          why: 'The picture is already calm.',
+          pv: live,
+        },
+      ),
+      H('Hearing'),
+      SND.setCues && {
+        y: 'sw',
+        n: 'Sounds in writing',
+        d: 0,
+        get: () => (SND.cues ? 1 : 0),
+        put: v => SND.setCues(v),
+        t: 'Sirens, horns, thunder and a train coming are written on the screen, with the side they come from.',
+        pv: { y: 'hud', cap: 1 },
+      },
+      sw('Same sound in both ears', 'mono', 0, 'For one good ear or a single earphone: nothing is heard on one side only.', {
+        pv: { y: 'snd', id: 'all' },
+      }),
       H('Hands'),
       sel(
         'Sprint',
@@ -1394,8 +1438,41 @@
           [1, 'Tap'],
         ],
         0,
-        'Tap once to raise the sight and once more to lower it.',
+        'Tap once to raise the sight or your arms, and once more to lower them.',
         { pv: () => (PAD.on ? { y: 'pad', b: padOut(6) } : { y: 'kbd', c: 'M2' }) },
+      ),
+      sel(
+        'Weapon wheel',
+        'wheelt',
+        [
+          [0, 'Hold'],
+          [1, 'Tap'],
+        ],
+        0,
+        'Tap once to open the wheel and once more to take what you have chosen. The quick change to the last weapon stays on {swap}.',
+        { pv: () => (PAD.on ? { y: 'pad', b: padOut(4) } : { y: 'kbd', c: keyOut('Tab') }) },
+      ),
+      sel(
+        'Breaking free',
+        'mash',
+        [
+          [0, 'Press quickly'],
+          [1, 'One press'],
+        ],
+        0,
+        'When an officer holds you or a net is over you: press again and again, or just once.',
+        { pv: () => (PAD.on ? { y: 'pad', b: padOut(2) } : { y: 'kbd', c: keyOut('Space') }) },
+      ),
+      sel(
+        'Skip a scene',
+        'skipt',
+        [
+          [0, 'Hold'],
+          [1, 'Tap'],
+        ],
+        0,
+        'Hold the key until the ring is full, or tap it once.',
+        { pv: () => (PAD.on ? { y: 'pad', b: padOut(0) } : { y: 'kbd', c: 'Enter' }) },
       ),
       {
         y: 'sel',

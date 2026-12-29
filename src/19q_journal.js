@@ -80,7 +80,7 @@ const JFOLK = [
     d: 'काका',
     c: '#d98a2b',
     when: () => GAME.mission > 0,
-    t: 'Tea stall by the Gateway, a garage behind it, and eleven runs at Azad Maidan in 1983.',
+    t: 'Tea stall by the Gateway, an opinion on everything, and eleven runs at Azad Maidan in 1983.',
     now: () => (PL.hasBat ? 'You carry his old opening bat.' : 'The Causeway Boys keep asking him for money.'),
   },
   {
