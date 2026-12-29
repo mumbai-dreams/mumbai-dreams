@@ -147,7 +147,7 @@ Keeps the water cool without a plug.|बिना बिजली के पा�
 
 The English must be exactly the text in the code. `{s}`, `{n}` and other letters in curly brackets are filled in by the game and stay as they are. `node --expose-internals build/words_scan.js 18g_shops.js` lists the texts of a file that have no translation yet.
 
-If a letter shows as an empty box, the font in the game lacks it. Then run `python3 build/fonts.py` (needs `npm install` in `build/`, and `pip install fonttools brotli`), or ask a maintainer to do it.
+If a letter shows as an empty box, the font in the game lacks it. Then run `python3 build/fonts.py`, and after it `python3 build/fonts_title.py`, which puts the letters of the main menu back in. You need `npm install` in `build/` and `pip install fonttools brotli` for that. Or ask a maintainer to do it.
 
 ### A sign on the map
 

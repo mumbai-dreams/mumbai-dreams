@@ -10,7 +10,7 @@ Mumbai Dreams is under the [MIT licence](LICENSE). The parts below were made by 
 | Streets, road names, coastline, railway lines | `map/data.json`, the other files in `map/`, `src/00b_raildata.js` | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) | [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/) |
 | People: bodies, faces, clothes, their photo textures and their recorded movements | `build/people.json` | Microsoft Rocketbox Avatar Library, © 2020 Microsoft, [github.com/microsoft/Microsoft-Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) | [MIT](LICENSES/Microsoft-Rocketbox-MIT.txt) |
 | Dog, cow and goat: the meshes. Their movements were made for this game | `build/animals.json` | the same library | [MIT](LICENSES/Microsoft-Rocketbox-MIT.txt) |
-| Fonts of the menus: Yatra One, Baloo 2, Khand | `build/fonts.css` | see the licence file | [SIL Open Font License 1.1](LICENSES/fonts-OFL-1.1.txt) |
+| Fonts of the menus: Yatra One, Baloo 2, Khand, Barlow Condensed, Teko | `build/fonts.css`; the outlines of the big title letters (Anton, Teko) in `src/19t_title.js` | see the licence file | [SIL Open Font License 1.1](LICENSES/fonts-OFL-1.1.txt) |
 | Fonts of the shop boards: Anton, Bitter, Lora, Comic Relief, Archivo Black, Poppins, Khand | `src/03a_fonts.js` | see the licence file | [SIL Open Font License 1.1](LICENSES/fonts-OFL-1.1.txt) |
 
 The fonts are cut down to the letters the game uses. `build/fonts.py` and `build/fonts_shops.py` do that.

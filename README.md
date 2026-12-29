@@ -18,7 +18,7 @@ Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in th
 - **Play** a story in missions, side jobs such as the tiffin round or ambulance duty, street races, and win back six corners of the city from six invented crews.
 - **Watch** a whole day go by in less than an hour: rush hour, sunset over the Sea Link, monsoon rain, flooded lanes, lamps at night. In English, Hindi and Marathi.
 
-**The story:** Arjun Rathod, a mechanic, comes home to Mumbai after five years and finds a garage in debt and his father's ledger. This story is being built right now. What you can play today is an earlier version, in which Arjun drives a taxi and stands up to the crews.
+**The story:** Arjun Rathod, a mechanic, comes home to Mumbai after five years and finds a garage in debt and his father's ledger. The opening tells it, in moving ink. The missions after it are still from an earlier version, in which Arjun drives a taxi and stands up to the crews. They are being rewritten.
 
 | | |
 |---|---|
@@ -95,7 +95,7 @@ You don't need to be an expert, and many tasks need no programming.
 | `src/` | the game: JavaScript files that are joined in name order into one script, `config.js` with the numbers to play with, `index.tpl.html` with the page |
 | `build/` | the build script, the tests, the packed 3D models, fonts and loading posters |
 | `map/` | the city made from OpenStreetMap, and the scripts that made it |
-| `veh/`, `people/`, `animals/` | the scripts that made the 3D models (Blender and Python) |
+| `veh/`, `craft/`, `people/`, `animals/`, `rail/` | the scripts that made the vehicles, helicopter and boats, people, animals and the railway line (Blender and Python) |
 | `.claude/skills/` | about thirty short guides, one for each part of the world: what makes it look and feel real, with numbers and usual mistakes |
 | `docs/` | [how the code fits together](docs/ARCHITECTURE.md), [how the city is made and how to add to it](docs/WORLD.md), [first tasks](docs/FIRST_TASKS.md) |
 
@@ -108,7 +108,7 @@ The project was started by Arunachalam Kalimuthu, who directs it. Nearly all the
 The code and everything made for the game are under the [MIT licence](LICENSE): use it, change it, learn from it. Three parts keep their own terms:
 
 - **Map**: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Open Database License. The credit stays visible in the game, and changed map data is shared under the same licence.
-- **People, animals and their movements**: Microsoft Rocketbox Avatar Library, MIT, © 2020 Microsoft.
+- **People with their movements, and the bodies of the animals**: Microsoft Rocketbox Avatar Library, MIT, © 2020 Microsoft.
 - **Fonts**: SIL Open Font License 1.1.
 
 The full list is in [THIRD_PARTY.md](THIRD_PARTY.md). All shops, crews, companies, parties, films and people in the game are invented. The landmarks are real places, shown with respect; nobody behind them has anything to do with this project.
