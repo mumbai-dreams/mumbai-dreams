@@ -458,7 +458,7 @@ function cabWash(S) {
   v.ai = 'mine';
   v.lights = 0;
   CINE.hide = false;
-  const m = toWorld(v, -1.27, 1.08),
+  const m = toWorld(v, -1.04, 1.08),
     r = S.hero(m[0], m[1], v.yaw + PI / 2),
     b = toWorld(v, -1.5, 2.3);
   S.set(v.x, v.z, 6);

@@ -35,6 +35,28 @@ def neck(P, N, s):
     return P, N, np.clip(T * 0.8, 0, 1), np.clip(w * 0.882, 0, 1)
 
 
+def lean(Z, D, t, wv, uv, s):
+    """fewer triangles where nobody looks: under dense hair, inside the mouth, low on the neck. Points stay original points"""
+    from scipy.spatial import cKDTree
+    from far import simp
+
+    P = Z['P']
+    H = D['hair']['P'][:, 0]
+    n = np.array([len(q) for q in cKDTree(H).query_ball_point(P, 0.010)])
+    base = NECK[s][0]
+    nose = 1.648 if s == 'm' else 1.578
+    mouth = (uv[:, 0] < 0.24) & (uv[:, 1] > 0.60)
+    cov = (n > 16)[wv] & (P[wv][:, 1] > nose)
+    low = P[wv][:, 1] < base - 0.055
+    prot = np.where(cov, 0.0, np.where(mouth, 0.12, np.where(low, 0.10, 1.0)))
+    f = lambda m: int(m[t].all(1).sum())
+    nt = len(t)
+    want = nt - int(f(cov) * 0.93) - int(f(mouth) * 0.55) - int(f(low & ~cov) * 0.55)
+    o, t2, _ = simp(P[wv], t, uv, want, keep=prot * 1e6)
+    print('   triangles %d -> %d, points %d -> %d' % (nt, len(t2), len(wv), len(o)))
+    return t2, wv[o], uv[o]
+
+
 def pack(name, sp, Z, D, names, C, R):
     PH.buf = io.BytesIO()
     s = sp.get('sex', 'm')
@@ -47,6 +69,7 @@ def pack(name, sp, Z, D, names, C, R):
     t = inv.reshape(-1, 3)
     wv = wv[u_]
     uv = Z['wuv'][u_]
+    t, wv, uv = lean(Z, D, t, wv, uv, s)
     o, t2 = PH.order(t, len(wv))
     v = wv[o]
     X = np.c_[Z['X'][v, 0], (Z['X'][v, 1] - 0.4) / 1.3, Z['X'][v, 2], np.zeros(len(v))]
@@ -147,7 +170,7 @@ def pack(name, sp, Z, D, names, C, R):
         return base64.b64encode(o.getvalue()).decode()
 
     img = dict(
-        hc=enc(name + '_c.png', 1536, 66, '4:4:4'), hn=enc(name + '_n.png', 1024, 60, '4:4:4'), hm=enc(name + '_m.png', 512, 80, '4:4:4')
+        hc=enc(name + '_c.png', 1536, 62, '4:2:0'), hn=enc(name + '_n.png', 1024, 60, '4:4:4'), hm=enc(name + '_m.png', 512, 80, '4:4:4')
     )
     f = ROOT + 'build/pack/near_' + name + '.json'
     json.dump(dict(h=H, bin=base64.b64encode(gz).decode(), img=img), open(f, 'w'), separators=(',', ':'))

@@ -3311,7 +3311,7 @@ const RSLOT = (() => {
     slots: `uniform vec2 uSt;
 float homeSlots(vec3 h,vec3 p,vec3 S){ if(p.z>-.2) return 0.; float w=clamp(.003-.0046*p.z/max(S.z,.02),.003,.02),a=0.; vec2 q=h.xy-S.xy*(.19/max(S.z,.02)); if(q.y>${F(RTH.bh - 0.02)}) return 0.; for(int i=0;i<2;i++){ vec2 g=vec2((q.x-(i==0?${F(RTH.bays[0][0] + 0.02 - RTR.u)}:${F(RTH.bays[1][0] + 0.02 - RTR.u)}))/${F(c)},(q.y-(i==0?uSt.x:uSt.y))/${F(p)}); if(g.x<0.||g.x>${S.m}.||g.y<${S.a}.||g.y>${S.b}.) continue; vec2 d=abs(fract(g)-.5)*vec2(${F(c)},${F(p)}); a+=(1.-smoothstep(${F(S.w)}-w,${F(S.w)}+w,d.x))*(1.-smoothstep(${F((p * S.h) / 2)}-w,${F((p * S.h) / 2)}+w,d.y)); } return min(a,1.)*1.5; }`,
     u: { uSt: { value: new THREE.Vector2(3.14, 3.14) } },
-    lamp3: 1,
+    lamp3: 'uLk[1]',
   };
 })();
 /* the room as the builder and the light want it. Openings: both bays (as high as their shutters stand) and the window of the office */
@@ -3545,7 +3545,7 @@ Object.defineProperty(RATHOD, 'page', { get: rLedger });
 const RPT = {
   W: 1600,
   H: 1132,
-  N: 4,
+  N: 5,
   tex: null,
   cv: null,
   k: 1,
@@ -3820,7 +3820,11 @@ function rthNote(g, w, h) {
   g.fillStyle = '#23211d';
   g.textAlign = 'center';
   g.textBaseline = 'alphabetic';
-  const head = [li ? 2 : 0, li ? 0 : 2],
+  const head = [
+      [0, 2],
+      [2, 1],
+      [2, 0],
+    ][li],
     wrap = (t, x, y, mw, f, lh) => {
       g.font = f;
       const Q = t.split(' ');
@@ -3858,10 +3862,6 @@ function rthNote(g, w, h) {
     for (const b of N.body) y = wrap(b[l], W / 2, y, W - 150, l ? `500 ${z}px "Baloo 2"` : `700 ${z}px "Khand"`, z * 1.26) + 10;
     g.fillRect(W * 0.35, y - 14, W * 0.3, 1.5);
     y += 24;
-  }
-  if (li === 1) {
-    y -= 6;
-    for (const b of N.body.slice(0, 2)) y = wrap(b[1], W / 2, y, W - 150, '500 26px "Baloo 2"', 33) + 6;
   }
   /* round stamp, crooked */ g.save();
   g.translate(W * 0.25, H - 165);
@@ -3905,7 +3905,8 @@ function rthNote(g, w, h) {
   g.restore();
   g.font = '500 24px "Baloo 2"';
   g.fillStyle = '#23211d';
-  g.fillText(N.sign[0] + ' · ' + N.sign[2], W * 0.7, H - 74);
+  g.fillText(N.sign[0], W * 0.72, H - 84);
+  g.fillText(N.sign[li === 1 ? 1 : 2], W * 0.72, H - 54);
   g.restore();
 }
 /* the photograph: his father before these very bays, one hand on the bonnet of the cab, squinting into the sun of another year. Drawn 440 x 560 */
@@ -4487,8 +4488,6 @@ const RSPOT = {
     [-9.0, 0.75, 2.8],
   ],
   door: [-0.13, 0.64, PI, 0.8, 1],
-  gallery: [1.6, 0.55, 0, 0.8, 1],
-  terrace: [3, -2, 0, 1, 2],
   kerb: [1.6, 6.1, PI / 2, 1],
   drive: [2.75, 3.6, PI, 2],
   bay1: [-1.25, -3.6, 0, 1],
@@ -4602,6 +4601,58 @@ HOOK.load.push(() => {
       .catch(e => console.warn('rathod: picture', e.message));
 });
 const rSig = () => [RATHOD.st.rani < 1 ? 1 : 0, RATHOD.st.grow ? 1 : 0, Q.level].join();
+/* the papers of a room as a mesh of their own, in the light of that room. p: what the last call gave back, or null */
+function* paperMesh(p, r, NV, name, fill) {
+  if (!p) {
+    const s = ownSlot(NV);
+    s.m.material = new THREE.ShaderMaterial({
+      uniforms: Object.assign({}, r.mat.uniforms, { uGoods: { value: RPT.tex } }),
+      glslVersion: null,
+      vertexShader: r.mat.vertexShader,
+      fragmentShader: r.mat.fragmentShader,
+    });
+    s.m.renderOrder = 1;
+    s.m.userData.lm = name;
+    p = Object.assign({}, r, { slot: s, rg: {}, solids: [], panes: [] });
+  }
+  const s = p.slot,
+    b = s.b;
+  b.reset();
+  s.uv = s.ui = 0;
+  for (const [a] of s.at) a.clearUpdateRanges();
+  s.ix.clearUpdateRanges();
+  s.m.matrix.copy(r.slot.m.matrix);
+  s.m.matrixWorld.copy(s.m.matrix);
+  s.m.matrixWorldNeedsUpdate = false;
+  s.m.material.uniforms.uGoods.value = RPT.tex;
+  fill(new Fit(Object.assign(p, { lamps: r.lamps }), b));
+  p.slot = s;
+  slotSend(s);
+  for (const k of ['iA', 'iB', 'iC', 'iD', 'iE', 'iF']) {
+    s.I[k].array.set(r.slot.I[k].array);
+    s.I[k].needsUpdate = true;
+  }
+  s.g.boundingSphere = r.slot.g.boundingSphere;
+  s.m.frustumCulled = true;
+  s.m.visible = true;
+  s.g.setDrawRange(0, b.ni);
+  yield;
+  return p;
+}
+/* the letters are there, or a second and a half has gone by */
+function* rpFonts() {
+  if (typeof signFonts === 'undefined' || !signFonts.p) return;
+  let ok = 0;
+  signFonts.p.then(
+    () => {
+      ok = 1;
+    },
+    () => {
+      ok = 1;
+    },
+  );
+  for (let i = 0; i < 90 && !ok; i++) yield;
+}
 function* rathodBuild() {
   const G = RG,
     r = G.r;
@@ -4614,56 +4665,9 @@ function* rathodBuild() {
   if (r.mk && typeof renderer !== 'undefined' && GT.tex) {
     rpMake();
     if (RPT.tex) {
-      if (!G.p) {
-        const s = ownSlot(9000),
-          u = Object.assign({}, r.mat.uniforms, { uGoods: { value: RPT.tex } });
-        s.m.material = new THREE.ShaderMaterial({
-          uniforms: u,
-          glslVersion: null,
-          vertexShader: r.mat.vertexShader,
-          fragmentShader: r.mat.fragmentShader,
-        });
-        s.m.renderOrder = 1;
-        s.m.userData.lm = 'rathod papers';
-        G.p = Object.assign({}, r, { slot: s, rg: {}, solids: [], panes: [] });
-      }
-      const p = G.p,
-        s = p.slot,
-        b = s.b;
-      b.reset();
-      s.uv = s.ui = 0;
-      for (const [a] of s.at) a.clearUpdateRanges();
-      s.ix.clearUpdateRanges();
-      s.m.matrix.copy(r.slot.m.matrix);
-      s.m.matrixWorld.copy(s.m.matrix);
-      s.m.matrixWorldNeedsUpdate = false;
-      s.m.material.uniforms.uGoods.value = RPT.tex;
-      const f = new Fit(Object.assign(p, { lamps: r.lamps }), b);
-      rathodPapers(f);
-      p.slot = s;
-      slotSend(s);
-      for (const k of ['iA', 'iB', 'iC', 'iD', 'iE', 'iF']) {
-        s.I[k].array.set(r.slot.I[k].array);
-        s.I[k].needsUpdate = true;
-      }
-      s.g.boundingSphere = r.slot.g.boundingSphere;
-      s.m.frustumCulled = true;
-      s.m.visible = true;
-      s.g.setDrawRange(0, b.ni);
-      yield;
+      G.p = yield* paperMesh(G.p, r, 9000, 'rathod papers', rathodPapers);
       if (!RPT.on) {
-        if (typeof signFonts !== 'undefined' && signFonts.p) {
-          let ok = 0;
-          signFonts.p.then(
-            () => {
-              ok = 1;
-            },
-            () => {
-              ok = 1;
-            },
-          );
-          for (let i = 0; i < 90 && !ok; i++) yield;
-        }
+        yield* rpFonts();
         rpSend(2, rpWalls);
         yield;
         rbLayout();
@@ -4680,15 +4684,29 @@ function* rathodBuild() {
 /* its walls and furniture stand in the way from now on. An older set is laid flat, never taken away */
 function rathodReady() {
   const G = RG,
-    r = G.r;
+    r = G.r,
+    sg = JSON.stringify(r.solids),
+    near = hyp(PL.x - RTH.x, PL.z - RTH.z);
   for (const i of G.sol) SOLID.h[i] = -9;
-  G.sol = r.solids.map(q => {
-    const u = (q[0] + q[2]) / 2 + RTR.u,
-      v = (q[1] + q[3]) / 2,
-      [x, z] = rtW(u, v),
-      big = q[4] > 0.6 && (q[2] - q[0] > 0.5 || q[3] - q[1] > 0.5 || q[4] > 2);
-    return (big ? addSolid : bodySolid)(x, z, (q[2] - q[0]) / 2, (q[3] - q[1]) / 2, RTH.yaw, CURB + q[4]);
+  G.sets = G.sets || {};
+  G.sol = G.sets[sg] =
+    G.sets[sg] ||
+    r.solids.map(q => {
+      const u = (q[0] + q[2]) / 2 + RTR.u,
+        v = (q[1] + q[3]) / 2,
+        [x, z] = rtW(u, v),
+        big = q[4] > 0.6 && (q[2] - q[0] > 0.5 || q[3] - q[1] > 0.5 || q[4] > 2);
+      return (big ? addSolid : bodySolid)(x, z, (q[2] - q[0]) / 2, (q[3] - q[1]) / 2, RTH.yaw, CURB + q[4]);
+    });
+  G.sol.forEach((i, k) => {
+    SOLID.h[i] = CURB + r.solids[k][4];
   });
+  /* until now the shutters were shown shut, because behind them there was nothing; if he stands before them they roll up now */ if (
+    !G.shown &&
+    near < 55
+  )
+    for (const s of RATHOD.sh) if (s.w > 0.5 && s.k > 0.5) s.k = 0;
+  G.shown = 1;
   if (G.ranS === undefined) {
     const [x, z] = rtW(2.75, -5.2);
     G.ranS = addSolid(x, z, 0.95, 2.3, RTH.yaw, -9);
@@ -4700,6 +4718,8 @@ function rathodReady() {
 }
 function rathodDrop() {
   const G = RG;
+  G.shown = 0;
+  G.kv = [-1, -1];
   if (G.r.mesh) {
     scene.remove(G.r.mesh);
     G.r.mesh.geometry.dispose();
@@ -4905,14 +4925,15 @@ function shutStep(dt, near) {
     } else s.run = 0;
     const j = T.sol.sh && T.sol.sh[i];
     if (j !== undefined) SOLID.h[j] = G.ready && s.k > 0.6 ? -9 : 3.2 + CURB;
-    if (G.kv[i] === s.k || (near > 240 && G.kv[i] >= 0)) return;
-    G.kv[i] = s.k;
+    const kk = G.ready ? s.k : Math.min(s.k, 0.02);
+    if (G.kv[i] === kk || (near > 240 && G.kv[i] >= 0)) return;
+    G.kv[i] = kk;
     const m = T.m['shut' + i];
     if (m && m.userData.y) {
       const a = m.geometry.attributes.position,
         p = a.array,
         q = m.userData.y;
-      for (let e = 1; e < q.length; e += 3) p[e] = rthRise(q[e], s.k);
+      for (let e = 1; e < q.length; e += 3) p[e] = rthRise(q[e], kk);
       a.needsUpdate = true;
     }
     if (G.ready) {
@@ -5934,24 +5955,6 @@ const RACT = {
         }
       : null,
   seat: () => (LIFE.pose ? null : { txt: 'Sit under the tree', fn: () => rSit('seat', -6.86, 1.75, PI * 0.5, 0.48) }),
-  door: () => ({
-    txt: 'Knock',
-    fn: () => {
-      SND.thud(0.3);
-      setTimeout(() => SND.thud(0.3), 240);
-      if (DAY.h > 6.5 && DAY.h < 22.5)
-        UI.say(
-          'Aai',
-          pickL([
-            'Wash your hands first. I can smell the garage through the door.',
-            'It is open for whoever has eaten. For you too, after that.',
-            'Later, beta. The floor is wet.',
-          ]),
-          3.4,
-        );
-      else UI.toast('Everybody is asleep');
-    },
-  }),
   bed: () =>
     RATHOD.st.bed
       ? {
@@ -5996,7 +5999,7 @@ const RACT = {
         };
   },
 };
-/* some places have more than one thing: the nearer one, looked at, wins */
+/* some places have more than one thing: the one he looks at wins, with his body or with the camera, and it may be a little further away */
 function rathodSpot() {
   const { u, v } = RATHOD,
     h = PL.y - CURB,
@@ -6011,11 +6014,12 @@ function rathodSpot() {
     if (!own && !f) continue;
     const free = k === 'front' && !own,
       d = free ? 0.55 : hyp(u - q[0], v - q[1]);
-    if (!free && d > q[3]) continue;
-    /* the way he looks counts as well */ const [x, z] = rtW(q[0] + Math.sin(q[2]) * 1.0, q[1] + Math.cos(q[2]) * 1.0),
-      a = Math.abs(wrapA(Math.atan2(x - PL.x, z - PL.z) - PL.yaw)),
-      w = d + a * 0.22 - (own ? 0.5 : 0);
-    if (w >= bd) continue;
+    if (!free && d > q[3] + 0.25) continue;
+    const [x, z] = rtW(q[0] + Math.sin(q[2]) * 1.0, q[1] + Math.cos(q[2]) * 1.0),
+      y = Math.atan2(x - PL.x, z - PL.z),
+      a = Math.min(Math.abs(wrapA(y - PL.yaw)), Math.abs(wrapA(y - CAM.yaw))),
+      w = d + a * 0.6 - (own ? 0.5 : 0);
+    if ((!free && d > q[3] && a > 0.4) || w >= bd) continue;
     let act = own;
     if (own) {
       if (own.on && !own.on()) act = null;
@@ -6090,14 +6094,14 @@ function rathodTick(dt) {
     T.m.fine.visible = on;
     if (T.m.tapri) T.m.tapri.visible = cd < 140;
   }
-  const R = [34, 44, 60, 74][Q.level];
+  const R = [80, 100, 120, 130][Q.level];
   if (cd < R && (!G.ready || (G.sig !== rSig() && !(d < 24 && G.at === 'in' && !G.need.now))) && !G.job) {
     G.need.now = 0;
     G.job = rathodBuild();
   }
   if (G.job) {
     const t = performance.now(),
-      ms = d < 14 ? 7 : 1.5;
+      ms = G.shown && d < 60 ? 24 : d < 14 ? 7 : d < 60 ? 3 : 1.5;
     for (;;) {
       let e;
       try {
@@ -6135,6 +6139,14 @@ function rathodTick(dt) {
       saveSoon();
     }
     G.was = G.at;
+  }
+  /* the room is drawn for whoever can look into it: not from two streets away, not from the flat above */ if (G.ready && r.slot) {
+    const on = cd < 95 && !(camera.position.y > CURB + T.y1 + 0.35 && d < 16);
+    if (r.slot.m.visible !== on) {
+      r.slot.m.visible = on;
+      if (T.m.plug) T.m.plug.visible = !on;
+    }
+    if (G.p && G.p.slot) G.p.slot.m.visible = on && cd < 42;
   }
   shutStep(dt, cd);
   airStep(cd);

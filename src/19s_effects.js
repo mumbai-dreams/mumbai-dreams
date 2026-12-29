@@ -717,8 +717,8 @@ const TRYS = {
     TRYS.on = false;
     TRYS.stop();
     if (!SND.ok) return;
-    TRYS.hush(1);
-    if (!GAME.on || GAME.paused) SND.suspend(true);
+    /* on the title the street stays shut, and its own sea and music go on */ TRYS.hush(typeof PAU !== 'undefined' && PAU.shut ? 0 : 1);
+    if (GAME.paused || (!GAME.on && !(typeof TM !== 'undefined' && TM.on))) SND.suspend(true);
   },
   stop() {
     for (const s of TRYS.src)

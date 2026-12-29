@@ -212,7 +212,7 @@ def paint(sp, name):
         o = o * (1 - lb) + lipc[k] * np.exp(np.clip(lum + 0.30, -1.2, 0.8) * 0.9) * lb
         o *= 1 - big(bm * bd * [0.62, 0.60, 0.56][k])
         o *= 1 - big(stub * ss) * [0.42, 0.38, 0.33][k] * (0.55 + 0.9 * st)
-        o *= 1 - big(hm * sc_ * [0.80, 0.81, 0.82][k]) * (0.86 + 0.28 * st * sc_)
+        o *= 1 - big(hm * sc_ * [0.89, 0.90, 0.91][k]) * (0.86 + 0.28 * st * sc_)
         if ln:
             o *= 1 - big(liner.astype(np.float32)) * ln * 0.8
         ib = big(inner)

@@ -1,6 +1,6 @@
 /* ============================================================
-   19r  WORDS OF THE STORY: goals, hints, prompts and reasons of missions six to twelve in Hindi and Marathi, for the interface (19p),
-        and the people Arjun meets on the way, for the journal (19q). English|हिन्दी|मराठी, {n} = a number, {s} = a name
+   19r  WORDS OF THE STORY: goals, hints, prompts and reasons of The Corners in Hindi and Marathi, for the interface (19p),
+        the people Arjun meets, for the journal (19q), and who answers his phone (19e). English|हिन्दी|मराठी, {n} = a number, {s} = a name
    ============================================================ */
 HOOK.load.push(() => {
   if (typeof WORDS_ === 'undefined') return;
@@ -152,7 +152,23 @@ You let him go. He told two men that their mother was ill.|आपने उस�
 He swept Kaka’s pavement in front of everybody.|उसने सबके सामने काका का फुटपाथ झाड़ा।|त्याने सगळ्यांसमोर काकांचा फुटपाथ झाडला.
 Vicky’s mother|विकी की माँ|विकीची आई
 Room twelve. One plate for the two of you, and the pickle was always yours.|कमरा नंबर बारह। आप दोनों की एक थाली, और अचार हमेशा आपका।|खोली नंबर बारा. तुम्हा दोघांचं एकच ताट, आणि लोणचं नेहमी तुमचं.
-Not before nine. She sleeps badly.|नौ से पहले नहीं। उन्हें नींद कम आती है।|नऊच्या आधी नको. त्यांना झोप कमी लागते.`.split('\n')) {
+Not before nine. She sleeps badly.|नौ से पहले नहीं। उन्हें नींद कम आती है।|नऊच्या आधी नको. त्यांना झोप कमी लागते.
+Tea in front of the garage, and the drivers’ union on the same bench.|गैरेज के सामने चाय, और उसी बेंच पर ड्राइवरों की यूनियन।|गॅरेजसमोर चहा, आणि त्याच बाकावर ड्रायव्हरांची युनियन.
+Knows every corner, and who pays for it.|हर नुक्कड़ को जानती हैं, और ये भी कि उसका दाम कौन देता है।|प्रत्येक नाका ओळखते, आणि त्याची किंमत कोण मोजतं तेही.
+Scolds the way others stroke your head.|डाँटती ऐसे हैं जैसे कोई सिर पर हाथ फेरे।|ओरडते अशी, जसं कोणी डोक्यावरून हात फिरवावा.
+Savita, your mother. Lives over the garage and knows from your voice whether you have eaten.|सविता, आपकी माँ। गैरेज के ऊपर रहती हैं और आवाज़ से जान लेती हैं कि आपने खाया या नहीं।|सविता, तुमची आई. गॅरेजच्या वर राहते आणि आवाजावरून ओळखते की तुम्ही जेवलात की नाही.
+Wants one light to burn downstairs.|चाहती हैं कि नीचे एक बत्ती जलती रहे।|तिला वाटतं, खाली एक दिवा तेवत राहावा.
+Has cooked for forty people, and eaten nothing.|चालीस लोगों का खाना बनाया है, ख़ुद कुछ नहीं खाया।|चाळीस जणांचं जेवण केलंय, स्वतः काहीच खाल्लं नाही.
+Your sister. Studies engineering, and counts the minutes you are late.|आपकी बहन। इंजीनियरिंग पढ़ती है, और आपकी देरी के मिनट गिनती है।|तुमची बहीण. इंजिनिअरिंग शिकते, आणि तुमच्या उशिराची मिनिटं मोजते.
+Answers your messages. Sometimes with a full stop less.|आपके मैसेज का जवाब देती है। कभी-कभी एक पूर्ण विराम कम।|तुमच्या मेसेजना उत्तर देते. कधीकधी एक पूर्णविराम कमी.
+Five years, and she has not said what she thinks of them. Not yet.|पाँच साल, और उसने अब तक नहीं कहा कि वो उनके बारे में क्या सोचती है।|पाच वर्षं, आणि त्यांच्याबद्दल तिला काय वाटतं ते तिने अजून सांगितलेलं नाही.
+Your friend since the second standard. Drives what others would scrap, and called on every birthday.|दूसरी क्लास से आपका दोस्त। वो गाड़ी चलाता है जो दूसरे कबाड़ में दे दें, और हर जन्मदिन पर फ़ोन किया।|दुसरीपासूनचा तुमचा मित्र. जी गाडी इतर भंगारात देतील ती चालवतो, आणि दर वाढदिवसाला फोन केला.
+Lends you his car until yours runs.|जब तक आपकी गाड़ी नहीं चलती, अपनी देता है।|तुमची गाडी चालू होईपर्यंत स्वतःची देतो.
+Asks what the plan is. There is always a plan.|पूछता है प्लान क्या है। प्लान हमेशा होता है।|विचारतो प्लॅन काय आहे. प्लॅन नेहमी असतोच.
+Worked beside your father for thirty years.|तीस साल आपके बाबा के साथ काम किया।|तीस वर्षं तुमच्या बाबांच्या बरोबर काम केलं.
+Grumbles, and has already helped.|बड़बड़ाते हैं, और तब तक मदद कर चुके होते हैं।|कुरकुरतात, आणि तोवर मदत करून झालेली असते.
+Retired bus conductor. Thirty-one years in room 9, Meher Mansion. On paper the house was never there.|रिटायर्ड बस कंडक्टर। इकतीस साल कमरा 9, मेहर मैंशन में। काग़ज़ पर वो घर कभी था ही नहीं।|निवृत्त बस कंडक्टर. एकतीस वर्षं खोली 9, मेहर मॅन्शनमध्ये. कागदावर ते घर कधी नव्हतंच.
+Pays whenever he can.|जब हो सके तब देते हैं।|जमेल तेव्हा देतात.`.split('\n')) {
     const [e, h, m] = l.split('|');
     if (h && m && !WORDS_[e]) WORDS_[e] = [h, m];
   }
@@ -170,14 +186,14 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           n: 'Vicky',
           d: 'विकी',
           c: '#9db8ff',
-          when: () => GAME.mission > 2,
+          when: () => CANON.corners() > 2,
           t: 'Shared a taxi with you for six years: you had the day, he had the night. Writes a line through every seven.',
           now: () =>
-            GAME.mission > 11
+            CANON.corners() > 11
               ? F('end') === 'bag'
                 ? 'In Nashik. Telephones at half past seven, every evening.'
                 : 'Has the night shift again.'
-              : GAME.mission > 5
+              : CANON.corners() > 5
                 ? 'Pinned the paper to the door of his own mother.'
                 : 'Wears a tie now, and keeps the books of six crews.',
         },
@@ -185,7 +201,7 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           {
             n: 'Salim and Pinto',
             c: '#ffc46e',
-            when: () => GAME.mission > 3,
+            when: () => CANON.corners() > 3,
             t: 'Two drivers from the union. One has a meter that jumps, the other is always eating.',
             now: () => 'They will stand beside you. Pinto a little behind.',
           },
@@ -196,7 +212,7 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           {
             n: 'Sandy',
             c: '#52cfc7',
-            when: () => GAME.mission > 1,
+            when: () => CANON.corners() > 1,
             t: 'Causeway Boy with a new hair cut every week.',
             now: () =>
               F('sandy') === 'sorry'
@@ -210,7 +226,7 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           n: 'Kaku',
           d: 'काकू',
           c: '#f2b8d8',
-          when: () => GAME.mission > 5,
+          when: () => CANON.corners() > 5,
           t: 'Room six, Sagar Niwas. Hard of hearing when it suits her.',
           now: () => 'Asks everybody the same question: have you eaten?',
         },
@@ -218,7 +234,7 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           {
             n: 'Vicky’s mother',
             c: '#d8c0f0',
-            when: () => GAME.mission > 5,
+            when: () => CANON.corners() > 5,
             t: 'Room twelve. One plate for the two of you, and the pickle was always yours.',
             now: () => 'Not before nine. She sleeps badly.',
           },
@@ -229,7 +245,7 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           n: 'Dattu Baba',
           d: 'दत्तू बाबा',
           c: '#c9d3a0',
-          when: () => GAME.mission > 6,
+          when: () => CANON.corners() > 6,
           t: 'Watchman for whoever forgets to pay him.',
           now: () =>
             F('dattu') === 'lie'
@@ -240,10 +256,10 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           {
             n: 'Maushi',
             c: '#7fd0a0',
-            when: () => GAME.mission > 6,
+            when: () => CANON.corners() > 6,
             t: 'Pinto’s aunt at the fishermen’s jetty. Feeds first, asks later.',
             now: () =>
-              GAME.mission > 7 ? 'Her nephew asks when his auto is coming back.' : 'Asks everybody the same question: have you eaten?',
+              CANON.corners() > 7 ? 'Her nephew asks when his auto is coming back.' : 'Asks everybody the same question: have you eaten?',
           },
           'मौशी',
           'मावशी',
@@ -252,11 +268,236 @@ Not before nine. She sleeps badly.|नौ से पहले नहीं। �
           n: 'Karnik',
           d: 'कर्णिक',
           c: '#e8d9b0',
-          when: () => GAME.mission > 7,
+          when: () => CANON.corners() > 7,
           t: 'Navkinara Builders. Born in room fourteen, last in the line for water.',
-          now: () => (GAME.mission > 11 ? 'Left by the sky. Three officers are reading his books.' : 'Polite, and never raises his voice.'),
+          now: () =>
+            CANON.corners() > 11 ? 'Left by the sky. Three officers are reading his books.' : 'Polite, and never raises his voice.',
         },
       ];
     for (const q of L) if (!JFOLK.some(p => p.n === q.n)) JFOLK.splice(at < 0 ? JFOLK.length : JFOLK.length - 1, 0, q);
   }
+  /* the people of the campaign stand first; those of the first story are met in The Corners */
+  if (typeof JFOLK !== 'undefined') {
+    const P = n => JFOLK.find(q => q.n === n),
+      met = { Kaka: 1, Meera: 1, Pandurang: 3, Rocky: 4 };
+    for (const n in met)
+      if (P(n)) {
+        const w = P(n).when,
+          k = met[n];
+        P(n).when = () => CANON.corners() >= k || !!CANON.picked('met.' + n.toLowerCase());
+        void w;
+      }
+    if (P('Rocky'))
+      P('Rocky').now = () =>
+        CANON.corners() > 4 ? 'Lost a race round the bay, and the books with it.' : 'Drives as if the road were his.';
+    if (P('Sunanda Tai'))
+      Object.assign(P('Sunanda Tai'), {
+        t: 'Tea in front of the garage, and the drivers’ union on the same bench.',
+        now: () => (CANON.corners() ? 'Knows every corner, and who pays for it.' : 'Scolds the way others stroke your head.'),
+      });
+    const old = JFOLK.findIndex(q => q.n === 'Aai');
+    if (old >= 0) JFOLK.splice(old, 1);
+    JFOLK.unshift(
+      {
+        n: 'Aai',
+        d: 'आई',
+        c: '#e9ded0',
+        t: 'Savita, your mother. Lives over the garage and knows from your voice whether you have eaten.',
+        now: () => (campDone('M01') ? 'Wants one light to burn downstairs.' : 'Has cooked for forty people, and eaten nothing.'),
+      },
+      {
+        n: 'Kavya',
+        d: 'काव्या',
+        c: '#f2b94e',
+        t: 'Your sister. Studies engineering, and counts the minutes you are late.',
+        now: () =>
+          CANON.get('kavya') >= 45
+            ? 'Answers your messages. Sometimes with a full stop less.'
+            : 'Five years, and she has not said what she thinks of them. Not yet.',
+      },
+      {
+        n: 'Imran',
+        d: uiLang() === 'hi' ? 'इमरान' : 'इम्रान',
+        c: '#7fd0f0',
+        t: 'Your friend since the second standard. Drives what others would scrap, and called on every birthday.',
+        now: () => (ACTI.wants() ? 'Lends you his car until yours runs.' : 'Asks what the plan is. There is always a plan.'),
+      },
+      {
+        n: 'Rustom Irani',
+        d: 'रुस्तम इराणी',
+        c: '#9fc4c0',
+        when: () => campDone('M01'),
+        t: 'Worked beside your father for thirty years.',
+        now: () => 'Grumbles, and has already helped.',
+      },
+      {
+        n: 'Baban Pednekar',
+        d: 'बबन पेडणेकर',
+        c: '#cfd8b8',
+        when: () => campDone('M01'),
+        t: 'Retired bus conductor. Thirty-one years in room 9, Meher Mansion. On paper the house was never there.',
+        now: () => 'Pays whenever he can.',
+      },
+    );
+  }
 });
+/* ---------- who answers the phone ---------- */
+{
+  const f = appContacts;
+  appContacts = function () {
+    const A = f(),
+      T = (id, L) => [CAST[id].name[0], L[Math.floor(rng() * L.length)]],
+      me = L => T('raghu', L),
+      row = (id, s, lines, then) => ({ t: sayName(id), s: tr(s), ic: 'call', go: () => callUp(sayName(id), lines(), then) }),
+      R = A.rows,
+      at = n => R.findIndex(r => r.t === n),
+      drop = n => {
+        const i = at(n);
+        if (i >= 0) R.splice(i, 1);
+      },
+      m = STORY[GAME.mission];
+    if (ACTI.wants()) drop('My taxi');
+    if (!(CANON.corners() > 0 || CANON.picked('met.meera'))) drop('Meera');
+    if (CANON.corners() < 5) drop('Rocky');
+    drop('Aai, at home');
+    drop('Sunanda Tai');
+    R.unshift(
+      row(
+        'savita',
+        'Upstairs, over the garage',
+        () => [
+          T('savita', [
+            [
+              'Have you eaten? There is still food for twenty here.',
+              'खाना खाया? यहाँ अभी भी बीस लोगों का खाना पड़ा है।',
+              'जेवलास का? इथे अजून वीस जणांचं जेवण पडलंय.',
+            ],
+            [
+              'The lamp is burning. Come home when you are done.',
+              'दीया जल रहा है। काम हो जाए तो घर आ जा।',
+              'दिवा चालू आहे. काम झालं की घरी ये.',
+            ],
+            [
+              'Kavya says she is studying. I can hear the film from here.',
+              'काव्या कहती है पढ़ रही हूँ। मुझे यहाँ से फ़िल्म सुनाई दे रही है।',
+              'काव्या म्हणते अभ्यास करतेय. मला इथून सिनेमा ऐकू येतोय.',
+            ],
+            [
+              'Your voice is tired. His was like that on Fridays.',
+              'तेरी आवाज़ थकी हुई है। उनकी शुक्रवार को ऐसी होती थी।',
+              'तुझा आवाज दमलाय. त्यांचा शुक्रवारी असाच असायचा.',
+            ],
+          ]),
+          me([
+            ['Yes, Aai.', 'हाँ, आई।', 'हो, आई.'],
+            ['I am coming, Aai.', 'आ रहा हूँ, आई।', 'येतोय, आई.'],
+          ]),
+        ],
+        () => {
+          if (!LIFE.aai || GAME.t - LIFE.aai > 240) {
+            LIFE.aai = GAME.t;
+            PL.hp = Math.min(100, PL.hp + 20);
+            PL.st = 100;
+            UI.toast(tr('You feel better already'));
+          }
+        },
+      ),
+      row('kavya', 'Between two lectures', () => [
+        T('kavya', [
+          [
+            'I am in a lecture. Is it money, or are you bleeding?',
+            'लेक्चर में हूँ। पैसे चाहिए, या ख़ून बह रहा है?',
+            'लेक्चरमध्ये आहे. पैसे हवेत, की रक्त येतंय?',
+          ],
+          ['You called on your own. I am writing down the date.', 'ख़ुद फ़ोन किया। तारीख़ लिख लेती हूँ।', 'स्वतःहून फोन केलास. तारीख लिहून ठेवते.'],
+          [
+            'If this is about the electricity bill, I hid it. You are welcome.',
+            'बिजली के बिल की बात है तो मैंने छुपा दिया है। शुक्रिया मत कहना।',
+            'लाईट बिलाबद्दल असेल तर मी लपवून ठेवलंय. आभार मानू नकोस.',
+          ],
+        ]),
+        me([
+          ['Neither. Study.', 'कुछ नहीं। पढ़।', 'काही नाही. अभ्यास कर.'],
+          ['I only wanted to hear whether you pick up.', 'बस देखना था, उठाती है कि नहीं।', 'फक्त बघायचं होतं, उचलतेस का ते.'],
+        ]),
+      ]),
+      row(
+        'imran',
+        'Somewhere in traffic',
+        () =>
+          [
+            T('imran', [
+              [
+                'I am stuck on the flyover. It is the best view I have had all week.',
+                'फ़्लाईओवर पे फँसा हूँ। हफ़्ते का सबसे अच्छा नज़ारा है।',
+                'फ्लायओव्हरवर अडकलोय. आठवड्यातला सगळ्यात भारी नजारा आहे.',
+              ],
+              [
+                'If it is about the car, I know. If it is about money, I do not know.',
+                'गाड़ी के बारे में है तो पता है। पैसों के बारे में है तो नहीं पता।',
+                'गाडीबद्दल असेल तर माहितीये. पैशांबद्दल असेल तर माहीत नाही.',
+              ],
+              [
+                'Speak. My passenger is asleep, and he snores in your key.',
+                'बोल। सवारी सो रही है, और तेरे ही सुर में ख़र्राटे ले रही है।',
+                'बोल. गिऱ्हाईक झोपलंय, आणि तुझ्याच सुरात घोरतंय.',
+              ],
+            ]),
+          ].concat(
+            m && !GAME.active
+              ? [
+                  T('imran', [
+                    [
+                      m.title + '. Follow the yellow line.',
+                      (m.dev || m.title) + '। पीली लकीर पकड़।',
+                      (m.dev || m.title) + '. पिवळी रेघ पकड.',
+                    ],
+                  ]),
+                ]
+              : [],
+          ),
+        () => {
+          if (m && !GAME.active) {
+            if (!m.mk) missionMarker();
+            if (m.mk) UI.setRoute(m.mk);
+          }
+        },
+      ),
+      row(
+        'tai',
+        'Tea, and the drivers’ union',
+        () =>
+          [
+            T('tai', [
+              ['I am pouring. Talk fast.', 'चाय डाल रही हूँ। जल्दी बोल।', 'चहा ओततेय. लवकर बोल.'],
+              [
+                'Your father sat here at this hour. Come and sit.',
+                'तेरे बाबा इसी वक़्त यहाँ बैठते थे। आ, बैठ जा।',
+                'तुझे बाबा याच वेळेला इथे बसायचे. ये, बस.',
+              ],
+            ]),
+          ].concat(
+            cornerNow() && !GAME.active
+              ? [
+                  T('tai', [
+                    [
+                      'And there is something at the corner. The blue star on your map.',
+                      'और नुक्कड़ पर कुछ है। नक्शे पर नीला सितारा।',
+                      'आणि नाक्यावर काहीतरी आहे. नकाशावरचा निळा तारा.',
+                    ],
+                  ]),
+                ]
+              : [],
+          ),
+        () => {
+          if (cornerNow() && !GAME.active && CAMP.mk) UI.setRoute(CAMP.mk);
+        },
+      ),
+    );
+    return A;
+  };
+}
+storyWords(`Upstairs, over the garage|ऊपर, गैरेज के ऊपर|वर, गॅरेजच्या वर
+Between two lectures|दो लेक्चर के बीच|दोन लेक्चरच्या मध्ये
+Somewhere in traffic|कहीं ट्रैफिक में|कुठेतरी ट्रॅफिकमध्ये
+Tea, and the drivers’ union|चाय, और ड्राइवरों की यूनियन|चहा, आणि ड्रायव्हरांची युनियन`);

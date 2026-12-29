@@ -1675,9 +1675,14 @@
       { pv: { y: 'save' } },
     ),
     H('Privacy'),
-    inf('Internet', () => tr('Not used'), 'The whole city is inside this one page. While you play it fetches nothing and sends nothing.', {
-      pv: { y: 'home' },
-    }),
+    inf(
+      'Internet',
+      () => tr(window.PACKS ? 'Only this page' : 'Not used'),
+      window.PACKS
+        ? 'The city and its people come from this page itself, some of them while you play. Nothing is sent anywhere.'
+        : 'The whole city is inside this one page. While you play it fetches nothing and sends nothing.',
+      { pv: { y: 'home' } },
+    ),
     inf('Account', () => tr('None'), 'The game asks for no name and no address, and it does not count what you do.', { pv: { y: 'home' } }),
     H('Settings'),
     go(

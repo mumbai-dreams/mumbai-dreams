@@ -1,4 +1,10 @@
-/* full regression with the simulated player: every mission, a fare, a whole race lap, every vehicle, running and jumping, police, save and continue, day times */
+/* full regression with the simulated player. ONLY=s1,m1,foot picks parts:
+     s1            the first mission of the campaign (M01): "New game", closed and continued on the platform, up the stairs on his own feet, home by road, the garage, won
+     s2 to s5      the next four (M02 fares, M03 the garage, M04 four crates, M05 the night of the meters), each from its star to its end. s1,s2,s3,s4,s5 plays them in a row
+                   as one game; one of them alone begins in a game in which the earlier ones are done
+     m1 to m5      the first five of the old missions, today "The Corners" (STORY.c1 to c12, counted by CANON.corners()), reached the way somebody meets them who comes with an old save
+     m6 raid       the war for the sixth corner, a crew that comes back
+     fare race lap cars foot police save sea pad tod     a fare, the race, a whole lap, every vehicle, running and jumping, police, saving (also a save from before the campaign), swimming, controller, day times */
 module.exports = async ({ ev, shot, p }) => {
   const A = require('./auto.js');
   await ev(A);
@@ -59,32 +65,654 @@ module.exports = async ({ ev, shot, p }) => {
     }
     return null;
   };
+  /* rgOld(n): the campaign is behind him and n of the old missions are done. rgFree(): everything is open */
+  await ev(() => {
+    window.NOPROLOGUE = 1;
+    window.rgOld = n => {
+      if (PL.on) exitVehicle(true);
+      if (FARE.st) cancelFare('');
+      AUTO = null;
+      if (GAME.active) failMission('x');
+      MIS.again = null;
+      MIS.from = 0;
+      CAMP.run = null;
+      CANON.load({ v: 1, cor: n });
+      JOBS.done.clear();
+      GAME.mission = STORY.length;
+      missionMarker();
+    };
+    window.rgFree = () => {
+      GAME.mission = 99;
+      CANON.corners(12);
+      missionMarker();
+    };
+    const f = info;
+    info = () => {
+      const j = JSON.parse(f());
+      j.mis = CANON.corners();
+      return JSON.stringify(j);
+    };
+  });
+  /* the camera belongs to him: whoever sees it further than 14 m away while he walks has found a fault */
+  await ev(() => {
+    window.CAMBAD = null;
+    const uc = updateCamera;
+    updateCamera = dt => {
+      uc(dt);
+      if (
+        !GAME.on ||
+        GAME.fade ||
+        PL.on ||
+        PL.ride ||
+        PL.dead ||
+        PL.chute ||
+        (CINE && (CINE.on || CINE.S || CINE.solo)) ||
+        (typeof PANEL !== 'undefined' && PANEL.on)
+      )
+        return;
+      const c = camera.position,
+        d = Math.hypot(c.x - PL.x, c.y - PL.y, c.z - PL.z);
+      if (d > 14 && !CAMBAD) CAMBAD = [d, PL.x, PL.y, PL.z, c.x, c.y, c.z].map(v => +v.toFixed(1));
+    };
+  });
   await ev(() => {
     startGame(false);
     step(1);
   });
-  if (want('m1')) {
+  /* ---------- s1: M01 "Last Stop, Home" as a player does it. What he cannot do is not done for him, so the first FAIL is the one to look at ---------- */
+  const story = ['s1', 's2', 's3', 's4', 's5'].filter(want);
+  if (story.length) {
     await ev(() => {
-      const t = GAME.taxi;
-      enterVehicle(t);
-      t.ai = 'player';
-      step(1);
+      window.s1at = () => [PL.x, PL.y, PL.z].map(v => +v.toFixed(1)).join(' ') + ' "' + (UI.ot || '') + '"';
+      window.s1wait = (re, s) => {
+        let n = 0;
+        while (n++ < s * 10 && !re.test(UI.ot || '')) step(0.1);
+        return re.test(UI.ot || '');
+      };
+      /* on his own feet along points [x, z, how near]. Where something stands in the way he steps aside, four times at most. '' or where he is stuck */
+      window.s1walk = P => {
+        for (const [i, p] of P.entries()) {
+          let n = 0,
+            a = 0,
+            x = PL.x,
+            z = PL.z;
+          while (hyp(p[0] - PL.x, p[1] - PL.z) > (p[2] || 0.6)) {
+            CAM.yaw = Math.atan2(p[0] - PL.x, p[1] - PL.z);
+            KEY.KeyW = true;
+            PL.hp = 100;
+            WANTED.heat = 0;
+            step(1 / 30);
+            if (++n % 60 === 0) {
+              const still = hyp(x - PL.x, z - PL.z) < 0.5;
+              if (still && a++ < 4) {
+                KEY.KeyW = false;
+                const k = a & 1 ? 'KeyD' : 'KeyA';
+                KEY[k] = true;
+                step(a > 2 ? 1.3 : 0.7);
+                KEY[k] = false;
+              } else if (still) {
+                KEY.KeyW = false;
+                return ' STUCK before point ' + i + ' (' + p[0].toFixed(1) + ', ' + p[1].toFixed(1) + ') at ' + s1at();
+              }
+              x = PL.x;
+              z = PL.z;
+            }
+            if (n > 3000 || CINE.S || !GAME.active) break;
+          }
+        }
+        KEY.KeyW = false;
+        step(0.3);
+        return '';
+      };
+      /* the prompt in front of him, if it is the right one */
+      window.s1key = (re, k) => {
+        if (k) {
+          /* he looks at the thing itself, from where he stands */ const q = GRJ.at(k);
+          PL.yaw = CAM.yaw = Math.atan2(q[0] + Math.sin(q[3]) - PL.x, q[2] + Math.cos(q[3]) - PL.z);
+        }
+        step(0.2);
+        findAction();
+        let a = GAME.act;
+        if (!a) for (const f of HOOK.act) if ((a = f())) break;
+        if (!a || !re.test(a.txt)) return ' no prompt ' + re + ' but ' + (a ? a.txt : 'none') + ' at ' + s1at();
+        a.fn();
+        return '';
+      };
+      window.s1in = (...P) => P.map(([u, v, r]) => [...GRJ.w(u, v), r || 0.5]);
     });
-    const r = await drive(130, j => j.mis === 1);
+  }
+  if (want('s1')) {
+    let r = await ev(() => {
+      const new_ = s1wait(/Find Imran/, 30);
+      step(1);
+      const a = [PL.x, PL.z];
+      if (!new_) return ' ' + s1at();
+      if (GAME.active) failMission('x');
+      MIS.again = null;
+      MIS.from = 0;
+      step(0.5);
+      startGame(true);
+      if (!s1wait(/Find Imran/, 8)) return ' did not go on ' + s1at();
+      step(1.5);
+      return MIS.k === 1 && PL.y < -3 && hyp(PL.x - a[0], PL.z - a[1]) < 6 /* the platform is crowded, he gets pushed */
+        ? ''
+        : ' continued at another place ' + s1at();
+    });
+    await ok('Campaign M01: "New game" stands on platform two of Marine Lines, closed there and continued there', !r, r);
+    r = await ev(() => {
+      const S = STID.ML,
+        L = S.L,
+        [a, b] = S.conc,
+        F = ML1.foot,
+        q = {},
+        at = (s, o, n) => {
+          L.at(s, o, q);
+          return [q.x, q.z, n];
+        };
+      let best = 1e9,
+        fs = 0,
+        fo = 0;
+      for (let s = b - 7; s < b + 58; s += 0.5)
+        for (let o = -8; o < 8; o += 0.5) {
+          const p = at(s, o),
+            d = hyp(p[0] - F[0], p[1] - F[1]);
+          if (d < best) {
+            best = d;
+            fs = s;
+            fo = o;
+          }
+        }
+      const P = [];
+      for (let s = S.stop + 6.5 * COLEN - 10; s > fs + 5; s -= 10) P.push(at(s, -2.6, 1));
+      P.push([...F, 1], at(b - 1, fo, 0.8));
+      let w = s1walk(P);
+      if (w || PL.y < -0.6) return ' on the platform or the stairs' + w + ' ' + s1at();
+      /* round the ticket counter, out to the street, over to the car that coughs */ const l = L.L(b),
+        e = L.E(b),
+        o = (l + e) / 2 + 4.5,
+        m = MARK.list.find(k => k.label === 'Imran');
+      if (!m) return ' no mark on Imran';
+      w = s1walk([at(b - 7, o, 0.8), at(a - 1.1, o, 0.8), [m.x + 0.5, m.z + 0.5, 2.5]]);
+      if (w) return ' in the hall' + w;
+      return s1wait(/Get in on/, 30) && hyp(PL.x - GAME.taxi.x, PL.z - GAME.taxi.z) < 3 ? '' : ' he does not stand at the car ' + s1at();
+    });
     await ok(
-      'Mission 1 Bohni, driven from Marine Drive to Churchgate to the Gateway',
-      r && r.rs > 340,
-      r ? 'money ₹' + r.rs : 'did not finish: ' + JSON.stringify(await J()),
+      'Campaign M01: on foot along the platform, up the stairs, through the hall, to Imran',
+      !r,
+      r || (await ev(() => Math.round(MIS.t) + ' s')),
     );
-  } else
-    await ev(() => {
-      failMission('test');
-      UI.skip();
-      UI.skip();
-      GAME.mission = 1;
-      missionMarker();
-      step(1);
+    r = await ev(() => {
+      onKey('KeyF');
+      let n = 0;
+      while (n++ < 60 && PL.on !== GAME.taxi) step(0.1);
+      if (PL.on !== GAME.taxi) return ' F does not take his car ' + s1at();
+      step(0.3);
+      let jam = 0,
+        t = 0;
+      const h = GRJ.at('kerb'),
+        t0 = MIS.t;
+      n = 0;
+      while (n++ < 12600 && MIS.k < 3 && GAME.active) {
+        const V = MARK.list.find(q => q.label === 'J S S Road'),
+          R = UI.routeFor,
+          to = R && R === V && hyp(PL.x - V.x, PL.z - V.z) > 30 ? V : { x: h[0], z: h[2] };
+        if (!CINE.S && PL.on) {
+          if (!AUTO || AUTO.x !== to.x) AUTO = { x: to.x, z: to.z, top: 11 };
+          if (to !== V && hyp(PL.x - to.x, PL.z - to.z) < 6) {
+            AUTO = null;
+            PL.on.vx *= 0.8;
+            PL.on.vz *= 0.8;
+            PL.on.v *= 0.8;
+          }
+          if (PL.on.v < 0.6) {
+            if ((t += 1 / 30) > 9) {
+              t = 0;
+              jam++;
+              const s = roadSpot(PL.x + (rng() - 0.5) * 26, PL.z + (rng() - 0.5) * 26, 70, 3);
+              Object.assign(PL.on, { x: s.x, z: s.z, yaw: s.yaw });
+              AUTO = null;
+            }
+          } else t = 0;
+        }
+        PL.hp = 100;
+        WANTED.heat = 0;
+        step(1 / 30);
+      }
+      AUTO = null;
+      return MIS.k >= 3
+        ? Math.round(MIS.t - t0) + ' s, moved out of a jam ' + jam + ' times, ' + MIS.bumps + ' bumps'
+        : ' did not get home ' + s1at();
     });
+    await ok('Campaign M01: home by road, past the blue fence, Imran beside him', !/^ /.test(r), r);
+    r = await ev(() => {
+      if (!s1wait(/lift the shutter/, 30)) return ' no key ' + s1at();
+      step(2);
+      let n = 0;
+      while (!RG.ready && n++ < 200) step(0.1);
+      const W = (w, k, re, s) => {
+        const x = s1walk(s1in(...w)) || s1key(re, k);
+        step(s);
+        return x;
+      };
+      let x =
+        W(
+          [
+            [-3, 0.9],
+            [-1.25, 1.1, 0.4],
+          ],
+          'bay',
+          /Lift the shutter/,
+          4,
+        ) ||
+        (RATHOD.sh[0].k > 0.9 ? '' : ' the shutter is still down') ||
+        W(
+          [
+            [-1.25, -1.3, 0.4],
+            [-2.3, -1, 0.45],
+          ],
+          'switch',
+          /Main switch/,
+          6,
+        ) ||
+        (LIFE.torch ? '' : ' the phone gives no light');
+      if (x) return x;
+      x =
+        W(
+          [
+            [-0.6, -2.4],
+            [2.75, -2.2],
+          ],
+          'rani',
+          /sheet/,
+          4.5,
+        ) ||
+        W(
+          [
+            [4.6, -3.9],
+            [6.9, -4.6],
+            [7.05, -4.9],
+          ],
+          'stool',
+          /stool/,
+          4.5,
+        ) ||
+        W(
+          [
+            [7, -6.6],
+            [7.75, -7.5],
+          ],
+          'board',
+          /board/,
+          4.5,
+        );
+      if (x) return x;
+      /* the calendar and the photograph hang side by side: whichever he gets first, then the other one */ let near = [
+        [7, -4.3],
+        [5.05, -2.7],
+        [6.3, -2.2],
+      ];
+      for (const k of ['calendar', 'photo', 'calendar', 'photo']) {
+        if (GRJ.seen()[k === 'photo' ? 'ph' : 'cal']) continue;
+        x = W([...near, k === 'photo' ? [8.45, -1.55, 0.3] : [8.35, -0.9, 0.3]], k, /calendar|Baba|small lamp/, 4.5);
+        if (x) return x;
+        near = [];
+      }
+      if (leftSeen() < 5) return ' has seen only ' + leftSeen() + ' of the five things';
+      n = 0;
+      while (n++ < 600 && MIS.k < 5) step(0.1);
+      step(3);
+      if (MIS.k < 5) return ' the first customer did not come ' + s1at();
+      x = W(
+        [
+          [-1.25, 1.2],
+          [2.75, 1],
+        ],
+        'notice',
+        /Read the notice/,
+        1,
+      );
+      if (x) return x;
+      if (!PANEL.on) return ' the notice does not open';
+      closePanel();
+      step(4);
+      x = W(
+        [
+          [-1.25, 1.2],
+          [-1, -1.6],
+          [4.4, -3.9],
+          [5.05, -2.7],
+          [6.3, -2.2],
+        ],
+        'ledger',
+        /ledger/,
+        1,
+      );
+      if (x) return x;
+      if (!PANEL.on) return ' the ledger does not open';
+      for (let i = 0; PANEL.on && i < (PANEL.o.tabs || [0]).length && !CINE.S; i++) {
+        if (PANEL.o.tabs) panelGoTab(i);
+        for (let j = 0; PANEL.on && j < PANEL.L.length && !CINE.S; j++) {
+          panelPick(j);
+          step(1.2);
+        }
+      }
+      return '';
+    });
+    await ok('Campaign M01: the garage in the dark. Shutter, switch, five things, first customer, notice, ledger', !r, r);
+    r = await ev(() => {
+      let n = 0;
+      while (n++ < 400 && GAME.active) step(0.1);
+      step(3);
+      return [GAME.mission, PL.money, CANON.knows('address'), CINE.all.size, GAME.lock > 0, !!ACTI.white, !!LIFE.torch, WX.auto === true];
+    });
+    await ok(
+      'Campaign M01: won, paid once, nothing left behind',
+      r[0] === 1 && r[1] === 2700 && r[2] >= 2 && !r[3] && !r[4] && !r[5] && !r[6] && r[7],
+      JSON.stringify(r),
+    );
+  }
+  /* ---------- s2 to s5: the next four missions. He walks to things and people, holds the key while his hands work, gets in and out by the door, drives along the road, answers with the
+    second answer. Where he sticks he is put there, and it is counted ---------- */
+  if (story.some(k => k !== 's1')) {
+    await ev(() => {
+      const P = (window.regP = {
+        t: 0,
+        F: 0,
+        still: 0,
+        jam: 0,
+        put: 0,
+        w: null,
+        hands: 0,
+        out: false,
+        /* the prompt in front of him, if it is the right one */
+        act(re) {
+          if (P.t > 0) return false;
+          P.t = 0.8;
+          findAction();
+          let a = GAME.act;
+          if (!a) for (const f of HOOK.act) if ((a = f())) break;
+          if (!a || !a.fn || (re && !re.test(a.txt))) return false;
+          a.fn();
+          return true;
+        },
+        /* one step towards x, z on foot; true = he is there */
+        walk(x, z, r) {
+          const d = hyp(x - PL.x, z - PL.z);
+          if (d < r) {
+            KEY.KeyW = KEY.KeyA = KEY.KeyD = false;
+            P.w = null;
+            return true;
+          }
+          if (!P.w || P.w.x !== x || P.w.z !== z) P.w = { x, z, n: 0, c: 0, side: 0, px: PL.x, pz: PL.z };
+          const w = P.w;
+          CAM.yaw = Math.atan2(x - PL.x, z - PL.z);
+          if (w.side > 0) {
+            KEY.KeyW = false;
+            KEY[w.c & 1 ? 'KeyD' : 'KeyA'] = --w.side > 0;
+            return false;
+          }
+          KEY.KeyA = KEY.KeyD = false;
+          KEY.KeyW = true;
+          if (++w.n % 45) return false;
+          if (hyp(w.px - PL.x, w.pz - PL.z) < 0.4) {
+            if (++w.c > 6) {
+              KEY.KeyW = false;
+              P.put++;
+              PL.x = x;
+              PL.z = z;
+              PL.y = Math.max(0, groundAt(x, z, 0.5));
+              syncPerson();
+              return true;
+            }
+            w.side = w.c > 2 ? 34 : 20;
+          }
+          w.px = PL.x;
+          w.pz = PL.z;
+          return false;
+        },
+        /* to a thing of the garage, look at it, press */
+        use(k, re) {
+          const q = GRJ.at(k);
+          if (P.walk(q[0], q[2], 0.45)) {
+            PL.yaw = CAM.yaw = q[3];
+            P.act(re);
+          }
+        },
+        door(v) {
+          const q = toWorld(v, -(v.S.hw + 0.7), v.S.drv ? v.S.drv[2] : 0);
+          if (P.walk(q[0], q[1], 0.8) && P.F-- <= 0) {
+            P.F = 90;
+            onKey('KeyF');
+          }
+        },
+        leave() {
+          const v = PL.on;
+          AUTO = null;
+          v.vx = v.vz = v.v = 0;
+          if (P.F-- <= 0) {
+            P.F = 60;
+            onKey('KeyF');
+          }
+        },
+        /* along the road to m; r = how near he stops. After nine seconds of standing he takes another street, as a player would */
+        drive(m, top, r = 6) {
+          const v = PL.on;
+          if (!v) return;
+          if (hyp(m.x - PL.x, m.z - PL.z) < r) {
+            AUTO = null;
+            v.vx = v.vz = v.v = 0;
+            return;
+          }
+          if (!AUTO || AUTO.x !== m.x || AUTO.z !== m.z) AUTO = { x: m.x, z: m.z, top };
+          if (Math.abs(v.v) > 0.6) P.still = 0;
+          else if ((P.still += 1 / 30) > 9) {
+            P.still = 0;
+            P.jam++;
+            const s = roadSpot(PL.x + (rng() - 0.5) * 26, PL.z + (rng() - 0.5) * 26, 70, 3);
+            Object.assign(v, { x: s.x, z: s.z, yaw: s.yaw });
+            AUTO = null;
+          }
+        },
+        mark: () => MARK.list.filter(q => q.icon === 'M' && !q.hide && !STORY.some(k => k.mk === q)).pop(),
+      });
+      P.play = {
+        M02(o) {
+          const m = P.mark();
+          if (!PL.on) {
+            AUTO = null;
+            if (/Back to the cab/.test(o) && M02.c) P.door(M02.c.cab);
+          } else if (m) P.drive(m, /gently/.test(o) ? 7 : 12);
+          else AUTO = null;
+        },
+        M03(o) {
+          const v = GAME.taxi,
+            k = Object.keys(RATHOD.use).find(q => q !== 'case');
+          if (RG.work) {
+            KEY.KeyE = ++P.hands % 8 < 5;
+            return;
+          }
+          KEY.KeyE = false;
+          if (k && !PL.on) return P.use(k);
+          if (/Get in|Back to Rani/.test(o)) return P.door(v);
+          if (!PL.on) return;
+          /* out of the bay by the pedal, then by the road */ if (!P.out) {
+            const q = GRJ.w(2.75, 5.4),
+              b = GRJ.xz('bay2');
+            KEY.KeyW = true;
+            if (hyp(PL.x - q[0], PL.z - q[1]) < 1.8 || hyp(PL.x - b[0], PL.z - b[1]) > 9.5) {
+              KEY.KeyW = false;
+              P.out = true;
+            }
+            return;
+          }
+          const m = P.mark();
+          if (m) P.drive(m, 12);
+        },
+        M04(o) {
+          const v = GAME.taxi;
+          if (/crates/.test(o)) {
+            const s = M04.spot(M04.ids.find(q => !MIS.x.got.includes(q))),
+              f = spotAt(s[0], s[1], s[2])(0, 1.2),
+              d = hyp(PL.x - f[0], PL.z - f[1]);
+            if (PL.on) {
+              const k = kerbAt(f);
+              if (hyp(PL.x - k.x, PL.z - k.z) < 7 || d < 9) P.leave();
+              else P.drive(k, 11, 5);
+            } else if (d > 70 && hyp(PL.x - v.x, PL.z - v.z) < 60) P.door(v);
+            else if (P.walk(f[0], f[1], 0.5)) {
+              PL.yaw = CAM.yaw = s[2] + PI;
+              P.act(/Talk/);
+            }
+          } else if (/^(Put|Carry) the crate/.test(o)) {
+            const cart = /Carry/.test(o),
+              c = GRJ.w(...M04.at),
+              y = GRJ.yaw,
+              q = cart ? [c[0] + Math.sin(y) * 1.4, c[1] + Math.cos(y) * 1.4] : toWorld(v, v.S.hw + 0.75, -0.2);
+            if (P.walk(q[0], q[1], 0.6)) P.act(cart ? /cart/ : /roof/);
+          } else if (/Back to Rani/.test(o)) P.door(v);
+          else if (/Back to the garage/.test(o) && PL.on) P.drive(P.mark(), 11, 7);
+          else if (/Pull the second/.test(o)) P.use('front', /Pull/);
+          else if (/paper of her own/.test(o)) P.use('notice', /Hold/);
+        },
+        M05(o) {
+          const m = P.mark(),
+            R = UI.routeFor;
+          if (/Back to Rani/.test(o)) P.door(GAME.taxi);
+          else if (PL.on && m) P.drive(R && R.label === 'Shorter' ? R : m, 15);
+        },
+      };
+      /* some seconds of play. true = the mission is over */
+      window.regPlay = (id, s) => {
+        for (let n = 0; n < s * 30 && GAME.active; n++) {
+          PL.hp = 100;
+          WANTED.heat = 0;
+          if (PL.on) PL.on.hp = Math.max(PL.on.hp, 70);
+          P.t -= 1 / 30;
+          if (!CINE.S && !GAME.fade) P.play[id](UI.ot || '');
+          else KEY.KeyW = KEY.KeyE = false;
+          step(1 / 30);
+        }
+        return !GAME.active;
+      };
+      window.ANS = 1;
+    });
+    const WHAT = {
+      M02: 'three fares and what they pay',
+      M03: 'light, shutter, compressor, Rani, once round the block',
+      M04: 'four crates, four neighbours, stall 22',
+      M05: 'to the sea, to CSMT, back to the stone by the meter',
+    };
+    for (const k of story.filter(k => k !== 's1')) {
+      const i = +k[1] - 1,
+        id = 'M0' + k[1];
+      const t = await ev(
+        ([i, id]) => {
+          if (!STORY[i] || STORY[i].id !== id) return null;
+          if (PL.on) exitVehicle(true);
+          if (GAME.active) failMission('x');
+          AUTO = null;
+          MIS.again = null;
+          MIS.from = 0;
+          step(0.5);
+          /* the earlier ones are done, unless they have just been played */ if (GAME.mission !== i) {
+            CANON.load(null);
+            CAMP.run = null;
+            JOBS.done.clear();
+            for (let q = 0; q < i; q++) JOBS.done.add(STORY[q].title);
+            GAME.mission = i;
+            PL.money = 2700;
+          }
+          missionMarker();
+          step(1);
+          const m = STORY[i].mk;
+          Object.assign(regP, { t: 0, F: 0, still: 0, jam: 0, put: 0, w: null, out: false, money: PL.money, at: MIS.bumps });
+          if (!m) return ' has no star';
+          tp(m.x, m.z, 0);
+          step(1);
+          let n = 0;
+          while (!GAME.active && n++ < 8) {
+            interact();
+            step(0.4);
+          }
+          return GAME.active === STORY[i]
+            ? ''
+            : ' does not begin at its star but ' + (GAME.active ? GAME.active.title : GAME.act && GAME.act.txt) + ' ' + s1at();
+        },
+        [i, id],
+      );
+      if (t === null) {
+        console.log('left out: ' + id + ' is not in this copy');
+        continue;
+      }
+      let over = false;
+      if (!t) for (let n = 0; n < 75 && !over; n++) over = await ev(id => regPlay(id, 20), id);
+      const r = JSON.parse(
+        await ev(id => {
+          AUTO = null;
+          for (const q of ['KeyW', 'KeyA', 'KeyD', 'KeyE']) KEY[q] = false;
+          const s = s1at(),
+            T = MIS.t,
+            d = PL.money - regP.money;
+          if (GAME.active) failMission('x');
+          step(3);
+          const x = MIS.x,
+            fair = {
+              M02: () => Math.max(0, x.purse - 3000),
+              M03: () => 700,
+              M04: () => 250,
+              M05: () => (x.mine <= M05.round().father + 0.001 ? 900 : 500),
+            }[id](),
+            w = { M02: 'address', M03: 'jack', M04: 'market', M05: 'gate2' }[id];
+          return JSON.stringify({
+            mission: GAME.mission,
+            paid: d,
+            fair,
+            knows: CANON.knows(w),
+            left: [...CINE.all]
+              .filter(a => !a.known)
+              .map(a => a.id)
+              .join(),
+            lock: GAME.lock > 0,
+            weather: WX.auto === true,
+            acts: !!MIS.acts,
+            at: s,
+            s: Math.round(T),
+            jam: regP.jam,
+            put: regP.put,
+            bumps: MIS.bumps - regP.at,
+          });
+        }, id),
+      );
+      const good =
+        !t &&
+        over &&
+        r.mission === i + 1 &&
+        r.paid === r.fair &&
+        r.knows >= (id === 'M02' ? 1 : 2) &&
+        !r.left &&
+        !r.lock &&
+        r.weather &&
+        !r.acts;
+      await ok(
+        'Campaign ' + id + ': ' + WHAT[id] + ', won, paid once, nothing left behind',
+        good,
+        t ||
+          (good
+            ? r.s + ' s, ₹' + r.paid + ', ' + r.jam + ' jams, ' + r.put + ' times put there, ' + r.bumps + ' bumps'
+            : JSON.stringify(r)),
+      );
+    }
+    await ev(() => {
+      delete window.ANS;
+    });
+  }
+  await ev(() => {
+    if (GAME.active) failMission('test');
+    UI.skip();
+    UI.skip();
+    rgOld(0);
+    step(1);
+  });
   await ev(() => {
     window.WHYS = [];
     if (!window.WHY_ON) {
@@ -109,23 +737,43 @@ module.exports = async ({ ev, shot, p }) => {
       };
     }
   });
+  /* to the blue star of old mission k (0 = the first), and the key */
   const go = async k =>
     ev(k => {
-      if (PL.on) exitVehicle(true);
-      AUTO = null;
-      if (GAME.active) failMission('x');
-      GAME.mission = k;
-      missionMarker();
-      const m = STORY[k].mk;
+      rgOld(k);
+      let n = 0;
+      while (n++ < 30 && !(CAMP.mk && CAMP.mk.key === 'c' + (k + 1) && !CAMP.mk.hide)) step(0.2);
+      const m = CAMP.mk;
+      if (!m) return '';
       tp(m.x, m.z, 0);
       step(1.4);
-      let n = 0;
+      n = 0;
       while (!GAME.active && n++ < 8) {
         interact();
         step(0.4);
       }
-      return !!GAME.active;
+      return GAME.active ? GAME.active.title : '';
     }, k);
+  if (want('m1')) {
+    const t = await go(0);
+    await ev(() => {
+      PL.money = 340;
+      const t = ensureTaxi();
+      if (PL.on !== t) {
+        PL.x = t.x;
+        PL.z = t.z;
+        enterVehicle(t);
+      }
+      t.ai = 'player';
+      step(1);
+    });
+    const r = await drive(130, j => j.mis === 1);
+    await ok(
+      'Mission 1 Bohni, driven from Marine Drive to Churchgate to the Gateway',
+      r && r.rs > 340,
+      r ? 'money ₹' + r.rs : 'did not finish: ' + t + ' ' + JSON.stringify(await J()),
+    );
+  }
   if (want('m2')) {
     await go(1);
     await ev(() => {
@@ -236,8 +884,7 @@ module.exports = async ({ ev, shot, p }) => {
     await ev(() => {
       if (PL.on) exitVehicle(true);
       if (GAME.active) failMission('x');
-      GAME.mission = 99;
-      missionMarker();
+      rgFree();
       TURF.forEach((t, i) => (t.own = i !== 4));
       GAME.stats.turfs = 5;
       GAME.done = false;
@@ -280,8 +927,7 @@ module.exports = async ({ ev, shot, p }) => {
     await ev(() => {
       if (PL.on) exitVehicle(true);
       if (GAME.active) failMission('x');
-      GAME.mission = 99;
-      missionMarker();
+      rgFree();
       const t = TURF[0];
       t.own = true;
       PL.hasBat = true;
@@ -310,8 +956,7 @@ module.exports = async ({ ev, shot, p }) => {
     await ev(() => {
       if (PL.on) exitVehicle(true);
       if (GAME.active) failMission('x');
-      GAME.mission = 99;
-      missionMarker();
+      rgFree();
       const s = roadSpot(-90, -300, 80, 1);
       getcar('taxi', s.x, s.z, s.yaw);
       step(3);
@@ -350,8 +995,7 @@ module.exports = async ({ ev, shot, p }) => {
       if (PL.on) exitVehicle(true);
       if (FARE.st) cancelFare('');
       if (GAME.active) failMission('x');
-      GAME.mission = 99;
-      missionMarker();
+      rgFree();
       CONFIG.crash_damage.value = 0;
       CONFIG.mission_time.value = 2;
       /* the simulated driver is no racer: double time */ const s = RACE.m;
@@ -411,7 +1055,7 @@ module.exports = async ({ ev, shot, p }) => {
     const r = await ev(() => {
       if (PL.on) exitVehicle(true);
       if (GAME.active) failMission('x');
-      GAME.mission = 99;
+      rgFree();
       const out = [];
       for (const t of Object.keys(VEH).filter(t => !VEH[t].push)) {
         const s = roadSpot(-92, -620, 120, 1);
@@ -451,7 +1095,7 @@ module.exports = async ({ ev, shot, p }) => {
     const r = await ev(() => {
       if (PL.on) exitVehicle(true);
       if (GAME.active) failMission('x');
-      GAME.mission = 99;
+      rgFree();
       tp(...sidewalkNear(-118, -520, 200));
       step(3.5);
       const y = PL.y;
@@ -533,21 +1177,40 @@ module.exports = async ({ ev, shot, p }) => {
   }
   if (want('save')) {
     const r = await ev(() => {
-      GAME.mission = 3;
+      rgOld(3);
+      GAME.mission = 1;
       PL.money = 1234;
       TURF[1].own = true;
       saveGame();
-      const s = loadGame();
-      return [s && s.m, s && s.money, s && s.own[1]];
+      const s = loadGame(),
+        c = s && s.x && s.x.canon;
+      /* the same save as somebody has it who last played before the campaign: his fifth mission was due */ let o = null;
+      try {
+        o = SV.clean(
+          JSON.parse(
+            JSON.stringify(
+              Object.assign({}, s, { m: 4, mt: CAMP.C[4].title, x: Object.assign({}, s.x, { canon: undefined, camp: undefined }) }),
+            ),
+          ),
+        );
+      } catch (e) {
+        o = { m: e.message };
+      }
+      return [s && s.m, s && s.money, s && s.own[1], c && c.cor, o.m, o.money, o.x && o.x.canon && o.x.canon.cor];
     });
-    await ok('Progress is saved and read back', r[0] === 3 && r[1] === 1234 && r[2] === 1, JSON.stringify(r));
+    await ok('Progress is saved and read back', r[0] === 1 && r[1] === 1234 && r[2] === 1 && r[3] === 3, JSON.stringify(r.slice(0, 4)));
+    await ok(
+      'A save from before the campaign keeps money and old missions, and M01 is due',
+      r[4] === 0 && r[5] === 1234 && r[6] === 4,
+      JSON.stringify(r.slice(4)),
+    );
   }
   if (want('sea')) {
     /* over the wall into the sea: swim out and back, out over the stones and up on the promenade, without anybody's help */ const r =
       await ev(() => {
         if (PL.on) exitVehicle(true);
         if (GAME.active) failMission('x');
-        GAME.mission = 99;
+        rgFree();
         PL.hp = PL.st = 100;
         const s = SEAWALL.filter(s => s.z > -400 && s.z < 0)[5];
         let q = 1;
@@ -688,6 +1351,10 @@ module.exports = async ({ ev, shot, p }) => {
       }, i);
       await ok('Time of day ' + ['golden hour', 'blue hour', 'night'][i] + ' draws a picture', r > 3 && r < 245, 'mean ' + r);
     }
+  }
+  {
+    const b = await ev(() => CAMBAD);
+    await ok('On foot the camera never leaves him', !b, b ? JSON.stringify(b) : '');
   }
   const f = R.filter(r => !r[1]).length;
   console.log('SUMMARY ' + (R.length - f) + ' of ' + R.length + ' passed');

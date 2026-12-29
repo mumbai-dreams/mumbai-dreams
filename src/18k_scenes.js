@@ -396,7 +396,8 @@ class Actor {
     adj(5, 1, 0, 0, this.hp * 0.6);
     if (this.hr) adj(5, 0, 0, 1, this.hr);
     if (this.tw) twist(this.tw);
-    if (this.jaw > 0.015) adj(22, 1, 0, 0, 0.15 * Math.min(1, this.jaw));
+    /* a face with muscles of its own (13bc) speaks by itself */ if (this.jaw > 0.015 && !this.ownFace(c))
+      adj(22, 1, 0, 0, 0.15 * Math.min(1, this.jaw));
     for (const [P, k, q] of w) P.pre && P.pre(c, k, q, this);
   }
   weights() {
@@ -418,7 +419,7 @@ class Actor {
     this.dir[0] = f[0];
     this.dir[1] = f[1];
     this.dir[2] = f[2];
-    qv(f, 0, q, 0, 0, 0.105 * RS, 0.09 * RS);
+    qv(f, 0, q, 0, 0, 0.078 * RS, 0.095 * RS);
     this.head = [WP[15] + f[0], WP[16] + f[1], WP[17] + f[2]];
     this.hn = CINE.n;
     for (const s of ['R', 'L']) {
@@ -1396,9 +1397,13 @@ function placeProp(a, s, h, c) {
 CINE.mesh = function (k) {
   const P = this.prop[k];
   if (!P) return (this.meshes[k] = null);
-  const g = new GB(1500);
-  P.g(g);
-  const m = new THREE.InstancedMesh(g.geo(), MAT.kit2, 12);
+  let m;
+  if (P.im) m = P.im(); /* a thing with a picture on it brings its own mesh */
+  else {
+    const g = new GB(1500);
+    P.g(g);
+    m = new THREE.InstancedMesh(g.geo(), MAT.kit2, 12);
+  }
   m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   m.frustumCulled = false;
   m.castShadow = m.receiveShadow = true;
@@ -1460,7 +1465,7 @@ class Film {
     if (typeof phoneOff === 'function') phoneOff();
     if (typeof STREET !== 'undefined') STREET.hush();
     if (typeof VCAM !== 'undefined') {
-      this.view = VCAM.view;
+      this.vcam = VCAM.view;
       VCAM.view = 0;
     }
     /* from the driver's seat he has no head */ if (PL.ride && typeof endRide === 'function') endRide(true);
@@ -1692,6 +1697,7 @@ class Film {
         }
         const r = this.co.next();
         if (r.done) {
+          /* S.settle(): the camera is where play wants it, nobody sees a seam */ if (this.flow) return this.finish(false);
           this.ph = 2;
           CINE.want = 1;
           CINE.rate = 4.2;
@@ -2356,7 +2362,7 @@ CINE.blocked = function (x0, y0, z0, x1, y1, z1, skip, noCars) {
 };
 /* end of the film: the world is the player's again */
 CINE.close = function (S) {
-  if (S.view !== undefined) VCAM.view = S.view;
+  if (S.vcam !== undefined) VCAM.view = S.vcam;
   this.on = false;
   this.S = null;
   this.shot = null;
@@ -2370,15 +2376,18 @@ CINE.close = function (S) {
   UI.weapon();
   PL.person.st = 'idle';
   if (S.moved) populateReset();
-  if (!PL.on) {
-    syncPerson();
-    CAM.yaw = S.yaw ?? PL.yaw;
-  } else {
-    CAM.base = PL.on.yaw;
-    CAM.off = 0;
+  if (S.flow && !S.skipped) syncPerson();
+  else {
+    if (!PL.on) {
+      syncPerson();
+      CAM.yaw = S.yaw ?? PL.yaw;
+    } else {
+      CAM.base = PL.on.yaw;
+      CAM.off = 0;
+    }
+    CAM.pitch = -0.1;
+    CAM.snap = true;
   }
-  CAM.pitch = -0.1;
-  CAM.snap = true;
   EYE.t = 0;
   if (CARD.due) CARD.start(CARD.due);
 };
@@ -2615,137 +2624,7 @@ CINE.peek = function (P) {
     return n > 4;
   });
 };
-/* last touches before the picture is drawn: is anything in the way, fade, focus, a soft light on the face that speaks */
-CINE.develop = function () {
-  {
-    const s = this.on && this.shot;
-    if (s && !s.seen && s.n > 0 && this.fade < 0.98) {
-      s.seen = true;
-      const L = s.list,
-        m = L && s.face ? L.length : 0;
-      for (let i = 0; i < m; i++) {
-        if (i) {
-          const n = s.n;
-          s.use(i);
-          this.camera(0);
-          s.n = n;
-        }
-        if (this.peek(s.face())) {
-          if (i) this.log.push([this.S ? this.S.name : '', 'moved ' + s.name + ' ' + i, 0]);
-          break;
-        }
-        if (i === m - 1 && m > 1) {
-          s.use(0);
-          this.camera(0);
-          this.log.push([this.S ? this.S.name : '', 'COVERED ' + s.name, 0]);
-        }
-      }
-    }
-  }
-  const u = finalPass.uniforms.uFade;
-  if (this.fade > 0.002 || this.faded) {
-    u.value = Math.max(GAME.fade || ATTRACT.on ? u.value : 0, this.fade);
-    this.faded = this.fade > 0.002;
-  }
-  const D = this.dof;
-  if (D) {
-    const s = this.on && this.shot,
-      e = s && s.k > 0 && s.foc && s.foc();
-    D.enabled = !!e;
-    if (e) {
-      const z = Math.hypot(e[0] - camera.position.x, e[1] - camera.position.y, e[2] - camera.position.z);
-      D.z = s.n < 3 ? z : damp(D.z, z, 7, 1 / 60);
-      D.u.uZ.value = Math.max(0.4, D.z);
-      D.u.uK.value = s.k * 1.25;
-    }
-  }
-  if (this.on && this.shot) {
-    const n = TODCUR.sunI < 1.2 ? 2.1 : 1.35;
-    GU.uFillC.value.multiplyScalar(n);
-  }
-};
-CINE.light = function () {
-  /* the headlamp of the car you drive is free during a film: it becomes the lamp beside the camera */ if (!headSpot || !headSpot.visible)
-    return false;
-  const s = this.shot;
-  if (s && s.lamp) {
-    const [p, q, k = 2] = s.lamp;
-    this.lit = true;
-    headSpot.position.set(...p);
-    headSpot.target.position.set(...q);
-    headSpot.angle = 1.0;
-    headSpot.color.setRGB(1, 0.84, 0.6);
-    headSpot.intensity = (Math.pow(Math.max(0.2, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])), 1.55) * k) / Math.max(0.6, TODCUR.exp);
-    return true;
-  }
-  const a = s && (s.a || (s.foc && this.S && this.S.focus));
-  if (!a || !a.eyeS) return false;
-  this.lit = true;
-  const e = a.eyeS(),
-    c = camera.position;
-  _v1.set(e[0] - c.x, 0, e[2] - c.z);
-  const d = _v1.length() || 1,
-    sd = s.pick ? s.pick[2] : 1;
-  headSpot.position.set(c.x + (_v1.z / d) * -0.9 * sd, c.y + 0.75, c.z + (_v1.x / d) * 0.9 * sd);
-  headSpot.target.position.set(e[0], e[1] - 0.12, e[2]);
-  headSpot.angle = 0.3;
-  headSpot.color.setRGB(1, 0.84, 0.66);
-  const day = sat(TODCUR.sunI / 3.4);
-  headSpot.intensity = Math.pow(Math.max(1, d), 1.55) * lerp(1.5, 0.8, day) * (1 / Math.max(0.6, TODCUR.exp));
-  return true;
-};
-/* ---------- shallow focus: one gather over 26 taps, nothing sharp ever bleeds ---------- */
-class FocusPass {
-  constructor(w, h) {
-    this.enabled = false;
-    this.needsSwap = true;
-    this.clear = false;
-    this.renderToScreen = false;
-    this.z = 2;
-    this.sc = new THREE.Scene();
-    this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.u = {
-      tC: { value: null },
-      tD: { value: null },
-      uN: { value: 0.1 },
-      uF: { value: 1000 },
-      uZ: { value: 2 },
-      uK: { value: 1 },
-      uM: { value: new THREE.Vector2((0.0155 * h) / w, 0.0155) },
-    };
-    this.m = new THREE.ShaderMaterial({
-      uniforms: this.u,
-      depthTest: false,
-      depthWrite: false,
-      toneMapped: false,
-      vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: `precision highp float; varying vec2 vU; uniform sampler2D tC; uniform highp sampler2D tD; uniform vec2 uM; uniform float uN,uF,uZ,uK; float lz(vec2 u){ return uN*uF/max(uF-clamp(texture2D(tD,u).x,0.,1.)*(uF-uN),1e-4); } float coc(float z){ return clamp((z-uZ)/max(z,1e-3)*uK,-1.,1.); }
-void main(){ vec3 c=min(max(texture2D(tC,vU).rgb,vec3(0.)),vec3(3e4)); float z=lz(vU),k=abs(coc(z)),w=1.; vec3 s=c; float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; for(int i=0;i<26;i++){ float q=sqrt((float(i)+.5)/26.),a=float(i)*2.39996+n; vec2 u=vU+vec2(cos(a),sin(a))*q*uM; float zi=lz(u),ki=abs(coc(zi)); float R=zi>z-.05?min(ki,k):ki; float t=smoothstep(q-.10,q+.05,R); s+=min(max(texture2D(tC,u).rgb,vec3(0.)),vec3(9.))*t; w+=t; } gl_FragColor=vec4(s/w,1.); }`,
-    });
-    this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.m);
-    this.q.frustumCulled = false;
-    this.sc.add(this.q);
-  }
-  render(r, wb, rb) {
-    this.u.tC.value = rb.texture;
-    this.u.tD.value = rb.depthTexture;
-    this.u.uN.value = camera.near;
-    this.u.uF.value = camera.far;
-    const ac = r.autoClear,
-      su = r.shadowMap.needsUpdate;
-    r.autoClear = false;
-    r.shadowMap.needsUpdate = false;
-    r.setRenderTarget(wb);
-    r.render(this.sc, this.cam);
-    r.autoClear = ac;
-    r.shadowMap.needsUpdate = su;
-  }
-  setSize() {}
-  dispose() {
-    this.m.dispose();
-    this.q.geometry.dispose();
-  }
-}
+/* what happens to a picture before it is drawn (CINE.develop), the lamps (CINE.light) and the lens (CINE.camera) are in 18ka and 18kb */
 /* vehicles on a film's leash, and Arjun's own when he is at the wheel */
 CINE.steer = function (v, dt) {
   const c = v.cine,
@@ -2835,7 +2714,7 @@ HOOK.load.push(() => {
     };
   }
   {
-    const f = updateCamera;
+    const f = (CINE.game = updateCamera);
     updateCamera = function (dt) {
       if (CINE.on && CINE.shot) {
         MOUSE.dx = MOUSE.dy = 0;
@@ -2948,7 +2827,7 @@ HOOK.load.push(() => {
       if (CINE.dof) CINE.dof.dispose();
       CINE.dof = null;
       if (Q.ao) {
-        CINE.dof = new FocusPass(w, h);
+        CINE.dof = new BokehPass(w, h); /* 18ka */
         composer.insertPass(CINE.dof, composer.passes.indexOf(bloomPass));
       }
     };

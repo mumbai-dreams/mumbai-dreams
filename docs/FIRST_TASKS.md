@@ -1,6 +1,6 @@
 # First tasks
 
-130 tasks, most of them for an evening or a weekend. 65 of them need no programming at all. Each one is a real gap in the game, checked in December 2026.
+130 tasks, most of them for an evening or a weekend. 66 of them need no programming at all. Each one is a real gap in the game, checked in December 2026.
 
 Every title is a link to the issue with the whole task: why, where, what to do, and how to check it. Write a comment there that you are on it, so that nobody does the same work twice. How to build, try and send a change is in [CONTRIBUTING.md](../CONTRIBUTING.md). The times are guesses.
 
@@ -28,7 +28,7 @@ Only you can hear whether a sentence sounds right. The game speaks English, Hind
 - [Read the Hindi menus and messages, and make them sound right](https://github.com/mumbai-dreams/mumbai-dreams/issues/1) · easy · 2 hours for 200 lines · no programming
 - [Read the Marathi menus and messages, and make them sound right](https://github.com/mumbai-dreams/mumbai-dreams/issues/2) · easy · 2 hours for 200 lines · no programming
 - [Correct what people say in the street, in Marathi and Hindi](https://github.com/mumbai-dreams/mumbai-dreams/issues/3) · easy · 3 hours · no programming
-- [Translate a part of the game that still speaks only English](https://github.com/mumbai-dreams/mumbai-dreams/issues/4) · easy · 3 to 6 hours for one file
+- [Find what still stays in English, and translate it](https://github.com/mumbai-dreams/mumbai-dreams/issues/4) · easy · 1 to 2 hours · no programming
 - [This README in your language](https://github.com/mumbai-dreams/mumbai-dreams/issues/12) · easy · 2 to 3 hours · no programming
 - [The first 100 lines in Tamil (தமிழ்)](https://github.com/mumbai-dreams/mumbai-dreams/issues/31) · easy · 2 to 3 hours · no programming
 - [The first 100 lines in Telugu (తెలుగు)](https://github.com/mumbai-dreams/mumbai-dreams/issues/32) · easy · 2 to 3 hours · no programming
@@ -175,7 +175,7 @@ JavaScript or Python, each with a clear beginning and end. Good for a first pull
 - [A test for the account book](https://github.com/mumbai-dreams/mumbai-dreams/issues/110) · easy · 2 to 3 hours
 - [A test for the railway timetable](https://github.com/mumbai-dreams/mumbai-dreams/issues/111) · easy · 3 to 4 hours
 - [Seventy errors that disappear without a word](https://github.com/mumbai-dreams/mumbai-dreams/issues/112) · easy · 2 to 3 hours
-- [Tell the browser which language it shows](https://github.com/mumbai-dreams/mumbai-dreams/issues/124) · easy · 2 to 3 hours
+- [The names that only a screen reader hears should speak Hindi and Marathi](https://github.com/mumbai-dreams/mumbai-dreams/issues/124) · easy · 2 to 3 hours
 - [Five more sounds in writing](https://github.com/mumbai-dreams/mumbai-dreams/issues/125) · easy · 3 hours
 
 ## Bigger pieces of code
@@ -189,7 +189,7 @@ For a weekend and more.
 - [Let the test drive give a line to copy](https://github.com/mumbai-dreams/mumbai-dreams/issues/115) · medium · 3 to 4 hours
 - [From three.js r170 to the newest release](https://github.com/mumbai-dreams/mumbai-dreams/issues/117) · medium · a weekend
 - [Walk through Mumbai with two thumbs](https://github.com/mumbai-dreams/mumbai-dreams/issues/118) · hard · two weekends or more
-- [One file, 42 MB. Make it 30](https://github.com/mumbai-dreams/mumbai-dreams/issues/119) · hard · two weekends
+- [One file, 47 MB. Make it 30](https://github.com/mumbai-dreams/mumbai-dreams/issues/119) · hard · two weekends
 - [The flyover above Mohammed Ali Road](https://github.com/mumbai-dreams/mumbai-dreams/issues/120) · hard · several weekends
 
 ## Light, cloth and water

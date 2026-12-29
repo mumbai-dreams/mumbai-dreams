@@ -77,14 +77,7 @@ const SHEETS3 = ['#7a6a4a', '#2a5a8a', '#8a2f2a', '#c8c0ae', '#3a6a4a', '#5a3a5a
 /* where wires() sets its poles, so that nothing else stands there */
 function polesOf(e, f) {
   if (e.cls < 2 || e.cls === 5 || e.len < 26) return;
-  const R = RNG((e.i ?? MAP.edges.indexOf(e)) * 97 + 5),
-    n = Math.floor(e.len / 25),
-    sd = R.b(0.5) ? 1 : -1,
-    a = {};
-  for (let k = 0; k <= n; k++) {
-    edgeAt(e, 5 + (k * (e.len - 10)) / Math.max(1, n), a);
-    f(a.x + a.dz * (e.hw + 0.35) * sd, a.z - a.dx * (e.hw + 0.35) * sd);
-  }
+  for (const q of polesAt(e)) if (q) f(q[0], q[1]);
 }
 
 /* ---------- the hours of the street: from, until, and what kinds of cell that touches (one bit each) ---------- */

@@ -7,13 +7,9 @@ Path2D
 SpeechSynthesisUtterance
 URL
 Worker
-# asked for only if they exist (typeof)
+# declared nowhere on purpose: a test or the console sets them, or the code asks first whether they exist
+ANS
+BODYDEBUG
 hpCap
 hpPrint
 playerBodies
-BODYDEBUG
-CANON
-CASEBOARD
-FLAMP
-OPTIC
-looseRows

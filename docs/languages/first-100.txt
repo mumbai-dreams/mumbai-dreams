@@ -38,9 +38,9 @@ just now|अभी-अभी|आत्ताच
 {n} minutes ago|{n} मिनट पहले|{n} मिनिटांपूर्वी
 yesterday {t}|कल {t}|काल {t}
 
-# THE SETTINGS. Short words: many of them stand on small buttons. (src/19p_words.js)
+# THE SETTINGS. Short words: many of them stand on small buttons. (src/19p_words.js, src/19p_words2.js)
 Picture|तस्वीर|चित्र
-Quality|गुणवत्ता|दर्जा
+Graphics|तस्वीर|चित्र
 Low|कम|कमी
 Medium|मध्यम|मध्यम
 High|ऊँची|उच्च
@@ -63,9 +63,9 @@ Subtitles|संवाद की भाषा|संवादांची भा
 Size of subtitles|संवाद का आकार|संवादांचा आकार
 Small|छोटा|लहान
 Large|बड़ा|मोठा
-Controls|नियंत्रण|नियंत्रणं
-Mouse and controller|माउस और कंट्रोलर|माऊस आणि कंट्रोलर
-Comfort|सुविधा|सोय
+Keyboard and mouse|कीबोर्ड और माउस|कीबोर्ड आणि माऊस
+Controller|कंट्रोलर|कंट्रोलर
+Accessibility|सुगमता|सुलभता
 Language|भाषा|भाषा
 
 # IN THE STREET. Prompts and short messages. The words in curly brackets are filled in by the game: a key, a name, a number. (src/19p_words.js, src/19p_words2.js)

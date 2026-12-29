@@ -1185,12 +1185,12 @@ function buildCivic(g, F) {
     S2 = () => g.mat(K.sandstone, TRIM, 0.5),
     T = [1, 0.96, 0.9];
   {
-    /* V-shaped municipal building facing the terminus */ g.at(976, CURB, -524, PI / 2 + 0.05);
-    LMK.bmc = { x: 976, z: -524, r: 26 };
+    /* V-shaped municipal building facing the terminus */ g.at(972, CURB, -526, PI / 2 - 0.03);
+    LMK.bmc = { x: 972, z: -526, r: 26 };
     const H = 21;
     for (const s of [-1, 1]) {
       g.push();
-      g.sub(0, 0, 0, s * 0.58);
+      g.sub(0, 0, 0, s * 0.74);
       g.push();
       g.sub(s * 30, 0, -9, 0);
       lbox(F, g, -26, -8, 26, 8, 0, H, 3.8, 4, FL.goth, T, 60 + s);
@@ -1448,8 +1448,8 @@ function buildMinor(g, F) {
   const S = () => g.mat(K.basalt, 0xe9dcc8, 0.52),
     C = () => g.mat(K.plaster, 0xf6f1e6, 0.5);
   {
-    g.at(800, CURB, 880, 0.52);
-    LMK.museum = { x: 800, z: 880, r: 34 };
+    g.at(784, CURB, 896, 0.52);
+    LMK.museum = { x: 784, z: 896, r: 34 };
     lbox(F, g, -44, -14, 44, 12, 0, 13, 3.9, 3, FL.taj, [1, 0.92, 0.8], 8);
     S();
     arcade(g, -44, 44, 0, 6, 19, 12, 13.4, { pier: 1.1 });
@@ -1530,8 +1530,8 @@ function buildMinor(g, F) {
     for (const x of [-18, 0, 18]) lightLocal(g, x, 14, 0.7, 18);
   }
   {
-    /* old market with clock tower */ g.at(1050, CURB, -1310, -1.4);
-    LMK.crawford = { x: 1036, z: -1308, r: 26 };
+    /* old market with clock tower */ g.at(1032, CURB, -1313, -1.4);
+    LMK.crawford = { x: 1018, z: -1311, r: 26 };
     lbox(F, g, -40, -26, 40, 22, 0, 11, 4, 2, FL.goth, [1, 0.95, 0.88], 19);
     g.mat(K.sandstone, 0xffffff, 0.5);
     arcade(g, -40, 40, 0, 5.6, 16, 22, 23, { trim: 0xb5613f });

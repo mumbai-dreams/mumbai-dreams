@@ -820,7 +820,6 @@ const SETDO = {
       UI.redraw();
       paintControls();
     }
-    if (GAME.paused && $('paner')) nowPanel($('paner'));
     if (UI.mapOpen) UI.mapList();
     if (SV.ready) {
       if (!GAME.on) SV.title();

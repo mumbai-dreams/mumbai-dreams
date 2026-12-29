@@ -3800,6 +3800,8 @@ Privacy|निजता|खासगीपणा
 Internet|इंटरनेट|इंटरनेट
 The whole city is inside this one page. While you play it fetches nothing and sends nothing.|पूरा शहर इसी एक पन्ने में है। खेलते समय यह न कुछ मँगाता है, न कुछ भेजता है।|सगळं शहर या एकाच पानात आहे. खेळताना ते काही मागवत नाही आणि काही पाठवत नाही.
 Not used|इस्तेमाल नहीं होता|वापरलं जात नाही
+Only this page|सिर्फ़ यही पन्ना|फक्त हेच पान
+The city and its people come from this page itself, some of them while you play. Nothing is sent anywhere.|शहर और उसके लोग इसी पन्ने से आते हैं, कुछ खेलते समय। कहीं कुछ भेजा नहीं जाता।|शहर आणि त्यातली माणसं याच पानावरून येतात, काही खेळताना. कुठेही काहीच पाठवलं जात नाही.
 Account|खाता|खातं
 The game asks for no name and no address, and it does not count what you do.|खेल न नाम पूछता है, न पता, और आप जो करते हैं उसे गिनता भी नहीं।|खेळ नाव विचारत नाही, पत्ता विचारत नाही, आणि तुम्ही काय करता ते मोजतही नाही.
 All settings back to standard|सारी सेटिंग मूल रूप में|सगळ्या सेटिंग्ज मूळ रूपात
@@ -4683,7 +4685,39 @@ Dents, glass, lamps, engine. Half price with Rustom’s coupon|डेंट, श
 Mend, paint, parts|मरम्मत, पेंट, पुर्ज़े|दुरुस्ती, रंग, सुटे भाग
 I saw your taxi and started pouring.|आपकी टैक्सी देखी और चाय उँडेलनी शुरू कर दी।|तुमची टॅक्सी दिसली आणि चहा ओतायला घेतला.
 Same as always? Same as always.|हमेशा वाला? हमेशा वाला।|नेहमीचंच? नेहमीचंच.
-Bring her to Dinkar|दिनकर के पास ले जाएँ|दिनकरकडे घेऊन जा`.split('\n')) {
+Bring her to Dinkar|दिनकर के पास ले जाएँ|दिनकरकडे घेऊन जा
+Resume|जारी रखें|सुरू ठेवा
+Paused|चाय ब्रेक|चहा ब्रेक
+Save game|खेल सहेजें|खेळ जतन करा
+Heavy rain|तेज़ बारिश|मुसळधार पाऊस
+Light rain|हल्की बारिश|रिमझिम पाऊस
+Clear night|साफ़ रात|निरभ्र रात्र
+Early morning|सुबह-सुबह|पहाटेची वेळ
+Clear sky|साफ़ आसमान|निरभ्र आकाश
+Evening sun|शाम की धूप|संध्याकाळचं ऊन
+Under the city|शहर के नीचे|शहराच्या खाली
+Stay|यहीं रहें|इथेच राहा
+Your mark|आपका निशान|तुमची खूण
+The whole city, and a mark of your own.|पूरा शहर, और आपका अपना निशान।|सगळं शहर, आणि तुमची स्वतःची खूण.
+What there is to do now, and every job again.|अभी क्या करना है, और हर काम फिर से।|आत्ता काय करायचं आहे, आणि प्रत्येक काम पुन्हा.
+The city holds its breath, the camera is yours.|शहर साँस रोक लेता है, कैमरा आपका है।|शहर श्वास रोखून धरतं, कॅमेरा तुमचा आहे.
+The game is saved first.|पहले खेल सहेजा जाता है।|आधी खेळ जतन होतो.
+Nobody is waiting. The city is yours.|कोई इंतज़ार नहीं कर रहा। शहर आपका है।|कोणी वाट बघत नाही. शहर तुमचं आहे.
+Eight looks, six frames, and a film poster of your own.|आठ रंगतें, छह फ़्रेम, और अपना ख़ुद का फ़िल्मी पोस्टर।|आठ छटा, सहा चौकटी, आणि तुमचं स्वतःचं सिनेमाचं पोस्टर.
+Keep your progress in a file|अपना खेल फ़ाइल में रखें|तुमचा खेळ फाइलमध्ये ठेवा
+Choose a place for this game|इस खेल के लिए जगह चुनें|या खेळासाठी जागा निवडा
+To the main menu?|मुख्य मेन्यू पर जाएँ?|मुख्य मेनूकडे जायचं?
+The game is saved first. You go on from where you are now.|पहले खेल सहेजा जाता है। आप यहीं से आगे खेलेंगे।|आधी खेळ जतन होतो. तुम्ही इथूनच पुढे खेळाल.
+This game is not kept anywhere|यह खेल कहीं सहेजा नहीं गया|हा खेळ कुठेच जतन केलेला नाही
+What you have done since the last save would be gone. Give it a place under Saved games first, or write it to a file.|पिछली बार सहेजने के बाद का सब कुछ चला जाएगा। पहले सहेजे खेल में इसे जगह दें, या फ़ाइल में लिखें।|मागच्या वेळी जतन केल्यानंतरचं सगळं जाईल. आधी जतन केलेल्या खेळांमध्ये याला जागा द्या, किंवा फाइलमध्ये लिहा.
+Leave all the same|फिर भी जाएँ|तरीही बाहेर पडा
+Act I|पहला अंक|पहिला अंक
+Act II|दूसरा अंक|दुसरा अंक
+Act III|तीसरा अंक|तिसरा अंक
+Act IV|चौथा अंक|चौथा अंक
+Act V|पाँचवाँ अंक|पाचवा अंक
+The Corners|नुक्कड़ के क़िस्से|नाक्यावरच्या गोष्टी
+The Corners: {m}|नुक्कड़ के क़िस्से: {m}|नाक्यावरच्या गोष्टी: {m}`.split('\n')) {
   const q = l.split('|');
   if (q.length === 3 && q.every(Boolean)) WORDS_[q[0]] = [q[1], q[2]];
   else if (l.trim()) console.warn('words: ' + l.slice(0, 60));

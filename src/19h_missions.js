@@ -60,6 +60,7 @@ const idle = () => GAME.on && !GAME.active && !GAME.war && !GAME.raid && !RACE.o
 const nextJob = () => {
   const m = STORY[GAME.mission];
   if (m) return m.mk && !m.mk.hide ? { m: m.mk, title: m.title, i: GAME.mission } : null;
+  if (cornerNow()) return CAMP.mk && !CAMP.mk.hide ? { m: CAMP.mk, title: CAMP.mk.label, i: CAMP.mk.key } : null;
   let b = 1e9,
     f = null;
   for (const t of TURF)

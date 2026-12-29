@@ -208,7 +208,7 @@ def body(sp):
 def scalp(sk, sp, C, R):
     st = sp['hair']
     kind = st['kind']
-    k = st.get('k') or dict(short=8, ring=5, crop=5, slick=8, tied=11, long=11)[kind]
+    k = st.get('k') or dict(short=8, ring=5, crop=5, slick=8, tied=9, long=10)[kind]
     seed = st.get('seed', 5)
     n = st.get('n', 8200)
     hl = HL.get(st.get('line', 'round'), X.HAIRL)
@@ -220,7 +220,16 @@ def scalp(sk, sp, C, R):
         v_, u_ = np.mgrid[0 : m.shape[0], 0 : m.shape[1]] / m.shape[0]
         m = m * (1 - np.clip(sm(0.175, 0.125, v_ + 0.06 * np.abs(u_ - 0.5)), 0, 1)).astype(np.float32)
     a = cv2.GaussianBlur(m, (0, 0), 10).astype(float) if 'mask' not in sp else m.astype(float)
-    R_, N, t, b, u = sk.roots(np.clip(a * 1.25, 0, 1) ** 1.5, n, seed)
+    own = 'mask' not in sp
+    R_, N, t, b, u = sk.roots(np.clip(a * 1.25, 0, 1) ** 1.5, int(n * 1.7) if own else n, seed)
+    if own:
+        q0 = R_ - c
+        dn = np.maximum(
+            np.exp(-(((R_[:, 0] - st.get('part', 0.0) * 0.001) / 0.016) ** 2)) * sm(0.045, 0.070, q0[:, 1]),
+            sm(0.035, 0.070, q0[:, 2]) * sm(0.018, 0.045, q0[:, 1]),
+        )
+        pk = np.random.default_rng(seed + 40).random(len(R_)) < 0.50 + 0.50 * dn
+        R_, N, t, b, u = R_[pk], N[pk], t[pk], b[pk], u[pk]
     n = len(R_)
     look = a[np.clip((u[:, 1] * SZ).astype(int), 0, SZ - 1), np.clip((u[:, 0] * SZ).astype(int), 0, SZ - 1)]
     edge = 1 - sm(0.55, 0.97, look)
@@ -232,6 +241,11 @@ def scalp(sk, sp, C, R):
     side = sm(0.045, 0.068, ax) * (1 - top)
     front = sm(0.050, 0.100, z) * top
     nape = sm(-0.022, -0.060, y) * sm(0.02, -0.02, z)
+    front = (
+        np.maximum(front, sm(0.030, 0.075, z) * sm(0.016, 0.045, y) * (1 - sm(0.050, 0.064, ax)))
+        if own and kind in ('tied', 'long')
+        else front
+    )
     part = st.get('part', 0.0) * 0.001
     L0 = st.get('L', 50) * 0.001
     vol0 = st.get('vol', 6) * 0.001
@@ -418,6 +432,14 @@ def scalp(sk, sp, C, R):
             q_['g'] = np.clip(st['grey_side'] * sm(0.036, 0.072, np.abs(xq[:, 0])) * sm(0.078, -0.015, xq[:, 1]) * 1.35, 0, 1)
     J['seed'] = np.random.default_rng(seed + 5).random(n)
     J['tip'] = 0.12
+    if own and kind in ('tied', 'long', 'slick'):  # nothing lies across the face
+        for q_ in (J, rim):
+            X_ = q_['P'][:, 1:] - C * [0, 1, 1]
+            bad = ((np.abs(X_[..., 0]) < 0.048) & (X_[..., 1] < 0.040) & (X_[..., 2] > -0.018)).any(1)
+            m_ = len(bad)
+            for key in list(q_):
+                if np.ndim(q_[key]) and len(q_[key]) == m_:
+                    q_[key] = q_[key][~bad]
     return J, rim
 
 
@@ -433,13 +455,13 @@ def knot(sk, B, st, seed, k):
     if st.get('knot', 'bun') == 'bun':
         n = 2600
         rad = st.get('bun', 31) * 0.001
-        M = on + ax_ * 0.002
+        M = on + ax_ * 0.009
         a0 = r.uniform(0, 6.283, n)
         th = np.sqrt(r.random(n))
         s = np.linspace(0, 1, k)[None]
         turn = r.uniform(1.6, 3.4, n)[:, None] * s
         ring = rad * (0.06 + 0.94 * th)[:, None] * (1 + 0.05 * np.sin(5 * (a0[:, None] + turn)))
-        hgt = rad * 0.62 * np.sqrt(np.clip(1 - (th[:, None] * 0.97) ** 2, 0, 1)) * (0.86 + 0.14 * r.random(n))[:, None]
+        hgt = rad * 0.80 * np.sqrt(np.clip(1 - (th[:, None] * 0.97) ** 2, 0, 1)) * (0.86 + 0.14 * r.random(n))[:, None]
         w3 = 0.0022 * np.sin(3 * (a0[:, None] + turn) + 4 * th[:, None])
         P = (
             (ring * np.cos(a0[:, None] + turn))[..., None] * e1

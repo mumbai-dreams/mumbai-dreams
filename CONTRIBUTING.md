@@ -46,12 +46,12 @@ Three checks, from fast to slow. All run without a browser and without a graphic
 | What | Command | Tells you |
 |---|---|---|
 | Quick check | `bash build/chk.sh` | syntax faults, names declared twice, names that exist nowhere |
-| Light game | `LITE=1 ONLY=m1,foot,police,save node build/sim.js build/reg.js` | the real rules without houses, crowds and models: a simulated player drives the first mission, walks, jumps, drinks tea, is arrested, saves; under a minute |
+| Light game | `LITE=1 ONLY=m1,foot,police,save node build/sim.js build/reg.js` | the real rules without houses, crowds and models: a simulated player drives the first side job, walks, jumps, drinks tea, is arrested, saves; under a minute |
 | Whole game | `ONLY=m1,foot,police,save node --max-old-space-size=3000 build/sim.js build/reg.js` | the same with every house and shop; takes minutes |
 
-`ONLY=` picks tests by name: `m1` to `m6`, `raid`, `fare`, `race`, `lap`, `cars`, `foot`, `police`, `save`, `sea`, `pad`. Without it all of them run. Every line should say `PASS`.
+`ONLY=` picks tests by name. `s1` to `s5` play the first five missions of the story, `m1` to `m5` the first five side jobs. The others are `m6` (the fight for the last corner), `raid`, `fare`, `race`, `lap`, `cars`, `foot`, `police`, `save`, `sea` and `pad`. Without `ONLY=` all of them run. Every line should say `PASS`.
 
-The quick check always lists a few names that are fine: `FontFace`, `Path2D`, `URL`, `Worker`, `SpeechSynthesisUtterance` and `Node` belong to the browser, `hpPrint`, `hpCap` and `playerBodies` are asked for only if they exist. They stand in `build/known_names.txt`. Any other name is a mistake, or something new from the browser: then add it to that file.
+The quick check always lists a few names that are fine. Some belong to the browser, like `FontFace` or `Worker`. Others are only set by a test or in the console, like `BODYDEBUG`. All of them stand in `build/known_names.txt`. Any other name is a mistake, or something new from the browser: then add it to that file.
 
 Your own test is a small file: `module.exports = async ({ ev }) => { console.log(await ev(() => PL.money)); }` prints the player's money. `ev(...)` runs inside the game, `step(2)` in there lets two seconds pass.
 
@@ -91,7 +91,7 @@ These rules are firm, because the game shows a real city.
 - **No children in danger**, and nothing sexual.
 - **There is always a peaceful way out**: pay, give back, apologise, walk away.
 - **The map keeps its licence.** Changed map data stays under the Open Database License, and the OpenStreetMap credit stays visible.
-- The game stays offline, for one player, without accounts, advertising or purchases.
+- The game stays a game for one player, without a server of its own, without accounts, advertising or purchases.
 
 ## Bigger things
 

@@ -495,10 +495,10 @@ TM.gulls = dt => {
   b.m.visible = on && b.wait <= 0;
   if (!b.m.visible) return;
   b.t += dt;
-  const LONG = 44,
+  const LONG = 31,
     { c, f, r } = TM.v,
     /* the way they take, seen from where the camera hangs: aside, ahead, up */
-    way = u => [b.way * lerp(-245, 265, u), 165 + 60 * u + 20 * Math.sin(u * PI), -3 + 24 * u + 5 * Math.sin(u * 8)],
+    way = u => [b.way * lerp(-160, 175, u), 84 + 34 * u + 12 * Math.sin(u * PI), -2 + 13 * u + 3 * Math.sin(u * 7)],
     u = b.t / LONG,
     A = way(u),
     B = way(u + 0.004);
@@ -524,7 +524,7 @@ TM.gulls = dt => {
       -0.06,
       yaw + 0.08 * s,
       0.14 * Math.sin(t * 0.7 + ph * 2),
-      2.5,
+      2.2,
     );
     b.m.instanceMatrix.array.set(MX[6], i * 16);
     /* some strokes, then a long glide */ b.st.setXYZW(i, 0.3 + 0.34 * smooth(-0.2, 0.5, s), w, ph, 0.3);
@@ -838,6 +838,7 @@ TM.photo = (r, cv) => {
 };
 /* real pictures of the game for the missions: a pack beside the page (build/pack/title.json, made by build/title_pics.py) */
 const TMP = {
+  'Last Stop, Home': 'station',
   Bohni: 'gateway',
   Hafta: 'bazaar',
   'Dabba Express': 'auto',
@@ -903,15 +904,15 @@ TM.cards = {
   },
   /* the next mission */ job(p) {
     const r = SV.newest(),
-      k = Math.min(r ? (r.head.c || {}).i || 0 : 0, STORY.length - 1),
-      m = STORY[k];
+      c = (r && r.head.c) || {},
+      m = STORY.concat(CAMP.C).find(m => m.title === c.q) || STORY[0];
     if (!m) return false;
     const cv = tFrame(p),
       t = tEl('div', 'tx_'),
       L = ['marine', 'night', 'fort', 'bazaar', 'taj', 'rain', 'auto', 'gateway'];
-    t.append(tEl('em', '', `${k + 1}/${STORY.length}`), tEl('h4', '', taskN(m.title)), tEl('span', 'br', tr(m.brief || '')));
+    t.append(tEl('em', '', m.act ? tr(m.act) : ''), tEl('h4', '', taskN(m.title)), tEl('span', 'br', tr(m.brief || '')));
     p.append(t);
-    TM.pic(TMP[m.title] || L[k % L.length], cv);
+    TM.pic(TMP[m.title] || L[(c.i || 0) % L.length], cv);
   },
   /* the three places */ three(p) {
     for (const s of SV.places || SV.scan()) {
@@ -1357,10 +1358,10 @@ TM.build = () => {
       c = r && (r.head.c || {});
     if (r)
       $('conti').textContent = `${placeN(c)}, ${hClock(c.h)}  ·  ${c.q ? trf('Next: {q}', { q: taskN(c.q) }) : tr('The whole story told')}`;
+    TM.legend();
     if (TM.on) {
       TM.lay();
       TM.fit();
-      TM.legend();
       TM.show(TM.L[TM.i].dataset.m);
     }
   };
@@ -1369,9 +1370,11 @@ TM.build = () => {
 TM.jobs = () => {
   const r = SV.newest(),
     s = r && SV.read(r),
-    was = [GAME.mission, JOBS.done];
+    was = [GAME.mission, JOBS.done],
+    canon = CANON.dump();
   if (s && !s.newer) {
     GAME.mission = s.m;
+    CANON.load(s.x && s.x.canon);
     JOBS.done = new Set(s.x && Array.isArray(s.x.jobs) ? s.x.jobs : []);
   }
   JN.tab = JN.T.indexOf('Missions');
@@ -1384,7 +1387,10 @@ TM.jobs = () => {
     t.back = () => {
       j.classList.remove('solo');
       JN.tab = 0;
-      if (!GAME.on) [GAME.mission, JOBS.done] = was;
+      if (!GAME.on) {
+        [GAME.mission, JOBS.done] = was;
+        CANON.load(canon);
+      }
       if (b) b();
     };
   }

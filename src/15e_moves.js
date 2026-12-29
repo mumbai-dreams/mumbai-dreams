@@ -473,7 +473,11 @@ function footMove(dt, w, p, b) {
     PL.vx = toward(PL.vx, (w.x / (w.l || 1)) * want, m);
     PL.vz = toward(PL.vz, (w.z / (w.l || 1)) * want, m);
     PL.yr = 0;
-  } else {
+  } else if (GAIT.ready) {
+    ax = gaitStep(dt, w, want, has, ty, foe);
+    if (p.st === 'down') return;
+  } /* 13ca */
+  else {
     const err = wrapA(ty - PL.yaw);
     if (has && !PL.piv && sp > 3.7 && Math.abs(err) > 2.0 && !(PL.skid > 0)) {
       PL.piv = { t: 0, s: Math.sign(err) };
@@ -574,11 +578,18 @@ function footMove(dt, w, p, b) {
   }
   PL.hip = dampA(PL.hip, hip, 10, dt);
   PL.ssp = PL.sq ? 0 : ss;
-  /* lean into the turn, forward when setting off, back when braking */ const la = clamp((-(PL.yr + yr0) / 2) * sp * 0.0105, -0.24, 0.24),
+  /* lean into the turn, forward when setting off, back when braking */ const ln0 = PL.ln,
+    lp0 = PL.lp,
+    la = clamp((-(PL.yr + yr0) / 2) * sp * 0.0105, -0.24, 0.24),
     lp = PL.air ? 0 : clamp(ax * 0.0105, -0.24, want > 4 ? 0.19 : 0.075) + (sp > 4.6 ? 0.05 : 0);
   const by = b.wall && b.wall.length ? 0.3 : 1;
   /* no leaning into a wall beside him */ PL.ln = damp(PL.ln, PL.air || strafe || act ? 0 : la * by, 9, dt);
   PL.lp = damp(PL.lp, strafe || act ? 0 : lp > 0 ? lp * by : lp, by < 1 ? 16 : 8, dt);
+  if (GAIT.ready) {
+    PL.ln = ln0;
+    PL.lp = lp0;
+    gaitLean(dt, ax, strafe || !!act, by);
+  }
   let hw = 0;
   if (
     PL.push > 0.12 &&
@@ -831,6 +842,7 @@ function rollMo(yaw, v, d, o = {}) {
 }
 /* setting off: the foot that stands further back is already on its way forward */
 function firstStep(p) {
+  if (GAIT.ready) return;
   const cl = loco(p),
     con = cl && cl.con,
     b = p.body;
@@ -1540,8 +1552,8 @@ const legsOff = { wl: 0, wr: 0, ry: 0 },
     F2 = new Float32Array(PVN);
   POSES.air = {
     feet: 0,
-    bl: 0.09,
-    rel: 0.12,
+    bl: 0.16,
+    rel: 0.2,
     clip: 'jog',
     v(c, b, V) {
       const J = PL.jp,

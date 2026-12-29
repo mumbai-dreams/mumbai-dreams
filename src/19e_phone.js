@@ -648,24 +648,24 @@ const ownedCars = () => GARAGE.list.filter(c => !c.wreck),
 const MAIL = [
   [
     'm1',
-    () => GAME.mission > 0,
+    () => CANON.corners() > 0,
     'Sunanda Tai',
     'First fare of the monsoon and she tipped! Save my number under T for Tai. Work is under W.',
   ],
-  ['m2', () => GAME.mission > 1, 'Kaka', 'Beta, that bat was my opening bat, 1983, Azad Maidan, eleven runs. Hold it with respect.'],
+  ['m2', () => CANON.corners() > 1, 'Kaka', 'Beta, that bat was my opening bat, 1983, Azad Maidan, eleven runs. Hold it with respect.'],
   [
     'm3',
-    () => GAME.mission > 2,
+    () => CANON.corners() > 2,
     'Dabbawala Pandurang',
     'Four tiffins, zero spilled! If you ever want honest work on a cycle, come and see me at Churchgate.',
   ],
   [
     'm4',
-    () => GAME.mission > 3,
+    () => CANON.corners() > 3,
     'Meera',
     'My editor asked who took Colaba back from the Boys. I wrote: “sources near a taxi”. You are welcome.',
   ],
-  ['m5', () => GAME.mission > 4, 'Unknown number', 'you think this is finish taxi wala. this is not finish. - R. (pls send my shoes)'],
+  ['m5', () => CANON.corners() > 4, 'Unknown number', 'you think this is finish taxi wala. this is not finish. - R. (pls send my shoes)'],
   [
     't1',
     () => TURF.filter(t => t.own).length > 1,
@@ -690,7 +690,7 @@ const MAIL = [
     'Sunanda Tai',
     'Ten fares! There is a certificate. It has your name, and also somebody else’s, we reused it.',
   ],
-  ['s1', () => LIFE.spent > 900, 'Aai', 'Your cousin saw you in the bazaar with bags. Buy less, send photos.'],
+  ['s1', () => LIFE.spent > 900, 'Aai', 'Your cousin saw you in the bazaar with bags. Buy less, eat at home.'],
   ['s2', () => LIFE.meals > 5, 'Doctor Pillai', 'You have eaten six times from a paper plate. I am not angry. I am just writing it down.'],
   ['s3', () => LIFE.look.eyes, 'Meera', 'Were those goggles? At night? I almost respected you.'],
   ['p1', () => WANTED.stars > 2, 'Rustom', 'I hear three sirens. If you are the reason, my back gate is open and I have a lot of paint.'],
@@ -761,7 +761,8 @@ function appMessages() {
 }
 /* he can answer, once; some people cannot leave it at that */
 const REPLY = {
-  Aai: ['Yes, Aai. Twice.', 'I am driving, Aai!', 'I will come for Diwali.'],
+  Aai: ['Yes, Aai. Twice.', 'I am driving, Aai!', 'I will be up for dinner.'],
+  Aaji: ['Yes, Aaji.', 'I am eating, Aaji.'],
   'Sunanda Tai': ['On my way, Tai.', 'After one chai, Tai.'],
   Kaka: ['Yes, Kaka.', 'It was like that when I got it.'],
   Rustom: ['Yes, Rustom uncle.', 'It was like that when I got it.'],
@@ -772,6 +773,7 @@ const REPLY = {
 };
 const AFTER = {
   Aai: ['Good. Wear a sweater. (It is 31 degrees.)', 'You did not say what you ate.'],
+  Aaji: ['Good. The goat says hello.'],
   'Sunanda Tai': ['I can see you on the map, Arjun. You are at a tapri.'],
   Kaka: ['Everything was like that when you got it.'],
   Rustom: ['Everything was like that when you got it.'],
@@ -885,7 +887,7 @@ function newsNow() {
       own === 6 ? 'Six out of six: hafta crews out of work' : own + (own > 1 ? ' corners' : ' corner') + ' free of hafta',
       own === 6 ? 'Former crew members are applying at the post office.' : 'Tea prices fell by one rupee, then rose by two.',
     ]);
-  if (GAME.mission > 0)
+  if (CANON.corners() > 0)
     L.push(['Taxi union wants honest meters', 'Sunanda Tai: “Our boy Arjun is proof that it is possible. Difficult, but possible.”']);
   if (n) L.push([n + ' lost tiffins come home', 'The Dabbawala Association thanks “a gentleman with a taxi and no lunch of his own”.']);
   if (CRIC.best > 17)
@@ -1054,7 +1056,7 @@ function appJobs() {
   if (m && m.mk && !GAME.active)
     R.push({
       t: m.title,
-      s: 'Story, for Sunanda Tai',
+      s: 'The story goes on here',
       ic: 'star',
       go: () => {
         UI.setRoute(m.mk);
@@ -1073,7 +1075,7 @@ function appJobs() {
     ic: 'jobs',
     go: () => UI.toast('Drive a taxi or rickshaw and look for the green marker'),
   });
-  if (GAME.mission >= 3)
+  if (CANON.corners() >= 3)
     for (const t of TURF)
       if (!t.own)
         R.push({

@@ -1736,8 +1736,8 @@ const skOf = c => HUM.sk[(HUM.by[c.o.ty] || HUM.types[1]).s];
 {
   const an = animate;
   animate = function (c, dt) {
-    if (c.gt) {
-      /* his legs come from 13ca (MOTION), which keeps this pace itself */ if (c.body) c.body.halt = c.body.pcT = 0;
+    if (c.gait) {
+      /* his legs come from 13ca, which keeps this pace itself */ if (c.body) c.body.halt = c.body.pcT = 0;
       return an(c, dt);
     }
     const s0 = c.sp,
@@ -2042,7 +2042,15 @@ function lieAt(x, z, y, r = 0.13) {
   return h > 0.5 ? 0 : h;
 }
 const _ftT = new Float64Array(8),
-  stepUp = (a, b, k) => (b > a ? lerp(a, b, smooth(0, 0.45, k)) : lerp(a, b, smooth(0.5, 1, k)));
+  stepUp = (a, b, k) =>
+    b > a + 0.22
+      ? /* several steps at once: up along the flight, not at the start of the swing */ Math.min(
+          b,
+          a + (b - a) * Math.min(1, k * 1.2) + 0.09 * smooth(0, 0.25, k),
+        )
+      : b > a
+        ? lerp(a, b, smooth(0, 0.45, k))
+        : lerp(a, b, smooth(0.5, 1, k));
 function feet(c, b, mode_) {
   const nw = !b.ft,
     dt = Math.min(0.05, FDT),
@@ -2153,6 +2161,7 @@ function feet(c, b, mode_) {
         }
       };
     const land = () => {
+      const g0 = f.gy;
       f.on = true;
       f.sw = 0;
       f.yw = yw;
@@ -2173,6 +2182,7 @@ function feet(c, b, mode_) {
         f.gy = cy;
         f.px = f.pz = f.lp = 0;
       }
+      f.gv = fresh ? 0 : Math.max(0, g0 - f.gy); /* the ground is lower than expected: the foot gets there in a moment, not at once */
     };
     if (mode === 1) {
       if (W && (W.on[k][u] || (f.on && cl.v < 2.4 && !o.on && !W.on[1 - k][u]))) {
@@ -2202,7 +2212,7 @@ function feet(c, b, mode_) {
           f.ly = cy;
           f.n = 0;
         }
-        const e = clamp((q - f.s0) / (1 - f.s0), 0, 1);
+        const e = (f.e = clamp((q - f.s0) / (1 - f.s0), 0, 1));
         if (un && e < 0.86 && f.n++ % 3 === 0 && W) {
           /* where will it come down? */ const j = back ? (u - W.bk[k][u] + 64) & 31 : (u + W.to[k][u]) & 31,
             tl = Math.min(1, rem / 32 / (b.rate || 1)),
@@ -2275,7 +2285,13 @@ function feet(c, b, mode_) {
       on = mode && (f.on || f.st > 0);
     if (mode) f.cy = damp(f.cy, f.on ? clamp(-so, -0.05, 0.16) : Math.max(0, -so), 24, dt);
     else f.cy = 0;
-    let ay = WP[a + 1] + f.gy - cy + up + sink + f.cy;
+    let ay = WP[a + 1] + f.gy - cy + up + sink + f.cy + (f.gv > 0.002 ? (f.gv *= Math.exp(-22 * dt)) : 0);
+    if (mode === 1 && un && f.sw && f.gy > cy + 0.02)
+      /* over steps: the heel is up already, the foot only has to clear them */ ay = lerp(
+        ay,
+        Math.min(ay, Math.max(ay - f.gy + cy, f.gy + 0.155 * s)),
+        smooth(0, 0.2, f.e || 0) * (1 - smooth(0.6, 1, f.e || 0)),
+      );
     if (mode && !f.on) {
       const X = bx + ox,
         Z = bz + oz,

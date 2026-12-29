@@ -26,4 +26,5 @@ window.CONFIG = {
   shower_chance:   { value: 1.0,  min: 0.0, max: 2.0, step: 0.1 },      // how often the rain comes back
   hit_pause:       { value: 0.045, min: 0.0, max: 0.15, step: 0.005 },  // seconds the world holds on a clean hit
   volume:          { value: 1.0,  min: 0.0, max: 1.5, step: 0.05 },     // times the sound slider
+  road_overlay:    { value: 0,    min: 0,   max: 3,   step: 1 },        // 1 draws lanes, crossings, turning paths and faults on the road, 2 the walking network too, 3 with a bus
 };

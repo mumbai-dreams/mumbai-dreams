@@ -1,4 +1,4 @@
-"""Soft shade for every older head and body, one number for each point of its finest step: build/pack/folk.json = { ao: { name: base64 } }. python3 folk_ao.py    (about 20 s, 200 MB)"""
+"""Soft shade for every older head and body and for the clothes over them, one number for each point of the finest step: build/pack/folk.json = { ao: { name: base64 } }. python3 folk_ao.py    (about 30 s, 250 MB)"""
 
 import sys, os, json, base64, gzip, zlib
 
@@ -23,7 +23,7 @@ def und(T, o, n, c):
 
 P_ = {}
 for p in D['h']['parts']:
-    if p['k'] not in ('head', 'body', 'hero'):
+    if p['k'] not in ('head', 'body', 'hero', 'gar') or p['n'] in ('beardL', 'beardS', 'gloves_m', 'calf_m', 'calf_f'):
         continue
     l = p['lod'][0]
     v = l['v']
@@ -32,7 +32,44 @@ for p in D['h']['parts']:
     N = und(np.int8, l['n'], v, 4)[:, :3] / 127.0
     k = und(np.int16, l['k'], v, 1)[:, 0]
     P_[p['n']] = (p, P, T, N, k)
+# who wears it and what else is worn with it
+WITH = dict(
+    saree_skirt=['b_blouse', 'saree_pallu', 'h_fmedn'],
+    saree_pallu=['b_blouse', 'saree_skirt', 'h_fmedn'],
+    odhni=['b_f06', 'h_fmedn'],
+    dupatta=['b_f06', 'h_fmedn'],
+    stole=['b_fmed', 'h_fmedn'],
+    nauvari=['b_blouse', 'h_fmedn'],
+    lungi=['b_a11s', 'h_poln'],
+    lungi_half=['b_a11s', 'h_poln'],
+    vest_hv=['b_a14', 'h_poln'],
+    bandi=['b_a15', 'h_poln'],
+    apron=['b_a14', 'h_poln'],
+    towel=['b_ganji', 'h_poln'],
+    gamcha=['b_ganji', 'h_poln'],
+    raincoat_m=['b_a09', 'h_poln'],
+    raincoat_f=['b_f08', 'h_fmedn'],
+)
 for n, (p, P, T, N, k) in P_.items():
+    if p['k'] != 'gar':
+        continue
+    L = [P_[m] for m in WITH[n]]
+    at = np.cumsum([len(P)] + [len(q[1]) for q in L])
+    b = BVH(np.concatenate([P] + [q[1] for q in L]), np.concatenate([T] + [q[2] + at[i] for i, q in enumerate(L)]))
+    q = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
+    a, _ = b.shade(P, q, 128, 0.004, 0.30)
+    f, i = weld(P)
+    i = i.reshape(-1)
+    s = np.zeros(len(f))
+    m = np.zeros(len(f))
+    np.add.at(s, i, a)
+    np.add.at(m, i, 1)
+    a = 0.3 * a + 0.7 * (s / m)[i]
+    out[n] = np.clip(np.round(np.clip(a, 0.12, 1) * 255), 0, 255).astype(np.uint8)
+    print('%-12s mean %.2f, tenth %.2f, least %.2f' % (n, a.mean(), np.quantile(a, 0.1), a.min()))
+for n, (p, P, T, N, k) in P_.items():
+    if p['k'] == 'gar':
+        continue
     # a head stands on shoulders, a body carries a head: each is shaded with the usual other half beside it
     mate = ('b_a14' if p['s'] == 'm' else 'b_fmed') if n[0] == 'h' else ('h_poln' if p['s'] == 'm' else 'h_fmedn')
     _, Pm, Tm, _, _ = P_[mate]

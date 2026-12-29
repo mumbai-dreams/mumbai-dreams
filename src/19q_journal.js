@@ -111,7 +111,7 @@ const JFOLK = [
     n: 'Aai',
     d: 'आई',
     c: '#b86a9a',
-    t: 'In the chawl in Girgaon. Knows from your voice whether you have eaten.',
+    t: 'In the flat over the garage. Knows from your voice whether you have eaten.',
     now: () => 'Call her. It does you good.',
   },
 ];
@@ -200,7 +200,7 @@ function openWork(L) {
         () => goThere(m.mk),
       ),
     );
-  if (GAME.mission >= 3)
+  if (CANON.corners() >= 3)
     for (const t of TURF)
       if (!t.own)
         L.push(
@@ -262,9 +262,10 @@ function nowPanel(box) {
   nb[1].textContent = clockText();
   n.appendChild(h);
   const g = jEl('div', undefined, 'jn'),
+    A = storyAt(),
     own = TURF.filter(t => t.own).length;
   g.append(
-    jTile(Math.min(GAME.mission, STORY.length) + ' / ' + STORY.length, 'missions', GAME.mission / STORY.length),
+    jTile(A.i + ' / ' + A.n, 'missions', A.i / A.n),
     jTile(own + ' / 6', 'corners', own / 6),
     jTile(SEEN_.s.size + ' / ' + SIGHTL.length, 'sights', SEEN_.s.size / SIGHTL.length),
     jTile(pct(SEEN_.km / SEEN_.tot), 'of the streets', SEEN_.km / SEEN_.tot),
@@ -330,7 +331,7 @@ function journalPage() {
             '  ·  ' +
             (t.own
               ? tr('Their corner belongs to the union now.')
-              : GAME.mission < 3
+              : CANON.corners() < 3
                 ? tr('You have heard the name.')
                 : tr('They hold their corner.')),
         ),
@@ -578,16 +579,6 @@ OPENS.howto = () => {
   howPage();
 };
 {
-  const pg = pauseGame;
-  pauseGame = function (b) {
-    pg(b);
-    if (GAME.paused)
-      try {
-        nowPanel($('paner'));
-      } catch (e) {
-        console.warn('pause panel', e && e.message);
-      }
-  };
   const pc = paintControls;
   paintControls = function () {
     pc();

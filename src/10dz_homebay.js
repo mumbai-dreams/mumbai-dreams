@@ -1,27 +1,9 @@
 /* ============================================================
-   10dz  THE STAIRCASE DOOR: one bay of a chawl near Girgaon belongs to no shop. Its door leads to the stairs, the stairs to the gallery, the gallery to Arjun's room (18t).
-        Here the house is found and holes are left for real walls. This file stands before the shop fronts (10e), so that nobody hangs a board there
+   10dz  A FLAT IN A HOUSE OF THE CITY: the house by the sea that has a flat for sale (18t) is found here, and holes are left in its front for real walls and a balcony to stand on.
+         HMS.list: the houses, homeFind() looks them up by place, homeLoc and homeAt go between the world and the measures of a house. This file stands before the shop fronts (10e)
    ============================================================ */
-/* houses with a home in them: where the front is, which bay is the door, which storey is lived in, how much of its front is ours */
-const HMS = {
-  list: [
-    {
-      k: 'chawl',
-      at: [-382.1, -1875.0],
-      st: 3,
-      bay: 1,
-      n: 3,
-      fl: 1,
-      cut: [
-        [-1.9583, 1.9583, 0, 1],
-        [-99, 99, 1, 2],
-      ],
-    },
-    { k: 'flat', at: [-71.1, -352.8], st: 0, bay: -1, fl: 4, cut: [[-8.5, -2.1, 4, 5]] },
-  ],
-  b: null,
-  by: null,
-};
+/* houses with a home in them: where the front is, which storey is lived in, how much of its front is ours */
+const HMS = { list: [{ k: 'flat', at: [-71.1, -352.8], st: 0, bay: -1, fl: 4, cut: [[-8.5, -2.1, 4, 5]] }], b: null, by: null };
 /* the building behind a front: looked up by place, not by number */
 function homeFind() {
   if (HMS.by) return HMS.by;
@@ -185,26 +167,5 @@ const homeCurve = curvedBalcony;
   curvedBalcony = function (g, cx, y, ...r) {
     if (HMS.y !== null && HMS.y !== undefined && Math.abs(y - HMS.y) < 0.05 && cx < 0) return;
     return homeCurve(g, cx, y, ...r);
-  };
-}
-/* the old builder of awnings, goods and boards is asked for one bay at a time (10e): ours gets nothing */
-{
-  const sf = shopFront;
-  shopFront = function (g, S, b, ...r) {
-    const h = homeFind().get(b.i);
-    if (h && h.bay >= 0 && b.w < 5) {
-      const [u, v] = homeLoc(h, b.x, b.z),
-        w = h.b.w / h.n;
-      if (Math.abs(u - (h.bay + 0.5 - h.n / 2) * w) < 0.3 && Math.abs(v + h.b.d / 2) < 0.3) return;
-    }
-    return sf(g, S, b, ...r);
-  };
-}
-{
-  const hb = hangBoards;
-  hangBoards = function (g, b, k, ...r) {
-    const h = homeFind().get(b.i);
-    if (h && h.bay === k && Math.abs(wrapA(b.yaw - h.yaw)) < 0.1) return;
-    return hb(g, b, k, ...r);
   };
 }

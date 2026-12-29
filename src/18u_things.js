@@ -297,7 +297,7 @@ HOOK.sim.push(dt => {
     if (GAME.active || PANEL.on || H.nap) U.mail = 8;
     else {
       U.mail = 0;
-      sendMail('Aai', AAI[U.n % AAI.length]);
+      sendMail('Aaji', AAI[U.n % AAI.length]);
       U.n++;
       saveSoon();
     }

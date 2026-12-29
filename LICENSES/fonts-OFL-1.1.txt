@@ -1,4 +1,4 @@
-Fonts in this project, cut down to the letters the game uses (build/fonts.css and src/03a_fonts.js):
+Fonts in this project, cut down to the letters the game uses (build/fonts.css, src/03a_fonts.js and build/pack/hand.json):
 
 Yatra One: Copyright 2014 The Yatra Project Authors.
 Baloo 2: Copyright 2019 The Baloo 2 Project Authors (https://github.com/EkType/Baloo2)
@@ -11,6 +11,7 @@ Comic Relief: Copyright 2013 The Comic Relief Project Authors (https://github.co
 Archivo Black: Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
 Lora (italic): Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
 Poppins: Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+Kalam: Copyright (c) 2014, Indian Type Foundry (info@indiantypefoundry.com).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

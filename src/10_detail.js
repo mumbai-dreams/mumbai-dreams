@@ -823,8 +823,11 @@ function wires(g, x0, z0, cs, R) {
     let prev = null;
     for (let k = 0; k <= n; k++) {
       const a = edgeAt(e, 5 + (k * (e.len - 10)) / Math.max(1, n), {}),
-        px = a.x + a.dz * (e.hw + 0.35) * sd,
-        pz = a.z - a.dx * (e.hw + 0.35) * sd,
+        q_ = polesAt(e)[k];
+      if (!q_) continue;
+      const px = q_[0],
+        pz = q_[1],
+        sd = q_[2],
         inn = px >= x0 && px < x0 + cs && pz >= z0 && pz < z0 + cs,
         h = 7.2 + RR() * 1.2;
       if (inn) {

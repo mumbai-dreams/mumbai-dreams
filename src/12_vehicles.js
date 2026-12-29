@@ -827,7 +827,7 @@ function vehSpecs() {
         'ttvan',
         Object.assign(
           {
-            name: 'Tempo Traveller',
+            name: 'Tour van',
             hw: 0.99,
             hl: 3.0,
             h: 2.62,

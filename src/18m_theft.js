@@ -230,7 +230,7 @@ const GAADI = (() => {
       p.cw = t ? t.i : -1;
     }
     const t = p.cw >= 0 ? TURF[p.cw] : null;
-    return t && !t.own && GAME.mission > 1 ? t : null;
+    return t && !t.own && CANON.corners() > 1 ? t : null;
   }
   const specOf = p => (p && p.spec !== undefined && G.list && !G.list.got[p.spec] ? SPEC[p.spec] : null);
   /* a driver in traffic: his vehicle, his temper */
@@ -2453,7 +2453,7 @@ const GAADI = (() => {
       nm = pick(f ? SHE : HE),
       t = turfAt(o.x, o.z),
       foes =
-        t && !t.own && GAME.mission > 1
+        t && !t.own && CANON.corners() > 1
           ? [0, 1]
               .map(i => {
                 const w = toWorld(v, -(v.S.hw + 1.1), 1 - i * 2.2);

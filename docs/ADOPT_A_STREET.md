@@ -8,7 +8,7 @@ If you adopt a street, you tell us what it is really like, and you keep an eye o
 
 1. Choose a street from the [issues marked "adopt a street"](https://github.com/mumbai-dreams/mumbai-dreams/labels/adopt%20a%20street), or name another one between Colaba, Malabar Hill and Masjid Bunder. Write a comment that it is yours now.
 2. Walk from one end to the other with open eyes, or do it from memory if you know it well.
-3. Go to the same place in the game. The issue gives you two numbers, `x` and `z`. [Play it in the browser](https://mumbai-dreams.github.io/mumbai-dreams/) and start or continue a game. If you sit in a vehicle, get out first. Open the console of the browser (`F12`) and type for example `PL.x = 454; PL.z = -1614`. `setHour(18)` changes the hour. The key `K` opens the photo mode, where you can look around freely and save a picture.
+3. Go to the same place in the game. The issue gives you two numbers, `x` and `z`. [Play it in the browser](https://mumbai-dreams.github.io/mumbai-dreams/) and start or continue a game. A new game begins with films: hold `Space` to skip them. As soon as you can walk, open the console of the browser (`F12`) and type for example `PL.x = 454; PL.z = -1614`. If you sit in a vehicle, get out first. The story begins on a rainy evening: the key `T` changes the hour, `R` stops the rain. The key `K` opens the photo mode, where you can look around freely and save a picture.
 4. Copy the sheet below into a comment and fill it in. Half a sheet is useful too.
 
 ```text

@@ -38,6 +38,7 @@ const BKW = 4,
         64: [0.004, 1.772, 0.092, 0.09],
         65: [0, 1.478, 0.034, 0.13],
       },
+      f: { 63: [0, 1.59, -0.15, 0.17], 64: [0, 1.7, 0.03, 0.09] },
     },
     /* in full precision: 2 km from the middle of the map single numbers step by a quarter of a millimetre, and 13bb needs them finer */ ba: new Float64Array(
       CPUMAX * NJ * 12,
@@ -143,7 +144,7 @@ uniform highp sampler2D uMesh;
 #else
 attribute vec4 position4,aN4,aJ,aW,aC4;
 #endif
-vec4 h0,h1,h2,h3,h4,h5,hW,hC,hJ; vec3 hP,hN,oP; vec2 hU; float hK,hF,hX;
+vec4 h0,h1,h2,h3,h4,h5,hW,hC,hJ; vec3 hP,hN,oP,hR /* place measured from his own feet: far from the middle of the map the place in the world is too coarse for a face */,hV; vec2 hU; float hK,hF,hX;
 float d4(float v){ v=mod(floor(v),16.); return (v>7.5?v-16.:v)/7.; }
 vec3 u24(float f){ float r=floor(f/65536.); f-=r*65536.; float g=floor(f/256.); return vec3(r,g,f-g*256.)/255.; }
 vec3 qrot(vec4 q,vec3 v){ vec3 t=2.*cross(q.xyz,v); return v+q.w*t+cross(q.xyz,t); }
@@ -159,6 +160,7 @@ void hum_(){
  oP=hP-(h2.w>1.5?vec3(0.,1.522,-.045):vec3(0.,1.587,.02));   /* measured from the head */
  hP+=hN*hF*.064*max(-.10,h3.w);
  if(hK<767.5&&hK>255.5&&oP.y>-.07){ /* no two faces alike: width, jaw, nose */ vec3 f=vec3(floor(h5.w/65536.),mod(floor(h5.w/256.),256.),mod(h5.w,256.))/127.5-1.; float up=smoothstep(-.07,-.01,oP.y); hP.x*=1.+up*(f.x*.045+f.y*.07*(1.-smoothstep(.0,.075,oP.y))); vec3 n=(oP-vec3(0.,.062,.128))/vec3(.022,.026,.03); float g=exp(-dot(n,n)); hP.x*=1.+f.z*.20*g; hP.z+=f.z*.004*g; hP.y+=up*f.y*-.004*(1.-smoothstep(-.02,.04,oP.y)); }
+ if(hK>255.5&&hK<511.5&&oP.z>.075&&abs(oP.x)<.034){ /* lips that touch while he is silent */ float lo=0.; for(int i=0;i<4;i++) if(abs(hJ[i]-27.)<.5) lo+=hW[i]; float f_=h2.w>1.5?1.:0.,q=(oP.y-mix(.0275,.0299,f_))/.0055,w=exp(-q*q)*(1.-smoothstep(.016,.032,abs(oP.x))),sh_=1.-clamp(d4(hX/4096.),0.,1.); hP.yz+=w*sh_*mix(vec2(-.0006,.0002),vec2(.0011,.0008),smoothstep(.25,.75,lo)); }
  if(hX>.5&&hK>255.5&&hK<767.5&&oP.z>.03){ /* the face moves: corners of the mouth, cheeks, brows, inner brows, jaw, lids. Every head has these places within 4 mm of each other */
   float f_=h2.w>1.5?1.:0.,sm=d4(hX),br=d4(hX/16.),wo=d4(hX/256.),op=d4(hX/4096.),li=d4(hX/65536.),b_=.115-.0065*f_,sx=sign(oP.x),g,g2; vec3 q=vec3(abs(oP.x),oP.yz),e=(q-mix(vec3(.024,.023,.100),vec3(.022,.0275,.091),f_))/vec3(.015,.013,.024);
   g=exp(-dot(e,e)); hP+=g*vec3(sx*sm*.0060,sm*.0062,-max(sm,0.)*.0035); e=(q-vec3(.046,.052,.086-.006*f_))/vec3(.020,.017,.026); g=exp(-dot(e,e))*max(sm,0.); hP.yz+=g*vec2(.0040,.0030);
@@ -166,45 +168,67 @@ void hum_(){
   float jw=0.; for(int i=0;i<4;i++) if(abs(hJ[i]-27.)<.5) jw+=hW[i]; hP.yz-=jw*max(op,0.)*vec2(.0150,.0040); g=(q.x-.032)/.017; g2=(q.y-b_+.0075)/.0055; hP.y-=exp(-g*g-g2*g2)*smoothstep(.060,.075,q.z)*li*.0055; }
  vec4 A=vec4(0.),B=A,C=A; bool bk=mod(h2.w,2.)>.5; int r0=int(h2.x+.5),r1=int(h2.y+.5);
  for(int i=0;i<4;i++){ float w=hW[i]; if(w<.002) continue; int j=int(hJ[i]+.5);
-  if(!bk){ ivec2 q=ivec2(j*3,r0); A+=w*texelFetch(uBones,q,0); B+=w*texelFetch(uBones,q+ivec2(1,0),0); C+=w*texelFetch(uBones,q+ivec2(2,0),0); }
+  if(!bk){ ivec2 q=ivec2(j*3,r0); vec4 a=texelFetch(uBones,q,0),b=texelFetch(uBones,q+ivec2(1,0),0),c=texelFetch(uBones,q+ivec2(2,0),0); a.w-=h0.x; b.w-=h0.y; c.w-=h0.z; A+=w*a; B+=w*b; C+=w*c; }
   else {
 #ifndef HFAR
    if(j>26) j=j<30?5:j<45?9:j<60?13:j==63||j==64?5:3;
 #endif
    ivec2 q=ivec2((r0%${BKW})*${NX * 3}+j*3,r0/${BKW}),p=ivec2((r1%${BKW})*${NX * 3}+j*3,r1/${BKW}); A+=w*mix(texelFetch(uBake,q,0),texelFetch(uBake,p,0),h2.z); B+=w*mix(texelFetch(uBake,q+ivec2(1,0),0),texelFetch(uBake,p+ivec2(1,0),0),h2.z); C+=w*mix(texelFetch(uBake,q+ivec2(2,0),0),texelFetch(uBake,p+ivec2(2,0),0),h2.z); } }
- vec4 p4=vec4(hP,1.); hP=vec3(dot(A,p4),dot(B,p4),dot(C,p4)); hN=vec3(dot(A.xyz,hN),dot(B.xyz,hN),dot(C.xyz,hN)); if(bk){ hP=h0.xyz+qrot(h1,hP*h0.w); hN=qrot(h1,hN); } hP.xz=h0.xz+(hP.xz-h0.xz)*(1.+.17*min(0.,h3.w)); hN=normalize(hN+vec3(1e-6));   /* the slim ones are narrower all round */
- if(hK>1023.5&&hK<1279.5&&hC.a>.01){ /* loose cloth stirs in the sea breeze */ float t=uHT*2.3+h0.x*.7; hP+=hC.a*vec3(sin(t+oP.y*6.),0.,cos(t*.83+oP.y*5.+oP.x*4.))*.022; }
+ vec4 p4=vec4(hP,1.); hP=vec3(dot(A,p4),dot(B,p4),dot(C,p4)); hN=vec3(dot(A.xyz,hN),dot(B.xyz,hN),dot(C.xyz,hN)); hR=hP; vec3 cv=cameraPosition-h0.xyz; if(bk){ hR=qrot(h1,hP*h0.w); hN=qrot(h1,hN); vec4 qi=vec4(-h1.xyz,h1.w); cv=qrot(qi,cv-hR); } else cv-=hR; hV=cv.x*A.xyz+cv.y*B.xyz+cv.z*C.xyz; hR.xz*=1.+.17*min(0.,h3.w); hN=normalize(hN+vec3(1e-6));   /* the slim ones are narrower all round */
+ if(hK>1023.5&&hK<1279.5&&hC.a>.01){ /* loose cloth stirs in the sea breeze */ float t=uHT*2.3+h0.x*.7; hR+=hC.a*vec3(sin(t+oP.y*6.),0.,cos(t*.83+oP.y*5.+oP.x*4.))*.022; }
+ hP=h0.xyz+hR;
 }
 `;
 const hdef = (m, far) => {
   if (far) m.defines = Object.assign(m.defines || {}, { HFAR: 1 });
   return m;
 };
-function humanMat(u, far) {
+/* N = the light of 13bb for people seen from near (skin, eyes, hair, cloth), or nothing */
+function humanMat(u, far, N) {
   const m = hdef(
-    patch(std({ side: THREE.DoubleSide }), 'human' + (far ? 'F' : ''), {
-      u,
+    patch(std({ side: THREE.DoubleSide }), 'human' + (far ? 'F' : N ? 'N' : ''), {
+      u: N ? Object.assign({}, N.u, u) : u,
       tinted: true,
-      vp: 'uniform float uHT;\n' + HSKIN + 'varying vec2 vPu; varying vec4 vLay; varying vec4 vS,vP,vK,vC; varying vec3 vO;',
-      vb: 'transformed=hP; vPu=hU; vLay=vec4(floor(hK/256.),mod(hK,256.),h2.w,0.); vC=hC; vO=oP; if(hK<1023.5){ vS=vec4(h3.rgb,h4.w); vP=vec4(h4.rgb,0.); vK=vec4(h5.rgb,h3.w); } else { vec3 a=u24(iR.z),b=u24(iR.w); vS=vec4(a*a,0.); vP=vec4(b*b,0.); vK=vec4(0.); }',
+      vp:
+        'uniform float uHT;\n' +
+        HSKIN +
+        (N ? N.vp : '') +
+        'varying vec2 vPu; varying vec4 vLay; varying vec4 vS,vP,vK,vC; varying vec3 vO;',
+      vb:
+        'transformed=hP; vPu=hU; vLay=vec4(floor(hK/256.),mod(hK,256.),h2.w,0.); vC=hC; vO=oP; if(hK<1023.5){ vS=vec4(h3.rgb,h4.w); vP=vec4(h4.rgb,0.); vK=vec4(h5.rgb,h3.w); } else { vec3 a=u24(iR.z),b=u24(iR.w); vS=vec4(a*a,0.); vP=vec4(b*b,0.); vK=vec4(0.); }' +
+        (N ? N.vb : ''),
       fp:
         `precision highp sampler2DArray; uniform sampler2DArray uPC,uPN,uPM,uPR,uSt; varying vec2 vPu; varying vec4 vLay; varying vec4 vS,vP,vK,vC; varying vec3 vO;` +
-        COTAN,
-      map: /* glsl */ `float kd=floor(vLay.x+.5),ly=floor(vLay.y+.5),nk=0.,skn=0.,rgh=.8,mtl=0.,hrl=0.,bmp=0.; vec2 dx_=dFdx(vPu),dy_=dFdy(vPu); vec3 pm=vec3(0.),col=vec3(1.);
- if(kd<1.5){ vec4 pc=textureGrad(uPC,vec3(vPu,ly),dx_,dy_); pm=textureGrad(uPM,vec3(vPu,ly),dx_,dy_).rgb; float fx_=max(0.,1.-pm.r-pm.g-pm.b); vec3 fc=pc.rgb; float bs=floor(vS.w+.001),age=vS.w-bs;
+        COTAN +
+        (N ? N.fp : ''),
+      map:
+        /* glsl */ `float ha_=1.,kd=floor(vLay.x+.5),ly=floor(vLay.y+.5),nk=0.,skn=0.,rgh=.8,mtl=0.,hrl=0.,bmp=0.; vec2 dx_=dFdx(vPu),dy_=dFdy(vPu); vec3 pm=vec3(0.),col=vec3(1.);
+ if(kd<1.5){ vec4 pc=textureGrad(uPC,vec3(vPu,ly),dx_,dy_); pm=textureGrad(uPM,vec3(vPu,ly),dx_,dy_).rgb; float fx_=max(0.,1.-pm.r-pm.g-pm.b); ${
+   N
+     ? `/* the hairline: the mask is coarse and runs in teeth, the photograph knows every hair. What is dark there, and near the hair, is hair */
+  if(kd>.5&&vPu.y<.47&&pm.r+pm.g<.05){ float w_=abs(vPu.x-.5),q_=1.-dot(textureLod(uPM,vec3(vPu,ly),3.4).rgb,vec3(1.)),k_=1.-smoothstep(.05,.22,dot(pc.rgb,vec3(.2126,.7152,.0722))),f_=mix(clamp(q_*1.5+k_-.75,0.,1.),fx_,max((1.-smoothstep(.135,.165,w_))*smoothstep(.185,.215,vPu.y),smoothstep(.43,.47,vPu.y))); pm.b=clamp(1.-f_-pm.r-pm.g,0.,1.); fx_=f_; }`
+     : ''
+ } vec3 fc=pc.rgb; float bs=floor(vS.w+.001),age=vS.w-bs;
   if(kd>.5&&!(vPu.x<.32&&vPu.y>.63)){ /* hair, brows and stubble: black, or grey with the years */ float l=dot(pc.rgb,vec3(.3,.59,.11)),l2=min(l,.17); fc=mix(vec3(l2)*vec3(1.05,.93,.84)*.62,vec3(.10+l2*2.1),age); hrl=fx_; if(bs>.5&&pm.b>.3){ vec3 bm=texture(uBrd,(vPu-vec2(.25,.22))/vec2(.5,.40)).rgb; float b_=bs<1.5?bm.r:bs<2.5?bm.g:bm.b; pc.rgb=mix(pc.rgb,mix(vec3(.020,.015,.012),vec3(.34),age)*(.7+.6*texture2D(uNoise,vPu*37.).r),b_*step(.25,vPu.x)*step(vPu.x,.75)*step(.22,vPu.y)*step(vPu.y,.62)*step(.27,1.-abs(vPu.x-.5)*1.2)); } }
   col=fc*fx_+pc.rgb*(pm.r*vS.rgb*2.+pm.g*vP.rgb*2.+pm.b*vK.rgb*2.2222); skn=pm.b; rgh=mix(mix(.62,.88,min(1.,pm.r+pm.g)),.47,skn); }
- else if(kd<2.5){ vec4 pc=textureGrad(uPR,vec3(vPu,ly),dx_*.7,dy_*.7); float a_=clamp((pc.a-.42)*3.2+.5,0.,1.); if(a_<.35) discard; float l=min(.22,dot(pc.rgb,vec3(.3,.59,.11))); col=abs(ly-uScarf)<.5?pc.rgb*vP.rgb*1.15:mix(vec3(l)*vec3(1.05,.93,.84)*.7,vec3(.10+l*1.8),fract(vS.w+.001)); hrl=1.; rgh=.5; }
+ else if(kd<2.5){ vec4 pc=textureGrad(uPR,vec3(vPu,ly),dx_*.7,dy_*.7); float a_=clamp((pc.a-.42)*3.2+.5,0.,1.); if(a_<${N ? '.10' : '.35'}) discard; ha_=a_; float l=min(.22,dot(pc.rgb,vec3(.3,.59,.11))),ag_=fract(vS.w+.001); ${N ? '/* lashes do not turn grey */ if(abs(vO.x)<.058&&abs(vO.y-mix(.0992,.0907,step(1.5,vLay.z)))<.028&&vO.z>.055) ag_=0.;' : ''} col=abs(ly-uScarf)<.5?pc.rgb*vP.rgb*1.15:mix(vec3(l)*vec3(1.05,.93,.84)*.7,vec3(.10+l*1.8),ag_); hrl=1.; rgh=.5; }
  else if(kd<3.5){ skn=1.; col=vK.rgb*(.90+.2*texture2D(uNoise,vPu*3.).r)*vC.rgb; rgh=.48; }
  else if(kd<4.5){ /* cloth: red = first colour, green = second, blue = gold thread */ vec3 q=textureGrad(uSt,vec3(vPu,ly),dx_,dy_).rgb; col=(q.r*vS.rgb+q.g*vP.rgb+q.b*vec3(.86,.56,.17))*vC.rgb; mtl=q.b*.75; rgh=mix(.78,.36,q.b); if(abs(ly-uOil)<.5) rgh=.24; bmp=dot(q,vec3(.6)); }
  else { float tc=floor(ly/64.); ly-=tc*64.; vec3 q=textureGrad(uSt,vec3(vPu,ly),dx_,dy_).rgb,ti=tc<.5?vec3(1.):tc<1.5?vS.rgb:vP.rgb; if(ly<${INKS}.-.5) q=tc>.5&&tc<1.5?q.r*vS.rgb+q.g*vP.rgb+q.b*vec3(.86,.56,.17):(q.r+q.g+q.b)*ti; else q=pow(q,vec3(2.2))*ti; col=q*vC.rgb*vC.rgb; mtl=step(.5,vC.a); rgh=max(.06,(vC.a-.5*mtl)*2.); mtl*=.85; bmp=dot(q,vec3(.6)); }
  if(kd>.5&&kd<3.5&&abs(kd-2.)>.5&&(kd<1.5||ly>.5)){ /* where two necks cross */ nk=vC.a*skn; if(nk>.002) col=mix(col,vK.rgb*vC.r*1.25*(.95+.10*texture2D(uNoise,vO.xy*7.+vO.z*5.).r),nk); }
- diffuseColor.rgb=col; diffuseColor.a=1.;`,
+ diffuseColor.rgb=col; diffuseColor.a=1.;` + (N ? N.map : ''),
       rough: 'roughnessFactor=rgh*mix(1.,.80,uWet*.8);',
       metal: 'metalnessFactor=mtl;',
-      norm: 'if(kd<1.5){ vec2 nt=textureGrad(uPN,vec3(vPu,ly),dx_,dy_).xy*2.-1.; nt.y=-nt.y; normal=bumpN(normal,-vViewPosition,vPu,nt,(1.15+fract(vS.w+.001)*skn*1.5)*(1.-.85*nk)); } else if(kd>3.5){ vec2 dh=vec2(dFdx(bmp),dFdy(bmp))*.0016; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 g_=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-g_); }',
-      /* the painted scalp and the strands over it must shine alike */ phys: 'material.specularColor=mix(mix(vec3(.036)*(1.-.6*hrl),vec3(.030),skn),material.specularColor,step(.01,mtl));',
-      emis: `vec3 vv_=normalize(vViewPosition); vec3 nw_=inverseTransformDirection(normal,viewMatrix); float sn_=dot(nw_,uSun); float wr_=clamp((sn_+.5)/1.5,0.,1.)-clamp(sn_,0.,1.); totalEmissiveRadiance+=diffuseColor.rgb*(uFillC*(.40+.60*clamp(dot(normal,normalize(vv_+vec3(.35,.6,0.))),0.,1.))+skn*vec3(1.,.36,.18)*uSunCol*wr_*.30); float rim=pow(clamp(1.-dot(vv_,normal),0.,1.),3.5); totalEmissiveRadiance+=(diffuseColor.rgb*.7+.02)*uSunCol*rim*.42*max(0.,dot(normalize(vWPos-cameraPosition),uSun)+.25);`,
+      norm: N
+        ? N.norm
+        : 'if(kd<1.5){ vec2 nt=textureGrad(uPN,vec3(vPu,ly),dx_,dy_).xy*2.-1.; nt.y=-nt.y; normal=bumpN(normal,-vViewPosition,vPu,nt,(1.15+fract(vS.w+.001)*skn*1.5)*(1.-.85*nk)); } else if(kd>3.5){ vec2 dh=vec2(dFdx(bmp),dFdy(bmp))*.0016; vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx); float dt=dot(sx,r1); vec3 g_=sign(dt)*(dh.x*r1+dh.y*r2); normal=normalize(abs(dt)*normal-g_); }',
+      /* the painted scalp and the strands over it must shine alike */ phys:
+        'material.specularColor=mix(mix(vec3(.036)*(1.-.6*hrl),vec3(.030),skn),material.specularColor,step(.01,mtl));' + (N ? N.phys : ''),
+      env: N ? N.env : '',
+      lampMul: N ? N.lampMul : '',
+      emis: N
+        ? ''
+        : `vec3 vv_=normalize(vViewPosition); vec3 nw_=inverseTransformDirection(normal,viewMatrix); float sn_=dot(nw_,uSun); float wr_=clamp((sn_+.5)/1.5,0.,1.)-clamp(sn_,0.,1.); totalEmissiveRadiance+=diffuseColor.rgb*(uFillC*(.40+.60*clamp(dot(normal,normalize(vv_+vec3(.35,.6,0.))),0.,1.))+skn*vec3(1.,.36,.18)*uSunCol*wr_*.30); float rim=pow(clamp(1.-dot(vv_,normal),0.,1.),3.5); totalEmissiveRadiance+=(diffuseColor.rgb*.7+.02)*uSunCol*rim*.42*max(0.,dot(normalize(vWPos-cameraPosition),uSun)+.25);`,
     }),
     far,
   );
@@ -216,16 +240,33 @@ function humanMat(u, far) {
       'uniform float uScarf,uOil; uniform sampler2D uBrd; uniform sampler2DArray uPC',
     );
     s.vertexShader = s.vertexShader.replace('#include <beginnormal_vertex>', 'hum_(); vec3 objectNormal=hN;');
+    if (!far)
+      s.vertexShader = s.vertexShader.replace(
+        '#include <project_vertex>',
+        'vec4 mvPosition=vec4(mat3(viewMatrix)*(hR+(h0.xyz-cameraPosition)),1.); gl_Position=projectionMatrix*mvPosition;',
+      );
+    if (N) N.last(s);
   };
+  if (N) N.mat(m);
   return m;
 }
+/* in the city's shadow everybody starts an arm's length behind himself: its points are nine centimetres wide, and he would throw blocks onto his own face. Other passes that use this material get him in his place */
+const SHPUSH = { value: 0 },
+  shadowPush = m => {
+    m.onBeforeShadow = () => {
+      SHPUSH.value = 0.4;
+    };
+    m.onAfterShadow = () => {
+      SHPUSH.value = 0;
+    };
+  };
 function humanDepth(u, far) {
   const m = hdef(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), far);
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, u);
+    Object.assign(s.uniforms, u, { uPush: SHPUSH, uSun: GU.uSun });
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uHT;\n' + HSKIN)
-      .replace('#include <begin_vertex>', 'hum_(); vec3 transformed=hP;');
+      .replace('#include <common>', '#include <common>\nuniform float uHT,uPush; uniform vec3 uSun;\n' + HSKIN)
+      .replace('#include <begin_vertex>', 'hum_(); vec3 transformed=hP-uSun*min(uPush,max(0.,hR.y)*2.*uPush);');
   };
   m.customProgramCacheKey = () => 'humanD' + (far ? 'F' : '');
   return m;
@@ -261,6 +302,45 @@ const flipV = (u, k) => {
   for (let i = 0; i < k.length; i++) if (k[i] < 1024) u[i * 2 + 1] = 65535 - u[i * 2 + 1];
   return u;
 }; /* photographs hang upside down, painted cloth does not */
+/* round things (caps, bottles, handles) come as flat faces: where two faces meet at less than 38 degrees they get one soft normal, sharper edges stay edges */
+function softThing(l) {
+  const M = new Map(),
+    n = l.v,
+    q = l.n,
+    p = l.p,
+    out = new Int8Array(q);
+  for (let i = 0; i < n; i++) {
+    const k = Math.round(p[i * 3] * 8e3) + ',' + Math.round(p[i * 3 + 1] * 8e3) + ',' + Math.round(p[i * 3 + 2] * 8e3);
+    let a = M.get(k);
+    if (!a) M.set(k, (a = []));
+    a.push(i);
+  }
+  for (const a of M.values())
+    if (a.length > 1)
+      for (const i of a) {
+        const x = q[i * 4],
+          y = q[i * 4 + 1],
+          z = q[i * 4 + 2];
+        let X = 0,
+          Y = 0,
+          Z = 0;
+        for (const j of a) {
+          const u = q[j * 4],
+            v = q[j * 4 + 1],
+            w = q[j * 4 + 2];
+          if (x * u + y * v + z * w > 0.79 * 16129) {
+            X += u;
+            Y += v;
+            Z += w;
+          }
+        }
+        const s = 127 / (Math.hypot(X, Y, Z) || 1);
+        out[i * 4] = Math.round(X * s);
+        out[i * 4 + 1] = Math.round(Y * s);
+        out[i * 4 + 2] = Math.round(Z * s);
+      }
+  l.n = out;
+}
 async function loadHumans(progress) {
   const D = JSON.parse(assetText('pdata')),
     H = D.h;
@@ -432,9 +512,26 @@ async function loadHumans(progress) {
           for (let e = 0; e < 3; e++) l.n[a + e] = Math.round((v[e] / g) * 127);
         }
       }
+  /* soft shade in eye sockets, ears, under chin and arms, worked out beforehand (people/near/folk_ao.py); it travels in the green of the vertex colour, which heads and bodies do not use */ if (
+    asset.has('folk')
+  )
+    try {
+      const A = JSON.parse(await asset('folk')).ao;
+      for (const p of G)
+        if (A[p.n]) {
+          const l = p.lod[0],
+            q = b64(A[p.n]);
+          if (l.c && q.length === l.v)
+            for (let i = 0; i < l.v; i++)
+              if (l.k[i] >> 8 < 3) l.c[i * 4 + 1] = q[i]; /* plain skin (3) is multiplied by this colour: it would turn red */
+        }
+    } catch (e) {
+      console.warn('soft shade', e.message);
+    }
   const things = thingParts(HUM.sk);
   for (const t of things) {
     G.push(t);
+    if (t.lod[0].v < 9000) softThing(t.lod[0]);
     if (t.n.startsWith('neckp'))
       for (const l of t.lod)
         for (let i = 0; i < l.v; i++) {
@@ -510,9 +607,11 @@ async function loadHumans(progress) {
       uBrd: V(await flatTex(I.b)),
     },
     ord = Object.assign({}, base, { uPC: V(pc), uPN: V(pn), uPM: V(pm) });
-  HUM.mat = humanMat(ord);
+  HUM.base = base;
+  const NL = NEARP.folk();
+  HUM.mat = humanMat(ord, false, NL);
   HUM.matF = humanMat(ord, true);
-  HUM.matHero = humanMat(Object.assign({}, base, { uPC: V(hc), uPN: V(hn), uPM: V(hm) }));
+  HUM.matHero = humanMat(Object.assign({}, base, { uPC: V(hc), uPN: V(hn), uPM: V(hm) }), false, NL);
   PROBE.mats.push(HUM.mat, HUM.matF, HUM.matHero);
   const dm = humanDepth(base),
     dmF = humanDepth(base, true);
@@ -556,6 +655,7 @@ async function loadHumans(progress) {
     m.castShadow = m.receiveShadow = true;
     m.visible = false;
     m.layers.set(LAYER_DYN);
+    shadowPush(m);
     scene.add(m);
     P.lod[0].m = { m, g, a, n: 0, mx };
     HUM.near.push(P.lod[0].m);
@@ -573,6 +673,7 @@ async function loadHumans(progress) {
     m.castShadow = m.receiveShadow = true;
     m.visible = false;
     m.layers.set(LAYER_DYN);
+    shadowPush(m);
     scene.add(m);
     HUM.fr = { m, g, a, A: a.array, n: 0 };
   }
@@ -618,7 +719,11 @@ const packC = c =>
   Math.round(Math.sqrt(sat(c[0])) * 255) * 65536 + Math.round(Math.sqrt(sat(c[1])) * 255) * 256 + Math.round(Math.sqrt(sat(c[2])) * 255);
 /* one part of one person (or a loose thing) into this frame's lists */
 function emitPart(P, lv, row, a, b) {
-  if (P.near && NEARP.take(P, row, a, b)) return; /* seen from close up: 13bb draws him with skin, eyes and hair of his own */
+  let nr = 0;
+  if (NEARP.live && lv === 0 && P.k !== 'thing') {
+    nr = NEARP.enter(P, row, a, b);
+    if (nr < 0) return;
+  } /* seen from close up: 13bb draws some of them with a body of their own (-1); for the others it lends a place in its shadow picture */
   const L = P.lod[lv < P.lod.length ? lv : P.lod.length - 1],
     M = L.m;
   if (M) {
@@ -626,7 +731,7 @@ function emitPart(P, lv, row, a, b) {
     const i = M.n++ * 4,
       A = M.a.array;
     A[i] = row;
-    A[i + 1] = 0;
+    A[i + 1] = nr;
     A[i + 2] = a;
     A[i + 3] = b;
     return;

@@ -723,7 +723,7 @@ const { CREW, crewCall, crewRep, crewFeel, recruit, followers, dismissAll } = ((
           v.keep = false;
         }
       }
-      if (v.ai !== 'lane' || busy() || WANTED.stars > 2 || C.rep[v.crewT.i] > RED || PL.dead || GAME.mission < 2) continue;
+      if (v.ai !== 'lane' || busy() || WANTED.stars > 2 || C.rep[v.crewT.i] > RED || PL.dead || CANON.corners() < 2) continue;
       const d = far(v);
       if (d < 30 && clearSight(v.x, v.y0 + 1.3, v.z, PL.x, PL.y + 1.3, PL.z)) {
         v.see += 0.5 * (PL.on && !v.knows ? 0.6 : 1);
@@ -1233,7 +1233,7 @@ const { CREW, crewCall, crewRep, crewFeel, recruit, followers, dismissAll } = ((
       } else if (p.car_ && (p.car_.gone || (p.car_ !== PL.on && !VEHS.includes(p.car_)))) unseat(p.car_);
     const t = turfAt(PL.x, PL.z);
     /* the look-out: twelve paces off, with a gulel */ for (const q of TURF)
-      if (!q.own && q.men.length === 3 && q.men[0].foe && !q.look && GAME.mission > 1) {
+      if (!q.own && q.men.length === 3 && q.men[0].foe && !q.look && CANON.corners() > 1) {
         q.look = 1;
         const a = q.yaw + 1.2;
         for (const r of [11, 9, -10, 13]) {
@@ -1247,7 +1247,7 @@ const { CREW, crewCall, crewRep, crewFeel, recruit, followers, dismissAll } = ((
           break;
         }
       } else if (!q.men.length) q.look = 0;
-    if (busy() || WANTED.stars > 1 || GAME.mission < 2) return;
+    if (busy() || WANTED.stars > 1 || CANON.corners() < 2) return;
     /* rounds in their own streets */ if (t && !t.own && C.cars.length < 2 && (C.cT = (C.cT ?? 6) - 0.5) < 0) {
       C.cT = 18;
       const q = LAW.lawRoad(90, 180);

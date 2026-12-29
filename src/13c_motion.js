@@ -111,9 +111,9 @@ function baseClip(c) {
     o = c.o;
   switch (c.st) {
     case 'talk':
-      return CLP(c.foe ? 'talk3' : f ? TKF[c.var % 4] : TKM[c.var % 4]);
+      return CLP(c.foe ? 'talk3' : (f ? TKF : TKM)[(c.var + (c.iv || 0)) % 4]);
     case 'listen':
-      return CLP(f ? LSF[c.var % 5] : LSM[c.var % 6]);
+      return CLP(f ? LSF[(c.var + (c.iv || 0)) % 5] : LSM[(c.var + (c.iv || 0)) % 6]);
     case 'sit':
       return CLP(c.clip || (f ? STF[c.var % 4] : STM_[c.var % 4]));
     case 'squat':
@@ -155,7 +155,7 @@ function baseClip(c) {
   if (SEATH.has(c.ho || o.hold)) return CLP(f ? 'fidle1' : 'idle1');
   if (o.umb && !c.noUmb) return CLP(f ? 'fumb' : 'umb');
   if (o.phone) return CLP(c.var % 3 === 0 ? (f ? 'fcall' : 'call') : f ? 'ftext' : 'text');
-  return CLP(f ? IDF[c.var % 7] : IDM[c.var % 5]);
+  return CLP(f ? IDF[(c.var + (c.iv || 0)) % 7] : IDM[(c.var + (c.iv || 0)) % 5]);
 }
 function sample(cl, t, q, rp, n0, n1) {
   /* bones n0..n1 at time t (seconds) */ const u = cl.l ? ((t % cl.d) + cl.d) % cl.d : Math.min(t, cl.d - 1e-3),
@@ -174,6 +174,53 @@ function sample(cl, t, q, rp, n0, n1) {
     rp[2] = lerp(r[m + 2], r[m + 5], k);
   }
 }
+/* the same on a smooth curve through four pictures of the clip: with straight lines between pictures every limb changes its speed thirty times a second. u = place in the clip, 0..1 */
+function sampleC(cl, u, q, rp, n0, n1) {
+  const F = cl.f - 1;
+  let x = cl.l ? (u - Math.floor(u)) * F : clamp(u, 0, 1) * F,
+    i = Math.min(F - 1, Math.floor(x));
+  const k = x - i,
+    k2 = k * k,
+    k3 = k2 * k,
+    w0 = -0.5 * k3 + k2 - 0.5 * k,
+    w1 = 1.5 * k3 - 2.5 * k2 + 1,
+    w2 = -1.5 * k3 + 2 * k2 + 0.5 * k,
+    w3 = 0.5 * k3 - 0.5 * k2,
+    h = cl.l ? (i ? i - 1 : F - 1) : Math.max(0, i - 1),
+    m = i + 2 > F ? (cl.l ? 1 : F) : i + 2,
+    A = h * 88,
+    B = i * 88,
+    C = B + 88,
+    D = m * 88,
+    Q = cl.q;
+  for (let j = n0; j < n1; j++) {
+    const e = j * 4,
+      b = B + e,
+      a = A + e,
+      c = C + e,
+      d = D + e,
+      x1 = Q[b],
+      y1 = Q[b + 1],
+      z1 = Q[b + 2],
+      s1 = Q[b + 3],
+      ga = x1 * Q[a] + y1 * Q[a + 1] + z1 * Q[a + 2] + s1 * Q[a + 3] < 0 ? -w0 : w0,
+      gc = x1 * Q[c] + y1 * Q[c + 1] + z1 * Q[c + 2] + s1 * Q[c + 3] < 0 ? -w2 : w2,
+      gd = x1 * Q[d] + y1 * Q[d + 1] + z1 * Q[d + 2] + s1 * Q[d + 3] < 0 ? -w3 : w3;
+    const X = x1 * w1 + Q[a] * ga + Q[c] * gc + Q[d] * gd,
+      Y = y1 * w1 + Q[a + 1] * ga + Q[c + 1] * gc + Q[d + 1] * gd,
+      Z = z1 * w1 + Q[a + 2] * ga + Q[c + 2] * gc + Q[d + 2] * gd,
+      W = s1 * w1 + Q[a + 3] * ga + Q[c + 3] * gc + Q[d + 3] * gd,
+      l = 1 / Math.sqrt(X * X + Y * Y + Z * Z + W * W || 1);
+    q[e] = X * l;
+    q[e + 1] = Y * l;
+    q[e + 2] = Z * l;
+    q[e + 3] = W * l;
+  }
+  if (rp) {
+    const r = cl.r;
+    for (let e = 0; e < 3; e++) rp[e] = r[h * 3 + e] * w0 + r[i * 3 + e] * w1 + r[(i + 1) * 3 + e] * w2 + r[m * 3 + e] * w3;
+  }
+}
 const ov_ = new Float32Array(NB * 4);
 function overlay(c, cl, bones, fing, w) {
   for (const b of bones) {
@@ -187,18 +234,148 @@ const QPOOL = [];
 let FN = 0;
 function lendPose(c) {
   if (c.q) return;
-  const b = QPOOL.pop() || [new Float32Array(NB * 4), new Float32Array(NB * 4), [0, 0.9, 0], [0, 0.9, 0]];
+  const b = QPOOL.pop() || [new Float32Array(NB * 4), new Float32Array(NB * 4), [0, 0.9, 0], [0, 0.9, 0], new Float32Array(138)];
   c.q = b[0];
   c.q0 = b[1];
   c.rp = b[2];
   c.rp0 = b[3];
+  c.io = b[4];
+  c.ia = 0;
+  c.cut = 0;
   c.qn = -9;
 }
 function freePose(c) {
   if (!c.q) return;
-  if (QPOOL.length < 400) QPOOL.push([c.q, c.q0, c.rp, c.rp0]);
-  c.q = c.q0 = c.rp = c.rp0 = null;
+  if (QPOOL.length < 400) QPOOL.push([c.q, c.q0, c.rp, c.rp0, c.io]);
+  c.q = c.q0 = c.rp = c.rp0 = c.io = null;
+  c.ia = 0;
   c.qn = -9;
+}
+/* ---------- from one movement into the next: no cross-fade. The new movement starts at once; the distance to it, place and speed of every joint, is carried over and dies away
+   (a critically damped spring, half gone after hl seconds). c.q = what was drawn last, c.q0 = the time before. MOQ = the new movement now, MOB = the same one step earlier ---------- */
+const MOQ = new Float32Array(NB * 4),
+  MOB = new Float32Array(NB * 4),
+  MOR = [0, 0.9, 0],
+  MORB = [0, 0.9, 0],
+  _mrv = [0, 0, 0];
+/* turning from b to a (a * b^-1) as a vector: axis times angle */
+function rotVec(o, A, i, B, j) {
+  const bx = -B[j],
+    by = -B[j + 1],
+    bz = -B[j + 2],
+    bw = B[j + 3],
+    ax = A[i],
+    ay = A[i + 1],
+    az = A[i + 2],
+    aw = A[i + 3];
+  let x = aw * bx + ax * bw + ay * bz - az * by,
+    y = aw * by - ax * bz + ay * bw + az * bx,
+    z = aw * bz + ax * by - ay * bx + az * bw,
+    w = aw * bw - ax * bx - ay * by - az * bz;
+  if (w < 0) {
+    x = -x;
+    y = -y;
+    z = -z;
+    w = -w;
+  }
+  const s = Math.sqrt(x * x + y * y + z * z),
+    k = s < 1e-6 ? 2 : (2 * Math.atan2(s, w)) / s;
+  o[0] = x * k;
+  o[1] = y * k;
+  o[2] = z * k;
+  return o;
+}
+function carryCut(c, dt) {
+  /* MOQ, MOB are filled: note place and speed of what is left over */
+  const I = c.io,
+    d = 1 / Math.max(dt, 1 / 240),
+    lim = 14;
+  for (let j = 0; j < 22; j++) {
+    const i = j * 4,
+      k = j * 3;
+    rotVec(_mrv, c.q, i, MOB, i);
+    I[k] = _mrv[0];
+    I[k + 1] = _mrv[1];
+    I[k + 2] = _mrv[2];
+    rotVec(_mrv, c.q, i, c.q0, i);
+    let a = _mrv[0],
+      b = _mrv[1],
+      e = _mrv[2];
+    rotVec(_mrv, MOQ, i, MOB, i);
+    a = (a - _mrv[0]) * d;
+    b = (b - _mrv[1]) * d;
+    e = (e - _mrv[2]) * d;
+    const l = Math.sqrt(a * a + b * b + e * e),
+      g = l > lim ? lim / l : 1;
+    I[66 + k] = a * g;
+    I[67 + k] = b * g;
+    I[68 + k] = e * g;
+  }
+  for (let e = 0; e < 3; e++) {
+    I[132 + e] = c.rp[e] - MORB[e];
+    I[135 + e] = clamp((c.rp[e] - c.rp0[e] - MOR[e] + MORB[e]) * d, -2, 2);
+  }
+  c.ia = 1e-6;
+}
+function carryOn(c, dt, hl) {
+  /* MOQ -> c.q, with what is left of the last change on top */
+  const q0 = c.q0,
+    q = c.q;
+  c.q0 = q;
+  c.q = q0;
+  const r0 = c.rp0;
+  c.rp0 = c.rp;
+  c.rp = r0;
+  const O = c.q,
+    R = c.rp;
+  if (!(c.ia > 0)) {
+    for (let i = 0; i < 88; i++) O[i] = MOQ[i];
+    R[0] = MOR[0];
+    R[1] = MOR[1];
+    R[2] = MOR[2];
+    return;
+  }
+  const I = c.io,
+    y = 1.3863 / hl,
+    e = Math.exp(-y * dt);
+  c.ia += dt;
+  for (let k = 0; k < 66; k++) {
+    const x = I[k],
+      v = I[66 + k],
+      j = v + x * y;
+    I[k] = e * (x + j * dt);
+    I[66 + k] = e * (v - j * y * dt);
+  }
+  for (let k = 132; k < 135; k++) {
+    const x = I[k],
+      v = I[k + 3],
+      j = v + x * y;
+    I[k] = e * (x + j * dt);
+    I[k + 3] = e * (v - j * y * dt);
+  }
+  for (let j = 0; j < 22; j++) {
+    const i = j * 4,
+      k = j * 3,
+      a = I[k],
+      b = I[k + 1],
+      g = I[k + 2],
+      n = Math.sqrt(a * a + b * b + g * g),
+      s = n < 1e-5 ? 0.5 : Math.sin(n / 2) / n,
+      x = a * s,
+      yy = b * s,
+      z = g * s,
+      w = Math.cos(n / 2),
+      X = MOQ[i],
+      Y = MOQ[i + 1],
+      Z = MOQ[i + 2],
+      W = MOQ[i + 3];
+    O[i] = w * X + x * W + yy * Z - z * Y;
+    O[i + 1] = w * Y - x * Z + yy * W + z * X;
+    O[i + 2] = w * Z + x * Y - yy * X + z * W;
+    O[i + 3] = w * W - x * X - yy * Y - z * Z;
+  }
+  for (let k = 0; k < 3; k++) R[k] = MOR[k] + I[132 + k];
+  if (c.ia > hl * 9) c.ia = 0;
 }
 const FAST = { hit: 0.09, punchR: 0.09, punchL: 0.09, kick: 0.09, swing: 0.09, down: 0.4 };
 /* advance time and pick the clip; called once a frame for everyone in view */
@@ -215,12 +392,7 @@ function animate(c, dt) {
   if (cl !== c.cl) {
     if (c.cl) {
       c.b0 = c.q && c.qn >= FN - 2;
-      if (c.b0) {
-        c.q0.set(c.q);
-        c.rp0[0] = c.rp[0];
-        c.rp0[1] = c.rp[1];
-        c.rp0[2] = c.rp[2];
-      }
+      if (c.b0) c.cut = 1;
       c.fr = c.lr;
       c.bl = 0;
     }
@@ -229,7 +401,8 @@ function animate(c, dt) {
   }
   if (cl.v) {
     const r = clamp((Math.abs(c.sp) / cl.v / (c.o.size || 1) / (c.o.step || 1)) * (c.cad || 1), 0.5, 1.9) * (c.sp < 0 ? -1 : 1);
-    c.ph = (c.ph + (dt * r) / cl.d + 1) % 1;
+    c.srt = r;
+    c.ph = (c.ph + ((dt * r) / cl.d) * (c.mn && c.mn.limp ? limpOf(c, c.ph) : 1) + 1) % 1;
     c.ct = c.ph * cl.d;
   } else c.ct += dt;
   if (c.bl < 1) c.bl = Math.min(1, c.bl + dt / (FAST[c.st] || 0.24));
@@ -260,22 +433,44 @@ const clipU = c => {
 };
 /* the clip, the blend from the last one, and what the hands are doing, as joint rotations */
 function poseQ(c, sk, h) {
-  const cl = c.cl;
+  const cl = c.cl,
+    dt = Math.min(FDT, 0.05),
+    new_ = !(c.qn >= FN - 2),
+    G = c.gait;
   c.hu = clipU(c);
   c.ht = c.hu * cl.d;
-  sample(cl, c.ct, c.q, c.rp, 0, 22);
-  if (NBn === NB) {
-    c.q.set(sk.rq.subarray(88, 100), 88);
-    c.q.set(cl.g, 100);
+  let hl = (FAST[c.st] || 0.24) * 0.42,
+    g = cl.g;
+  if (G && G.src) {
+    hl = gaitPose(c, G, dt);
+    g = G.g;
+  } else {
+    if (POSEFINE) sampleC(cl, c.ct / cl.d, MOQ, MOR, 0, 22);
+    else sample(cl, c.ct, MOQ, MOR, 0, 22);
+    if (c.o.step && cl.v) for (const b of [14, 18]) /* short steps in a long skirt */ qnl(MOQ, b * 4, sk.rq, b * 4, MOQ, b * 4, c.o.step);
+    const old = c.cut && !new_,
+      b4 = (dt * (cl.v ? c.srt || 1 : 1)) / cl.d;
+    if (old) sampleC(cl, c.ct / cl.d - b4, MOB, MORB, 0, 22);
+    if (hasManner(c)) {
+      if (NBn === NB) g = handsOf(c, sk) || g;
+      const m = mannerOf(c),
+        z = c.o.size || 1,
+        p = cl.v ? c.ph - (cl.ev ? cl.ev[0] : 0) : 0;
+      mannerTick(c, m, dt, !!cl.v);
+      manner(c, sk, m, MOQ, MOR, cl, p, z);
+      if (old) manner(c, sk, m, MOB, MORB, cl, p - b4, z);
+    } /* 13cd */
   }
-  if (c.o.step && cl.v)
-    for (const b of [14, 18]) {
-      /* short steps in a long skirt */ qnl(c.q, b * 4, sk.rq, b * 4, c.q, b * 4, c.o.step);
-    }
-  if (c.bl < 1 && c.b0) {
-    const k = smooth(0, 1, c.bl);
-    for (let j = 0; j < NBn; j++) qnl(c.q, j * 4, c.q0, j * 4, c.q, j * 4, k);
-    for (let j = 0; j < 3; j++) c.rp[j] = lerp(c.rp0[j], c.rp[j], k);
+  if (new_) c.ia = 0;
+  else if (c.cut) carryCut(c, dt);
+  c.cut = 0;
+  carryOn(c, dt, hl);
+  if (NBn === NB) {
+    const q = c.q,
+      o = c.q0,
+      k = new_ ? 1 : 1 - Math.exp(-11 * dt);
+    q.set(sk.rq.subarray(88, 100), 88);
+    /* fingers take a little longer */ for (let i = 25; i < NB; i++) qnl(q, i * 4, o, i * 4, g, (i - 25) * 4, k);
   }
   if (h && h.q) h.q(c);
   if (NBn === NB && (c.weapon || (h && (h.fr || h.fl)))) {
@@ -285,6 +480,238 @@ function poseQ(c, sk, h) {
   }
   c.qn = FN;
 }
+/* ---------- the same for what is laid over the clips (a raised arm, a phone at the ear, a hand on a door, a low walk): when such a thing begins or ends, back, head and arms go on from
+   where they were drawn last. key names what he is doing: a new key = something has begun or ended. Called last of all, so that elbows don't jump ---------- */
+let POSEFINE = true; /* the person being posed is you, in a scene, or nearer than six metres: smooth curves and nothing that jumps. Everybody else goes without */
+const _cpL = new Float64Array(88),
+  _cpR = [0, 0, 0, 1],
+  _cpT = [0, 0, 0, 1],
+  carrySet = () => ({
+    n: -9,
+    key: null,
+    on: 0,
+    dt: 0.016,
+    q: new Float64Array(88),
+    w: new Float64Array(88),
+    r: new Float64Array(88),
+    o: new Float64Array(132),
+  }),
+  JERKJ = [7, 8, 11, 12];
+/* turnings of joints a..b-1 against their parents, as they stand in WQ now */
+function partLocal(L, a, b) {
+  for (let j = a; j < b; j++) {
+    const p = SK.par[j] * 4,
+      i = j * 4,
+      ax = -WQ[p],
+      ay = -WQ[p + 1],
+      az = -WQ[p + 2],
+      aw = WQ[p + 3],
+      bx = WQ[i],
+      by = WQ[i + 1],
+      bz = WQ[i + 2],
+      bw = WQ[i + 3];
+    L[i] = aw * bx + ax * bw + ay * bz - az * by;
+    L[i + 1] = aw * by - ax * bz + ay * bw + az * bx;
+    L[i + 2] = aw * bz + ax * by - ay * bx + az * bw;
+    L[i + 3] = aw * bw - ax * bx - ay * by - az * bz;
+  }
+}
+/* watch: also without a new key, when an elbow flips over from one picture to the next (faster than 27 radians a second; the fastest blow has 17) */
+function carryPart(S, key, a, b, watch) {
+  const dt = Math.min(FDT, 0.05),
+    live = S.n === FN - 1 && dt > 0,
+    L = _cpL,
+    O = S.o;
+  if (live && key === S.key && !(S.on > 0) && !watch) return;
+  partLocal(L, a, b);
+  let begun = live && key !== S.key;
+  if (watch) {
+    if (live && !begun) {
+      const c = Math.cos(Math.max(0.4, 27 * dt) / 2);
+      for (const j of JERKJ)
+        if (j >= a && j < b) {
+          const i = j * 4,
+            r = S.r;
+          if (Math.abs(L[i] * r[i] + L[i + 1] * r[i + 1] + L[i + 2] * r[i + 2] + L[i + 3] * r[i + 3]) < c) {
+            begun = true;
+            S.jerks = (S.jerks || 0) + 1;
+            break;
+          }
+        }
+    }
+    for (let i = a * 4; i < b * 4; i++) S.r[i] = L[i];
+  }
+  if (begun) {
+    S.on = 0.4;
+    for (let j = a; j < b; j++) {
+      const i = j * 4,
+        k = j * 6;
+      rotVec(_mrv, S.q, i, L, i);
+      for (let e = 0; e < 3; e++) O[k + e] = _mrv[e];
+      rotVec(_mrv, S.q, i, S.w, i);
+      const v = Math.hypot(_mrv[0], _mrv[1], _mrv[2]) / S.dt,
+        f = (v > 9 ? 9 / v : 1) / S.dt;
+      for (let e = 0; e < 3; e++) O[k + 3 + e] = _mrv[e] * f;
+    }
+  } else if (!live) S.on = 0;
+  S.key = key;
+  if (!(S.on > 0)) return;
+  S.on -= dt;
+  const y = 24,
+    x = Math.exp(-y * dt);
+  for (let j = a; j < b; j++) {
+    const i = j * 4,
+      k = j * 6,
+      p = SK.par[j],
+      P = p * 4,
+      m = j * 3;
+    for (let e = 0; e < 3; e++) {
+      const u = O[k + e],
+        v = O[k + 3 + e] + u * y;
+      O[k + e] = x * (u + v * dt);
+      O[k + 3 + e] = x * (O[k + 3 + e] - v * y * dt);
+    }
+    const r = Math.hypot(O[k], O[k + 1], O[k + 2]);
+    if (r > 1e-4) {
+      qAx(_cpR, O[k] / r, O[k + 1] / r, O[k + 2] / r, r);
+      for (let e = 0; e < 4; e++) _cpT[e] = L[i + e];
+      qm(L, i, _cpR, 0, _cpT, 0);
+    }
+    qm(WQ, i, WQ, P, L, i);
+    qv(WP, m, WQ, P, SK.lt[m] * RS, SK.lt[m + 1] * RS, SK.lt[m + 2] * RS);
+    WP[m] += WP[p * 3];
+    WP[m + 1] += WP[p * 3 + 1];
+    WP[m + 2] += WP[p * 3 + 2];
+  }
+}
+/* what is really drawn, for the next time */
+function partKeep(S, a, b) {
+  const t = S.w;
+  S.w = S.q;
+  S.q = t;
+  partLocal(t, a, b);
+  if (FDT > 0) S.dt = Math.min(FDT, 0.05);
+  S.n = FN;
+}
+const doing = (c, hn) => (c.st === 'walk' || c.st === 'idle' ? '' : c.st) + hn + (c === PL.person && PL.mo ? PL.mo.k : '');
+function carryTop(c, key) {
+  const S = c.cpT || (c.cpT = carrySet());
+  carryPart(S, key, 1, 14, c === PL.person || !!c.cine);
+  if (S.on > 0) {
+    const n = NBn === NB ? NB : 25;
+    for (let i = 22; i < n && i < NBn; i++) fkBone(i, c.q);
+  }
+  partKeep(S, 1, 14);
+}
+/* knees: feet stand where they have to (feet, 13e); how the knee between hip and foot points is free, and there it may flip over from one picture to the next. It gets a speed limit: a turn about the line from hip to ankle, nothing else moves */
+function kneeKeep(c) {
+  const S = c.kk || (c.kk = { n: -9, f: [NaN, NaN], hr: 0, ho: 0, hv: 0, cy: 0 }),
+    dt = Math.min(FDT, 0.05),
+    live = S.n === FN - 1 && dt > 0,
+    y = c.yaw + (c.dyaw || 0),
+    fx = Math.sin(y),
+    fz = Math.cos(y);
+  S.n = FN;
+  for (const k of [0, 1]) {
+    const u = k ? 18 : 14,
+      H = u * 3,
+      K = H + 3,
+      A = H + 6;
+    let ax = WP[A] - WP[H],
+      ay = WP[A + 1] - WP[H + 1],
+      az = WP[A + 2] - WP[H + 2];
+    const l = 1 / (Math.sqrt(ax * ax + ay * ay + az * az) || 1);
+    ax *= l;
+    ay *= l;
+    az *= l;
+    /* the body's "ahead", square to that line, and the way to the side of it */ const d = fx * ax + fz * az;
+    let rx = fx - ax * d,
+      ry = -ay * d,
+      rz = fz - az * d;
+    const rl = Math.sqrt(rx * rx + ry * ry + rz * rz);
+    if (rl < 0.2) {
+      S.f[k] = NaN;
+      continue;
+    }
+    rx /= rl;
+    ry /= rl;
+    rz /= rl;
+    const sx = ay * rz - az * ry,
+      sy = az * rx - ax * rz,
+      sz = ax * ry - ay * rx,
+      px = WP[K] - WP[H],
+      py = WP[K + 1] - WP[H + 1],
+      pz = WP[K + 2] - WP[H + 2],
+      a = px * rx + py * ry + pz * rz,
+      b = px * sx + py * sy + pz * sz;
+    if (a * a + b * b < 2e-4) continue;
+    const f = Math.atan2(b, a),
+      f0 = S.f[k];
+    S.f[k] = f;
+    if (!live || f0 !== f0) continue;
+    const e = wrapA(f - f0),
+      m = 9 * dt;
+    if (Math.abs(e) <= m) continue;
+    const g = f0 + Math.sign(e) * Math.max(m, Math.abs(e) * (1 - Math.exp(-14 * dt)));
+    S.f[k] = wrapA(g);
+    qAx(_cpR, ax, ay, az, wrapA(g - f));
+    qv(WP, K, _cpR, 0, px, py, pz);
+    WP[K] += WP[H];
+    WP[K + 1] += WP[H + 1];
+    WP[K + 2] += WP[H + 2];
+    for (const i of [u, u + 1]) {
+      for (let q = 0; q < 4; q++) _cpT[q] = WQ[i * 4 + q];
+      qm(WQ, i * 4, _cpR, 0, _cpT, 0);
+    }
+  }
+}
+/* hips: whoever crouches, sits down or gets up from one picture to the next (a new posture) sinks and rises instead. More than 5 cm in one picture is carried over and dies away in a quarter of a second; the legs follow, the feet stay */
+function hipsKeep(c, b, m) {
+  const S = c.kk,
+    dt = Math.min(FDT, 0.05),
+    live = S && S.n === FN - 1 && dt > 0,
+    h = WP[1] - c.y;
+  if (!S) return;
+  /* in the air the spring under the hips (feet) rides along, or they stay behind when he takes off */ if (
+    live &&
+    !m &&
+    b.hy !== undefined
+  ) {
+    const u = c.y - S.cy;
+    b.hy += u;
+    b.gm += u;
+  }
+  S.cy = c.y;
+  if (!live) {
+    S.ho = S.hv = 0;
+    S.hr = h;
+    return;
+  }
+  const d = h - S.hr;
+  S.hr = h;
+  if (Math.abs(d) > Math.max(0.05, 3 * dt)) S.ho = clamp(S.ho - d, -0.6, 0.6);
+  if (Math.abs(S.ho) + Math.abs(S.hv) < 0.002) {
+    S.ho = S.hv = 0;
+    return;
+  }
+  const y = 13,
+    v = S.hv + S.ho * y,
+    x = Math.exp(-y * dt);
+  S.ho = x * (S.ho + v * dt);
+  S.hv = x * (S.hv - v * y * dt);
+  for (let i = 0; i < NBn; i++) WP[i * 3 + 1] += S.ho;
+  b.sink = (b.sink || 0) - S.ho; /* the feet don't rise with him */
+}
+HOOK.load.push(async () => {
+  if (typeof feet !== 'function') return;
+  const ft = feet;
+  feet = function (c, b, m) {
+    if (!POSEFINE) return ft(c, b, m);
+    hipsKeep(c, b, m);
+    ft(c, b, m);
+    kneeKeep(c);
+  };
+});
 /* ---------- forward kinematics ---------- */
 /* a body leaning as a whole, from the feet: [to its left, forward] in radians, for people in something that sways */
 function tilted(q, t) {
@@ -571,6 +998,8 @@ function procPre(c) {
     adj(4, 0, 1, 0, c.hv * 0.4);
     adj(5, 0, 1, 0, c.hv * 0.6);
   }
+  if (c.gait) gaitPre(c);
+  if (c.ges) gesPre(c);
 }
 function procPost(c) {
   const t = c.at,
@@ -682,6 +1111,8 @@ function procPost(c) {
         if (!m) reach(c, 'R', -0.3, 0.98, 0.16, -0.6, -0.6, -0.5);
       } else if (c.weapon === 'bat' && !m) reach(c, 'R', -0.27, 0.92, 0.14, -0.6, -0.6, -0.5);
   }
+  if (c.gait) gaitPost(c);
+  if (c.ges) gesPost(c);
 }
 /* ---------- ragdoll: fifteen points and the bones between them ---------- */
 const RB = [0, 3, 5, 7, 8, 9, 11, 12, 13, 14, 15, 16, 18, 19, 20],
@@ -959,13 +1390,14 @@ function snapRag(c) {
   c.rp[1] = _va[1] / RS;
   c.rp[2] = _va[2] / RS;
   c.rd = null;
-  c.cl = c.cl || CLP('idle1');
   c.q0.set(c.q);
   c.rp0[0] = c.rp[0];
   c.rp0[1] = c.rp[1];
   c.rp0[2] = c.rp[2];
   c.bl = 0;
   c.b0 = true;
+  c.cut = 1;
+  c.qn = FN;
   c.fr = 0;
   c.cl = null;
 }
@@ -1305,6 +1737,7 @@ function drawPerson(c, lod) {
     lendPose(c);
     SK = sk;
     NBn = lv === 0 ? NB : 22;
+    POSEFINE = hero || d < 6 || !!c.cine;
     setRoot(c);
     ADJ.fill(null);
     if (c.st === 'down' && c.rd) {
@@ -1319,6 +1752,7 @@ function drawPerson(c, lod) {
       fk(c);
       procPost(c);
       if (h.p) h.p(c);
+      if (POSEFINE) carryTop(c, doing(c, hn));
       if (c.blk > 0.02 && lv === 0) {
         const y = c.blk * 0.0125 * RS,
           u = [0, 0, 0];
@@ -1336,11 +1770,12 @@ function drawPerson(c, lod) {
       base = r * NJ * 12;
     rowOut(B, base, NBn);
     if (NBn < NB)
-      for (let i = 27; i < NJ; i++) {
+      for (let i = 27; i < 60; i++) {
         const p = i < 30 ? 5 : i < 45 ? 9 : 13;
         B.copyWithin(base + i * 12, base + p * 12, base + p * 12 + 12);
       }
-    wx = WP[0];
+    if (NJ > 60) looseRows(c, B, base);
+    /* 13cc */ wx = WP[0];
     wz = WP[2];
     row = whoRow(c.x, c.y, c.z, 1, 0, 0, 0, 1, r, r, 0, female + face, o);
     carry(c, d);
@@ -1363,7 +1798,8 @@ function drawPerson(c, lod) {
     T4[1] = Math.sin(y);
     T4[2] = 0;
     T4[3] = Math.cos(y);
-    if (c.tl) tilted(T4, c.tl);
+    const tl = c.tl || (c.cl.v && hasManner(c) ? farTilt(c) : null);
+    if (tl) tilted(T4, tl);
     row = whoRow(c.x, c.y, c.z, o.size || 1, T4[0], T4[1], T4[2], T4[3], a, b, k, female + 1 + face, o);
   }
   const W = c.wear && c.wo === o ? c.wear : dress(c, T),

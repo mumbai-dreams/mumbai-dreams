@@ -19,6 +19,9 @@ float nn2(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(n
 vec3 relief(vec3 N,vec3 P,float h,float k){ vec3 sx=dFdx(P),sy=dFdy(P),r1=cross(sy,N),r2=cross(N,sx); float d=dot(sx,r1); vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2)*k/max(abs(d),1e-14); return nz(N-g*min(1.,1.2/max(length(g),1e-3))); }
 `;
 NG.skin = /* glsl */ `
+#ifndef SKYK
+#define SKYK 1.5
+#endif
 /* light goes into skin and comes out again a little beside: every colour wraps round the edge of the shade by itself, red the furthest, and more where the bone is sharply bent */
 vec3 wrapSkin(vec3 nl,float bend){ vec3 w=vec3(.38,.165,.095)*bend,x=clamp((nl+w)/(1.+w),vec3(1e-4),vec3(1.)); return pow(x,1.+w)*(2.+w)/(2.*(1.+w)); }
 /* the same in the soft edge of a cast shadow */
@@ -32,7 +35,7 @@ vec3 skinLamp(vec3 alb,vec3 Ns,vec3 Nd,vec3 V,vec3 L,vec3 col,float sh,float ben
  float a1=r*r,a2=max(.040,r*r*.42); float s=(ggx(nh,a1)*vis(nlc,nv,a1)*.80+ggx(nh,a2)*vis(nlc,nv,a2)*.20*gloss)*F; if(wet>.01){ float a3=.022+.02*(1.-wet); s+=wet*ggx(nh,a3)*vis(nlc,nv,a3)*(.022+.978*p5(1.-vh)); }
  return col*(dif+vec3(s*nlc*sh*hol)); }
 /* light from all round. irr = what arrives (soft normal), rad = the mirrored surroundings at roughness r */
-vec3 skinAll(vec3 alb,vec3 irr,vec3 rad,float nv,float r,float ao,float hol,float gloss,float wet){ /* what is hollow gets light from the skin beside it, red the most. A face is what everybody looks at: the light of the sky on it counts half as much again, as with a reflector */ irr*=1.5; vec3 a3=pow(vec3(clamp(ao,1e-3,1.)),vec3(.72,.86,.92)); vec2 AB=envAB(r,nv); float so=specShade(nv,ao,r)*hol; return alb*irr*a3*.31831+rad*(.028*AB.x+AB.y)*so*mix(1.,1.7,wet)*(.75+.35*gloss)+irr*a3*alb*(.035*p5(1.-nv)); }
+vec3 skinAll(vec3 alb,vec3 irr,vec3 rad,float nv,float r,float ao,float hol,float gloss,float wet){ /* what is hollow gets light from the skin beside it, red the most. SKYK: where only the bare sky is known, its light on a face counts half as much again, for what walls and street would throw back; with the mirror picture of the street that is in it already, and hollows may be darker */ irr*=SKYK; vec3 a3=pow(vec3(clamp(ao,1e-3,1.)),mix(vec3(1.05,1.16,1.20),vec3(.72,.86,.92),clamp(SKYK*2.-2.,0.,1.))); vec2 AB=envAB(r,nv); float so=specShade(nv,ao,r)*hol; return alb*irr*a3*.31831+rad*(.028*AB.x+AB.y)*so*mix(1.,1.7,wet)*(.75+.35*gloss)+irr*a3*alb*(.035*p5(1.-nv)); }
 `;
 NG.eye = /* glsl */ `
 /* An eye. q = the point on the ball in the eye's own frame (z looks out of the pupil, x to his left, y up), unit length; v = towards the viewer in the same frame; look = colour of the iris; pup 0..1 how wide the pupil is.

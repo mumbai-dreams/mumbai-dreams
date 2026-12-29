@@ -240,6 +240,7 @@ const _facM = new Float64Array(28 * 3),
   _facG = {};
 /* one step in time for one face: fills f with where every muscle stands now */
 function faceStep(c, f, dt, S) {
+  /* S: his head: { B, b } where its three rows lie, o what is taken off, ey ez height and depth of the eyes */
   const now = GU.uTime.value,
     T = _facG,
     W = f.w || (f.w = new Float32Array(MUS.length));
@@ -321,8 +322,8 @@ function faceStep(c, f, dt, S) {
     gy = 0,
     held = false;
   if (f.at && S) {
-    const B = NEARP.B,
-      o = S.i * NJN * 12 + 60,
+    const B = S.B,
+      o = S.b,
       dx = f.at[0] - S.o[0],
       dy = f.at[1] - S.o[1],
       dz = f.at[2] - S.o[2];
@@ -331,10 +332,10 @@ function faceStep(c, f, dt, S) {
       pz = dz - B[o + 11],
       s2 = B[o] ** 2 + B[o + 4] ** 2 + B[o + 8] ** 2 || 1,
       x = (B[o] * px + B[o + 4] * py + B[o + 8] * pz) / s2,
-      y = (B[o + 1] * px + B[o + 5] * py + B[o + 9] * pz) / s2 - 1.6861,
-      z = (B[o + 2] * px + B[o + 6] * py + B[o + 10] * pz) / s2 - 0.094;
+      y = (B[o + 1] * px + B[o + 5] * py + B[o + 9] * pz) / s2 - S.ey,
+      z = (B[o + 2] * px + B[o + 6] * py + B[o + 10] * pz) / s2 - S.ez;
     gx = clamp(Math.atan2(x, Math.max(0.05, z)), -0.62, 0.62);
-    gy = clamp(Math.atan2(y, Math.hypot(x, z)), -0.45, 0.35);
+    gy = clamp(Math.atan2(y, Math.hypot(x, z)), -0.45, 0.24);
     held = true;
     f.vd = Math.hypot(x, y, z);
   }
@@ -390,16 +391,16 @@ const _facX = (O, o, A, a, B, b) => {
   for (let i = 0; i < 12; i++) O[o + i] = t[i];
 };
 /* muscles -> the 28 joints, as matrices in the space of the resting pose. J = his jaw as the skeleton has it (row 27), against the head (row 5). R = resting places */
-function facePose(f, R, eye, O, o, J) {
+function facePose(f, R, eye, O, o, J, size = 1) {
   const D = _facM;
   D.fill(0);
   for (let i = 0; i < f.m.length; i++) {
     const k = f.m[i];
     if (Math.abs(k) < 0.003) continue;
     for (const [j, x, y, z] of MUT[i]) {
-      D[j * 3] += x * k;
-      D[j * 3 + 1] += y * k;
-      D[j * 3 + 2] += z * k;
+      D[j * 3] += x * k * size;
+      D[j * 3 + 1] += y * k * size;
+      D[j * 3 + 2] += z * k * size;
     }
   }
   for (let j = 0; j < 28; j++) {
@@ -445,6 +446,37 @@ function facePose(f, R, eye, O, o, J) {
     f.open = open;
   }
 }
+/* people of the older kind: only blinking and looking (their mouths and brows are moved by 13b). Who has nothing to do looks at the player now and then when he comes near */
+const _gzS = { B: null, b: 0, o: [0, 0, 0], ey: 0, ez: 0 },
+  _gzA = [0, 0, 0];
+NEARP.gaze = function (c, d, B, b, x, y, z, ey, ez) {
+  const f = nearFace_(c),
+    now = GU.uTime.value,
+    dt = f.t < 0 ? 1 / 60 : clamp(now - f.t, 0, 0.1);
+  f.t = now;
+  _gzS.B = B;
+  _gzS.b = b;
+  _gzS.o[0] = x;
+  _gzS.o[1] = y;
+  _gzS.o[2] = z;
+  _gzS.ey = ey;
+  _gzS.ez = ez;
+  const own = f.at;
+  if (!own && d < 4.5 && c !== PL.person && hash(Math.floor(now * 0.45 + f.live * 9) * 13 + f.id) > 0.38) {
+    _gzA[0] = PL.x;
+    _gzA[1] = (PL.y || 0) + 1.66;
+    _gzA[2] = PL.z;
+    const fx = B[b + 2],
+      fz = B[b + 10],
+      e = 1 / (Math.hypot(fx, fz) || 1),
+      ax = PL.x - c.x,
+      az = PL.z - c.z,
+      l = Math.hypot(ax, az);
+    if (l > 0.6 && (fx * ax + fz * az) * e > 0.7 * l) f.at = _gzA;
+  }
+  faceStep(c, f, dt, _gzS);
+  f.at = own;
+};
 /* called by 13bb for everybody seen from close up; B = near table, o = first number of his row */
 function faceRows(S, B, o) {
   const c = S.c,
@@ -452,7 +484,12 @@ function faceRows(S, B, o) {
     now = GU.uTime.value,
     dt = f.t < 0 ? 1 / 60 : clamp(now - f.t, 0, 0.1);
   f.t = now;
-  faceStep(c, f, dt, S);
+  const G = S.g || (S.g = { B: null, b: 0, o: S.o, ey: 0, ez: 0 });
+  G.B = B;
+  G.b = o + 60;
+  G.ey = S.k.H.eye[1];
+  G.ez = S.k.H.eye[2];
+  faceStep(c, f, dt, G);
   let J = null;
   const h = o + 60,
     j = o + 27 * 12,
@@ -467,7 +504,8 @@ function faceRows(S, B, o) {
       J[r * 4 + 3] = (B[h + r] * dx + B[h + 4 + r] * dy + B[h + 8 + r] * dz) / s2;
     }
   }
-  facePose(f, NEARP.H.face, NEARP.H.eye, B, o + 68 * 12, J);
+  const H = S.k.H;
+  facePose(f, H.face, H.eye, B, o + 68 * 12, J, H.sex === 'f' ? 0.92 : 1);
   const q = NU.uNQ.value[S.i],
     w = NU.uNW.value[S.i],
     u = f.shut + (1 - f.shut) * (f.open * 0.62 + Math.min(0, f.lidU) * 0.2) * 2.4;

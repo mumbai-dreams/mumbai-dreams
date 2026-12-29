@@ -24,8 +24,15 @@ pre = sys.argv[2] if len(sys.argv) > 2 else ''
 if L:
     js = js.replace('boot().catch(', r('build/lite_stub.js') + '\nboot().catch(')
 P = {'veh-data': 'build/veh.json', 'an-data': 'build/animals.json', 'pdata': 'build/people.json'}
+# one file: the story's people keep their older, lighter figures; their own heads (near_*.json) lie only beside the split page
 if not L:
-    P.update({os.path.basename(f).rsplit('.', 1)[0]: f for f in sorted(glob.glob('build/pack/*.*'))})
+    P.update(
+        {
+            os.path.basename(f).rsplit('.', 1)[0]: f
+            for f in sorted(glob.glob('build/pack/*.*'))
+            if SPLIT or os.environ.get('NEAR') or not os.path.basename(f).startswith('near_')
+        }
+    )
 FILE = lambda k: {'veh-data': 'vehicles', 'an-data': 'animals', 'pdata': 'people'}.get(k, k) + '.json'
 head = blocks = ''
 size = {}

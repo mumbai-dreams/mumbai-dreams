@@ -1,6 +1,6 @@
 # Security
 
-Mumbai Dreams runs on the player's computer, for one player, offline. It has no server and no accounts. While it runs, it does not ask the internet for anything. Saved games stay in the player's browser.
+Mumbai Dreams runs on the player's computer, for one player. It has no accounts, and it sends nothing about the player to anybody. Saved games stay in the player's browser. The page on GitHub Pages fetches its own models and pictures from the address it came from, some of them while one plays. The game built as one file asks the internet for nothing.
 
 A problem can still hide in the page, in a saved game that somebody shares, or in the build scripts: for example a save file that runs code when it is loaded.
 

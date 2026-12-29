@@ -4,21 +4,33 @@
 
 **नमस्ते! आइए, मिलकर भारत के लिए एक गेम बनाएँ।** · **नमस्कार! चला, मिळून भारतासाठी एक गेम बनवूया.**
 
-Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in the browser, needs no installation and no internet, and everybody may help to build it.
+Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in the browser without installation, and everybody may help to build it. Built as one file on your own computer, it also runs without internet.
 
 **[Play now in your browser](https://mumbai-dreams.github.io/mumbai-dreams/)** (Chrome or Edge on a computer with a graphics card)
 
-[What you can do](#what-you-can-do-in-the-city-today) · [Play and build](#play-and-build-it-in-three-commands) · [What is weak](#what-is-good-and-what-is-still-weak) · [**Join in**](#lets-make-a-game-together-for-india) · [First tasks](docs/FIRST_TASKS.md) · [Contributing](CONTRIBUTING.md)
+[What you can do](#what-you-can-do-in-the-city-today) · [The story](#the-price-of-tomorrow) · [Play and build](#play-and-build-it-in-three-commands) · [What is weak](#what-is-good-and-what-is-still-weak) · [**Join in**](#lets-make-a-game-together-for-india) · [First tasks](docs/FIRST_TASKS.md) · [Contributing](CONTRIBUTING.md)
 
 ## What you can do in the city today
 
 - **Drive** a black-and-yellow taxi, an auto-rickshaw, a double-decker bus, a motorcycle or a lorry, and earn fares.
 - **Walk into shops** and find real rooms: a shopkeeper, full shelves, prices. Buy something, eat it, sit down for a cutting chai.
 - **Ride** suburban trains, a metro, buses and taxis. Fly a helicopter, steer a speedboat, or jump into the sea and swim.
-- **Play** a story in missions, side jobs such as the tiffin round or ambulance duty, street races, and win back six corners of the city from six invented crews.
+- **Play** the first act of a story in ten missions. Beside it there are tiffin rounds, ambulance duty and street races, and six corners of the city to win back from six invented crews.
 - **Watch** a whole day go by in less than an hour: rush hour, sunset over the Sea Link, monsoon rain, flooded lanes, lamps at night. In English, Hindi and Marathi.
 
-**The story:** Arjun Rathod, a mechanic, comes home to Mumbai after five years and finds a garage in debt and his father's ledger. The opening tells it, in moving ink. The missions after it are still from an earlier version, in which Arjun drives a taxi and stands up to the crews. They are being rewritten.
+## The Price of Tomorrow
+
+![Imran waits beside his car in the rain, Arjun stands before him with his back to us](docs/pictures/mission-1-imran-in-the-rain.jpg)
+
+Arjun Rathod, a mechanic, comes home to Mumbai on the evening local. He has been away for five years. What he finds is a shut garage, his father's ledger and a notice of demolition.
+
+The game opens with a film in moving ink. Then the first act begins: ten missions in the streets of South Mumbai, with short scenes between them, in English, Hindi and Marathi. The acts after it are still being written. The twelve missions of an older story, in which Arjun drives a taxi and stands up to the crews, are now work on the side. They open after the fifth mission.
+
+| ![Arjun wipes the bonnet of a black-and-yellow taxi on Marine Drive](docs/pictures/arjun-at-his-taxi.jpg) | ![The loading screen: Arjun stands in the open door of a local train at dusk](docs/pictures/new-loading-screen.jpg) |
+|---|---|
+| Arjun at a taxi on Marine Drive | While the game loads |
+
+## A walk through the city
 
 | | |
 |---|---|
@@ -29,7 +41,7 @@ Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in th
 | ![A red double-decker bus in the Fort at dusk](docs/pictures/double-decker.jpg) | ![Inside a kirana shop with the shopkeeper behind the counter](docs/pictures/kirana-shop.jpg) |
 | A double-decker in the Fort | Inside a kirana shop |
 
-All six pictures were taken in the running game in December 2026. The picture at the top is another one, with the title laid over it.
+All pictures on this page were taken in the running game in December 2026. Over the one at the top we laid the title.
 
 ## Play and build it in three commands
 
@@ -41,7 +53,7 @@ cd mumbai-dreams
 python3 build/build.py index.html
 ```
 
-On Windows write `python` instead of `python3`. Then open `index.html` in the browser with a double click. It is one file of about 42 MB with everything inside, so you can also copy it to a friend's computer.
+On Windows write `python` instead of `python3`. Then open `index.html` in the browser with a double click. It is one file of about 47 MB, so you can also copy it to a friend's computer. To stay that small it leaves out the new close-up faces of the people in the story; the page in the browser has them.
 
 Move with `W` `A` `S` `D` and the mouse, run with `Shift`, jump with `Space`, get in and out with `F`, talk, buy and pick up with `E`, open the map with `M`, pause with `Esc`. The pause menu has all other keys. If it stutters, choose a lower preset under Settings, Graphics.
 
@@ -56,9 +68,9 @@ Move with `W` `A` `S` `D` and the mouse, run with `Shift`, jump with `Space`, ge
 
 **Weak**
 
-- **People.** Up close, faces, hands and movement still look stiff.
+- **People.** Arjun and fourteen people of the story got new faces in December. Everybody else still looks stiff from close by, and movement can be better everywhere.
 - **Loading** takes long, and we don't know how fast the game runs on most computers.
-- **Languages.** No native speaker has checked the Hindi and Marathi yet, and some newer texts exist only in English.
+- **Languages.** No native speaker has checked the Hindi and Marathi yet, and here and there a line still comes in English.
 - **Sound.** Engines, voices and music are computed, not recorded. They need good ears.
 - **Controllers.** PlayStation and Xbox controllers are supported in the code, but were tested mostly with a simulated one. The game has never run on a console.
 - **Browsers.** We test in Chrome. Firefox and Safari are open questions, and there are no touch controls for phones.
@@ -93,7 +105,7 @@ You don't need to be an expert, and many tasks need no programming.
 | Folder | What is in it |
 |---|---|
 | `src/` | the game: JavaScript files that are joined in name order into one script, `config.js` with the numbers to play with, `index.tpl.html` with the page |
-| `build/` | the build script, the tests, the packed 3D models, fonts and loading posters |
+| `build/` | the build script, the tests, the packed 3D models, fonts and the pictures of the loading screen |
 | `map/` | the city made from OpenStreetMap, and the scripts that made it |
 | `veh/`, `craft/`, `people/`, `animals/`, `rail/` | the scripts that made the vehicles, helicopter and boats, people, animals and the railway line (Blender and Python) |
 | `.claude/skills/` | more than thirty short guides, one for each part of the world: what makes it look and feel real, with numbers and usual mistakes |

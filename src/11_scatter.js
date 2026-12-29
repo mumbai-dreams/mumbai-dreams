@@ -1812,7 +1812,8 @@ function buildScatter() {
           mx = (x0 + x1) / 2,
           mz = (z0 + z1) / 2,
           l = hyp(x1 - x0, z1 - z0);
-        if (l < 0.4 || distToDrive(mx, mz) < 14.5 || !seaSide(mx, mz)) continue;
+        if (l < 0.4 || (distToDrive(mx, mz) < 14.5 && LAND(mx - ((z1 - z0) / l) * 4, mz + ((x1 - x0) / l) * 4)) || !seaSide(mx, mz))
+          continue;
         const yaw = Math.atan2(-(z1 - z0), x1 - x0);
         g.at(mx, CURB, mz, yaw);
         g.box(-l / 2 - 0.03, 0, -0.95, l / 2 + 0.03, 0.6, -0.02);
@@ -1856,7 +1857,7 @@ function buildScatter() {
         for (let o = 1.25; o < 14.5; o += 2.05) {
           const [px, pz] = P(((i + 0.5) / n - 0.5) * w.l + RR.r(-0.55, 0.55), o + RR.r(-0.5, 0.5)),
             key = Math.round(px / 1.7) + ',' + Math.round(pz / 1.7);
-          if (used.has(key) || blockAt(px, pz) >= 0 || distToDrive(px, pz) < 15 || beach(px, pz) || quay(px, pz)) continue;
+          if (used.has(key) || blockAt(px, pz) >= 0 || distToDrive(px, pz) < 8 || beach(px, pz) || quay(px, pz)) continue;
           used.add(key);
           const y = lerp(-0.55, -2.75, sat(o / 12)) + RR.r(-0.25, 0.25),
             sz = RR.r(1.25, 1.6),

@@ -886,18 +886,8 @@ PHO.nav = {
     f(c, l);
   };
 });
-/* the way in: a button in the pause menu, and K while playing */
-HOOK.load.push(async () => {
-  const b = document.createElement('button'),
-    a = document.querySelector('#pause [data-open="howto"]');
-  b.className = 'go alt';
-  b.id = 'photob';
-  b.dataset.t = '';
-  b.dataset.en = 'Photo mode';
-  b.textContent = tr('Photo mode');
-  b.addEventListener('click', () => PHO.open());
-  if (a && a.parentNode) a.parentNode.insertBefore(b, a);
-});
+/* the way in: a line of the pause menu, and K while playing */
+$('photob').addEventListener('click', () => PHO.open());
 HOOK.key.push(c => {
   if (c !== 'KeyK' || !GAME.on || GAME.paused) return false;
   return PHO.open();

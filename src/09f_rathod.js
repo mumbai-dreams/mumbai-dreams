@@ -42,7 +42,7 @@ const rtW = (u, v) => [RTH.x + u * RTH.c + v * RTH.s, RTH.z - u * RTH.s + v * RT
   };
 /* how things stand there (kept in the save by 18w). power: there is current; shut: the second shutter runs; comp: compressed air; rani: 0 under her sheet, 1 uncovered, 2 she runs; grow: 1 = after "Open for Business" */
 const RATHOD = {
-  st: { power: 1, shut: 1, comp: 1, rani: 2, rustom: 1, scoot: 0, note: 0, grow: 0 },
+  st: { power: 1, shut: 1, comp: 1, rani: 2, rustom: 1, scoot: 0, note: 0, grow: 0, flat: 1 },
   sh: [
     { k: 1, w: 1, y: 0 },
     { k: 1, w: 1, y: 0 },
@@ -1803,11 +1803,26 @@ function rthSolids() {
     add(a, -0.45, b, 0, 4.4);
   T.sol.off = add(5, -0.24, 8.7, -0.02, 3.2);
   T.sol.sh = T.bays.map(([a, b]) => add(a, -0.26, b, -0.02, 3.2));
-  /* upstairs: until the flat has rooms its wall is whole (RTH.sol.up), rails, parapets */ T.sol.up = body(T.u0, -D, T.u1, 0, y1, y2 - 0.3);
-  body(T.st2[0], T.gal - 0.1, T.u1, T.gal + 0.1, y1 - 0.1, y1 + 0.98);
+  /* upstairs: the outer walls of the flat (18wa) with the gap of its door, the two thin walls inside, the neighbour's rooms as a block, what lies behind */ {
+    const F = FLT,
+      x = q => q + F.u,
+      z2 = y2 - 0.3,
+      w = (a, b, c, d, t = z2) => body(a, b, c, d, y1, t);
+    w(T.u0, -0.24, x(F.dm[0]), 0);
+    w(x(F.dm[1]), -0.24, T.u1, 0);
+    T.sol.fdoor = w(x(F.dm[0]), -0.2, x(F.dm[1]), -0.06, y1 + 2.2);
+    w(T.u0, -D, -3.3, -0.24);
+    w(4.5, -D, T.u1, -0.24);
+    w(-3.3, -D, 4.5, -F.d);
+    w(x(F.xa) - 0.05, F.zb, x(F.xa) + 0.05, F.ga[0]);
+    w(x(F.xa) - 0.05, F.ga[1], x(F.xa) + 0.05, -0.24);
+    w(-3.3, F.zb - 0.06, x(F.gb[0]), F.zb + 0.06);
+    w(x(F.gb[1]), F.zb - 0.06, 4.5, F.zb + 0.06);
+  }
+  /* rails, parapets */ body(T.st2[0], T.gal - 0.1, T.u1, T.gal + 0.1, y1 - 0.1, y1 + 0.98);
   body(T.st2[0] - 0.06, -0.7, T.st2[0] + 0.08, T.gal, y1 - 0.1, y1 + 0.98);
   body(T.u1 - 0.1, -0.1, T.u1 + 0.2, T.gal, y1 - 0.1, y1 + 2.6);
-  body(T.st1[0], -0.86, T.u0, -0.7, y1 - 0.3, y1 - 0.12);
+  body(T.st1[0], -0.86, T.u0, -0.7, y1 - 0.52, y1 - 0.32);
   body(T.u0, -0.2, T.u1, 0.12, y2 - 0.1, y2 + 0.9);
   body(T.u1 - 0.2, -D, T.u1 + 0.1, 0, y2 - 0.1, y2 + 0.9);
   body(T.u0, -D - 0.1, T.u1, -D + 0.2, y2 - 0.1, y2 + 0.9);
@@ -1827,8 +1842,8 @@ function rthSolids() {
         lo = Math.min(v0, v1),
         hi = Math.max(v0, v1);
       body(q[0] - 0.06, lo, q[0] + 0.07, hi, Math.max(0.01, ya - 0.1), yb + 0.85);
-      if (ya > 0.7) body(q[0], lo, q[1], hi, Math.max(0.4, ya - 0.28), ya - 0.02);
-      else if (yb > 0.35) body(q[0], lo, q[1], hi, 0.01, ya - 0.02);
+      /* low enough that whoever climbs does not run into the next piece */ if (ya > 0.5)
+        body(q[0], lo, q[1], hi, Math.max(0.01, ya - 0.52), ya - 0.3);
     }
   for (const q of [
     [-5.8, -7.12, -5.66, -6.98],
@@ -2128,9 +2143,10 @@ function buildRathod() {
   g.quad([T.u0 + 0.3, 0.006, -0.46], [T.u1 - 0.3, 0.006, -0.46], [T.u1 - 0.3, 0.006, -2], [T.u0 + 0.3, 0.006, -2]);
   rthPut(g.geo(), MAT.kit, 'plug', { cast: false });
   g = new GB(60);
-  g.mat(K.plain, 0x15110d, 0.95);
   for (const k of ['wh', 'dm', 'wm']) {
     const q = T.fl[k];
+    if (k === 'dm') g.mat(K.plain, 0x4a6a5e, 0.6);
+    else g.mat(K.cotton, k === 'wm' ? 0xe9dcb8 : 0x8fa6ae, 0.9, 0, k === 'wm' ? 0.22 : 0.06);
     g.quad([q[0], T.y1 + q[2], -0.2], [q[1], T.y1 + q[2], -0.2], [q[1], T.y1 + q[3], -0.2], [q[0], T.y1 + q[3], -0.2]);
   }
   rthPut(g.geo(), MAT.kit, 'plugup', { cast: false });

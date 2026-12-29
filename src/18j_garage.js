@@ -67,7 +67,7 @@ const LOT = {
   cycle: ['Bicycle', 900, 0, 2, 'No petrol, no papers, no excuses.'],
   trike: ['Goods three-wheeler', 6400, 0, 34, 'Turns round inside a tea stall. Please do not try.'],
   mini: ['Mini goods carrier', 11500, 1, 46, 'Small lorry, large promises.'],
-  ttvan: ['Tempo Traveller', 21000, 2, 40, 'Sixteen seats, thirty-one relatives.'],
+  ttvan: ['Tour van', 21000, 2, 40, 'Sixteen seats, thirty-one relatives.'],
   tanker: ['Water tanker', 30000, 3, 20, 'In April the whole building waves at you.'],
   bus: ['Double-decker bus', 60000, 5, 90, 'Please do not ask how Rustom got it. He also does not know.'],
 };

@@ -28,7 +28,7 @@ const { CARM, armFoe, dropArm } = (() => {
   function choose(p) {
     const k = p.kit;
     if (k !== 'gulel' || !p.mad) return FOE[k] ? k : 'gulel';
-    const m = GAME.mission || 0,
+    const m = CANON.corners(),
       r = rng();
     return m < 3
       ? r < 0.65

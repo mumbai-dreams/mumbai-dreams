@@ -47,4 +47,4 @@ Your language is not in the table? Open an issue, and we add it.
 
 The game can hold two languages beside English today. The task ["Room for a fourth language"](https://github.com/mumbai-dreams/mumbai-dreams/issues/20) builds the place for more. As soon as it is done, the files from this folder go in. Until then they are kept here, and your name goes into [CREDITS.md](../../CREDITS.md) if you like.
 
-After the first 100 lines there are more: about 800 in `src/19p_words.js` and 4,700 in `src/19p_words2.js`.
+After the first 100 lines there are more: about 800 in `src/19p_words.js`, 4,700 in `src/19p_words2.js`, and more than a thousand in the missions of the story (`src/18m0*.js`, `src/18m1*.js`).

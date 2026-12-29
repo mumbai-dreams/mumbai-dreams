@@ -8,3 +8,6 @@ build/three.bundle.js -diff linguist-vendored
 src/12d_craftdata.js -diff linguist-generated
 src/03a_fonts.js -diff linguist-generated
 map/*.json -diff linguist-generated
+build/pack/* -diff linguist-generated
+src/00ab_roaddata.js -diff linguist-generated
+people/rb_want*.txt linguist-generated

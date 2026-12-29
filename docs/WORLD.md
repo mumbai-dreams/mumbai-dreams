@@ -10,12 +10,13 @@ The game works in metres. The zero point lies near Churchgate, at 18.935 north, 
 
 | Place | x | z | | Place | x | z |
 |---|---|---|---|---|---|---|
-| Marine Drive, where the game begins | -92 | -178 | | Kalbadevi | 560 | -1650 |
+| Marine Lines station, where the story begins | -70 | -1091 | | Kalbadevi | 560 | -1650 |
+| Marine Drive | -92 | -178 | | The garage of the story | 132 | -1082 |
 | Gateway of India | 1009 | 1438 | | Girgaon | -200 | -1850 |
 | CSMT | 1062 | -516 | | Chowpatty | -1450 | -2230 |
 | Flora Fountain | 690 | 270 | | Malabar Hill | -2250 | -2250 |
 
-**Where am I?** Open the console of the browser (`F12`) and type `game.state`: it shows `x` and `z`. On foot, `PL.x = 560; PL.z = -1650` takes you to Kalbadevi. More names with their places are in the list `PLACES` in `src/00_core.js`.
+**Where am I?** Open the console of the browser (`F12`) and type `game.state`: it shows `x` and `z`. On foot, `PL.x = 454; PL.z = -1614` takes you to Kalbadevi Road. More names with their places are in the list `PLACES` in `src/00_core.js`.
 
 The Sea Link is the one big exception: it stands farther south than in reality, at the mouth of Back Bay, so that one sees it from Marine Drive.
 
@@ -33,9 +34,50 @@ The Sea Link is the one big exception: it stands farther south than in reality, 
 
 Most of the results between the steps are in the folder too, so you can look at them. The raw extracts are too big for this project. To run `01`, `02`, `03` or `05` again you need them from the sources named in [THIRD_PARTY.md](../THIRD_PARTY.md).
 
+**Repaired by hand:** the streets of the map come from OpenStreetMap, and a drawn map is not yet a street plan one can drive on. Carriageways lay on top of each other, streets ended a few metres before the next one, dividers stood across a junction. The corrections are in `src/00ab_roaddata.js`, and `src/00ac_roadnet.js` lays them over the map before any other file reads it. With them there are 2,275 junctions and 3,236 streets, 204.6 km. More under [The street plan](#the-street-plan-and-how-to-check-it).
+
 **Made by rules:** the houses are not the real ones. `05_city.py` sets them along the real streets, with measures and a style for each quarter: Art Deco by the sea, Gothic stone in the Fort, narrow chawls in the bazaars. The game then gives each house its shape, its balconies, its shops with trade and name, the stalls before it and the people who belong there. All chance comes from fixed numbers: the same corner looks the same on every computer.
 
 **Made by hand:** the landmarks, in `src/09_landmarks.js` and `src/09c_stations.js`, at their true places.
+
+## The street plan, and how to check it
+
+**Look at it in the game.** Open the console (`F12`) and type a number:
+
+| Type | You see on the road, 130 metres around you |
+|---|---|
+| `ROADDEBUG = 1` | every lane with its direction, the crossings in cyan, the way a car takes through them in yellow, and everything that is wrong as a red cross, listed with its place |
+| `ROADDEBUG = 2` | the walkers' network too: pavements green, zebras white, other places to cross orange |
+| `ROADDEBUG = 3` | the ways through the crossings for a bus instead of a car |
+| `ROADDEBUG = 0` | nothing again |
+
+**Count the faults of the whole city.** The checker runs without a browser. First it puts everything solid into the streets (walls, posts, trees, stalls), then it looks at every lane, every turn, every zebra and every pavement:
+
+```bash
+mkdir -p out
+node --expose-gc build/roads/solid.js out/solid.json    # the city with everything solid in it
+node build/roads/audit.js out/solid.json mine           # one line for each kind of fault: how many, and two places
+```
+
+The full list with all places is then in `out/audit_mine.json`. The kinds have letters:
+
+| | What is looked for |
+|---|---|
+| A | dead ends one can drive into but not out of, streets that miss each other by a few metres, streets that cross without a junction |
+| B | carriageways on the wrong side or on top of each other |
+| C | a lane that runs over a divider, a kerb, a house or a stall |
+| D | turns that a bus, a taxi or an auto cannot take without touching something |
+| E | lamps, trees, stalls and poles that stand in the road |
+| G | zebras that lead to no pavement, or into a wall |
+| H | streets without a pavement, and pavements where nobody gets past |
+
+Before the repairs the checker found 3,978 faults, afterwards about 220. Most of these are streets that lie on each other where they meet at a sharp angle (76), stretches without a pavement (63) and pavements where nobody gets past (about 40). Road works, skips, cows and the barriers at the edge of the map also stand in the way. They are meant to, and are not counted.
+
+If you put something into the streets, run the checker before and after. The numbers should not grow.
+
+**You found a place that is wrong?** Open an issue with the position (`x` and `z`, as the list of `ROADDEBUG = 1` shows them), what happens there, and a picture. Please do not edit `src/00ab_roaddata.js` by hand: a program writes this file, and its next run would undo your change. The repair programs are not in the project yet, because they still need files that only exist on the machine where the game is made.
+
+**What other files can use:** `ROADNET.changed` holds the numbers of the streets with a new shape. The numbers 0 to 3185 still mean the streets of the original map. `polesAt(street)` tells where the cable poles stand. `RPAINT.zeb` lists all painted zebras (`src/19w_paint.js`). `WALKNET.way(x0, z0, x1, z1)` finds the way on foot over pavements and zebras (`src/19wb_walks.js`).
 
 ## Add something
 
@@ -46,7 +88,7 @@ Every recipe below was tried in December 2026. Build after each step (`python3 b
 A new file, for example `src/18zz_teachest.js`. Solid things are built with `GB` in metres, from a texture (`K.wood`, `K.concrete`, `K.metal`, `K.cotton` ... see `src/01_textures.js`) and a colour.
 
 ```js
-/* 18zz  A TEA CHEST on the pavement of Marine Drive, near the place where the game begins */
+/* 18zz  A TEA CHEST on the pavement of Marine Drive */
 HOOK.load.push(() => {
   const [x, z, yaw] = sidewalkNear(-104, -186, 60), // the nearest free spot on a pavement
     y = groundAt(x, z, 2),
@@ -61,6 +103,8 @@ HOOK.load.push(() => {
   addSolid(x, z, 0.4, 0.25, yaw, y + 0.45); // nobody walks or drives through it
 });
 ```
+
+Build, start a game, and as soon as you can walk, go there: `PL.x = -104; PL.z = -186` in the console.
 
 `GB` can also do `cyl`, `lathe`, `tube`, `extrude`, `ball` and more. A single thing may be one mesh. For something that stands in a hundred places, look at `src/11_scatter.js` or `src/10e_stalls.js`: there one model is drawn many times at the price of one.
 
@@ -145,7 +189,7 @@ Menus, goals, goods and messages are in `src/19p_words.js` and `src/19p_words2.j
 Keeps the water cool without a plug.|बिना बिजली के पानी ठंडा रखता है।|विजेशिवाय पाणी थंड ठेवतं.
 ```
 
-The English must be exactly the text in the code. `{s}`, `{n}` and other letters in curly brackets are filled in by the game and stay as they are. `node --expose-internals build/words_scan.js 18g_shops.js` lists the texts of a file that have no translation yet.
+The English must be exactly the text in the code. `{s}`, `{n}` and other letters in curly brackets are filled in by the game and stay as they are. `node --expose-internals build/words_scan.js 18g_shops.js` lists the texts of a file that have no translation yet. Take the list as a hint: there are bits of code in it, too.
 
 If a letter shows as an empty box, the font in the game lacks it. Then run `python3 build/fonts.py`, and after it `python3 build/fonts_title.py`, which puts the letters of the main menu back in. You need `npm install` in `build/` and `pip install fonttools brotli` for that. Or ask a maintainer to do it.
 
@@ -156,6 +200,6 @@ If a letter shows as an empty box, the font in the game lacks it. Then run `pyth
 ## Before you send it
 
 - Is it something one really sees there, at that size? A kerb is 17 cm high, a shop is about 3.5 m wide, a taxi 4 m long.
-- Is a way free for walkers, and does nobody have to drive through it?
+- Is a way free for walkers, and does nobody have to drive through it? `ROADDEBUG = 2` in the console shows it.
 - Does it look right from 2, 8 and 40 metres, by day, at night and in the rain?
 - Are all names invented? The full list of rules is in [CONTRIBUTING.md](../CONTRIBUTING.md#what-fits-into-the-game).

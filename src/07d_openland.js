@@ -42,6 +42,28 @@ function openLand(add, inB, inP) {
       }
     for (const k in LMK) if (LMK[k].r) stamp(LMK[k].x, LMK[k].z, LMK[k].r + 7);
     for (const p of BR.P) stamp(p.x, p.z, BR.hw + 15);
+    /* and the real walls of the landmarks, which stand by now: a circle does not cover a long building */ for (
+      let i = 0;
+      i < SOLID.x.length;
+      i++
+    ) {
+      const hw = SOLID.hw[i],
+        hd = SOLID.hd[i],
+        q = hw + hd + 5,
+        X = SOLID.x[i],
+        Z = SOLID.z[i];
+      if (SOLID.h[i] < 2 || X + q < x0 || X - q > x1 || Z + q < z0 || Z - q > z1) continue;
+      const a = Math.max(1, Math.ceil(hw / 2)),
+        b = Math.max(1, Math.ceil(hd / 2)),
+        c = SOLID.c[i],
+        d = SOLID.s[i];
+      for (let j = 0; j <= a; j++)
+        for (let k = 0; k <= b; k++) {
+          const u = ((j / a) * 2 - 1) * hw,
+            v = ((k / b) * 2 - 1) * hd;
+          stamp(X + u * c + v * d, Z - u * d + v * c, 4.5);
+        }
+    }
     /* the block itself, filled row by row */ for (let j = 0; j < H; j++) {
       const z = z0 + (j + 0.5) * s,
         X = [];

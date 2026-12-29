@@ -584,7 +584,7 @@ function foeBrain(p, dt) {
   if (!p.mad) {
     p.sp = 0;
     p.st = p.id % 3 ? 'talk' : 'idle';
-    if (!PL.on && d < 6.5 && GAME.mission > 1 && !PL.dead) {
+    if (!PL.on && d < 6.5 && CANON.corners() > 1 && !PL.dead) {
       p.mad = true;
       for (const q of PEDS) if (q.foe && q.turf === p.turf && hyp(q.x - p.x, q.z - p.z) < 16) q.mad = true;
       SND.shout(p);
@@ -816,8 +816,8 @@ let raidT = 260,
 function updateTurf(dt) {
   for (const t of TURF) {
     const d = hyp(PL.x - t.ax, PL.z - t.az);
-    t.m.hide = GAME.mission < 3;
-    if (!t.own && d < 120 && !t.men.length && !GAME.war && GAME.mission > 0) {
+    t.m.hide = CANON.corners() < 3;
+    if (!t.own && d < 120 && !t.men.length && !GAME.war && CANON.corners() > 0) {
       for (let i = 0; i < 3; i++) {
         const a = (i / 3) * TAU + 1;
         t.men.push(makeFoe(t, t.ax + Math.sin(a) * 1.6, t.az + Math.cos(a) * 1.6, { arm: 0.4 }));
@@ -1578,7 +1578,7 @@ function findAction() {
     GAME.act = { txt: 'Start: ' + m.title, fn: () => startMission(GAME.mission) };
     return;
   }
-  if (!GAME.war && !GAME.active && GAME.mission >= 3)
+  if (!GAME.war && !GAME.active && CANON.corners() >= 3)
     for (const t of TURF)
       if (!t.own && hyp(t.ax - PL.x, t.az - PL.z) < 9) {
         GAME.act = { txt: 'Take on the ' + t.crew, fn: () => startWar(t) };

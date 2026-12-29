@@ -471,11 +471,20 @@ SV.text = () => {
   SV.mk = BOX.sum(j([c.money, m, c.bat, c.own, c.fares, c.best, c.done, P.filter(t => !/^"(clock|phone|minds)"/.test(t))]));
   return j(c).slice(0, -1) + ',"x":{' + P.join(',') + '}}';
 };
+/* how far the story is, in the running game or in a save: the campaign, and with it The Corners (18lb) as soon as they are open.
+   { i: told, n: of how many, q: the mission that comes next } */
+const storyAt = s => {
+  const C = CAMP.C.length,
+    m = Math.min(s ? s.m : GAME.mission, STORY.length),
+    c = Math.min(C, s ? num_(((s.x || {}).canon || {}).cor, 0, C, 0) : CANON.corners()),
+    open = c > 0 || m >= CAMP.L.filter(q => q.id <= CAMP.OPEN).length;
+  return { i: m + c, n: STORY.length + (open ? C : 0), q: STORY[m] || (open && CAMP.C[c]) || null };
+};
 /* what the card of a save shows, readable even when the save itself is not */
 SV.card = s => {
   const w = s && s.w ? s.w : s ? GAME.taxi || PL : PL,
     q = UI.where(w.x, w.z, w.y || 0),
-    m = s ? s.m : GAME.mission;
+    A = storyAt(s);
   return {
     pl: q.n || q.area,
     ar: q.area,
@@ -484,9 +493,9 @@ SV.card = s => {
     z: Math.round(w.z),
     h: +(s ? num_(s.x && s.x.clock, 0, 24, 17.6) : clockH()).toFixed(2),
     m: s ? s.money : Math.round(PL.money),
-    q: STORY[m] ? STORY[m].title : '',
-    i: Math.min(m, STORY.length),
-    n: STORY.length,
+    q: A.q ? A.q.title : '',
+    i: A.i,
+    n: A.n,
     c: s ? s.own.reduce((a, b) => a + b, 0) : TURF.filter(t => t.own).length,
     p: Math.round(s ? s.p : SV.played),
     car: s ? '' : PL.on ? PL.on.S.name : '',
@@ -1239,7 +1248,9 @@ const HOWT = {
     old: 'from the earlier version of the game',
     window: 'from the other window',
   },
-  DNUM = ['०', '१', '२', '३'],
+  /* the number of a place in the figures of the language in use */ DNUM = new Proxy([], {
+    get: (q, i) => (uiLang() === 'en' ? String(i) : '०१२३'[i]),
+  }),
   rs_ = v => '₹' + Math.round(v || 0).toLocaleString('en-IN'),
   two2 = v => String(v).padStart(2, '0');
 SV.when = t => {
@@ -1279,7 +1290,7 @@ const hClock = h => {
 /* the name of the place in the letters of the language in use */ const placeN = c =>
     uiLang() === 'en' ? c.pl || 'Mumbai' : c.dv || c.pl || 'मुंबई',
   taskN = q => {
-    const m = uiLang() !== 'en' && STORY.find(m => m.title === q);
+    const m = uiLang() !== 'en' && STORY.concat(CAMP.C).find(m => m.title === q);
     return (m && m.dev) || q;
   },
   howN = r => tr(HOWT[r.head.how] || 'saved');

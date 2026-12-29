@@ -1592,7 +1592,7 @@ startBlow = function (p, k) {
     /* he sees it coming, sometimes; the later crews are better at it */ const a = PL.act;
     if (a && a.F && !a.done && a.tg === p && p.seen !== a) {
       p.seen = a;
-      if (!(p.wind > 0) && rng() < Math.min(0.32, 0.1 + 0.024 * (GAME.mission || 0)) * (a.F.heavy ? 0.7 : 1)) p.grd = 0.5;
+      if (!(p.wind > 0) && rng() < Math.min(0.32, 0.1 + 0.024 * CANON.corners()) * (a.F.heavy ? 0.7 : 1)) p.grd = 0.5;
     }
     if (p.grd > 0 && !(p.wind > 0) && !(p.rec > 0)) {
       p.st = 'guard';
