@@ -1,0 +1,73 @@
+# Puts the playable game online: https://mumbai-dreams.github.io/mumbai-dreams/
+# Runs after every push to main. It needs Settings > Pages > Source: "GitHub Actions";
+# until that is chosen it only checks that the page can be built.
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false # let a running upload finish
+
+jobs:
+  build:
+    name: build the page
+    if: github.repository == 'mumbai-dreams/mumbai-dreams'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      on: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Build, with the models beside the page
+        run: |
+          mkdir -p site
+          SPLIT=1 python3 build/build.py site/index.html
+          cp LICENSE THIRD_PARTY.md site/
+          cp -r LICENSES site/
+          ls -l site site/assets
+
+      - name: Is GitHub Pages switched on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2> /dev/null)" = workflow ]; then
+            echo 'on=yes' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice::Built, but not published. Choose "GitHub Actions" under Settings > Pages > Source, then run this again.'
+          fi
+
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.pages.outputs.on == 'yes'
+        with:
+          path: site
+
+  publish:
+    name: put it online
+    needs: build
+    if: needs.build.outputs.on == 'yes'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
