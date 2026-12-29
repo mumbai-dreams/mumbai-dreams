@@ -6,7 +6,7 @@
 
 Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in the browser, needs no installation and no internet, and everybody may help to build it.
 
-<!-- when the page works: **[Play now in your browser](https://mumbai-dreams.github.io/mumbai-dreams/)** (Chrome or Edge on a computer with a graphics card) -->
+**[Play now in your browser](https://mumbai-dreams.github.io/mumbai-dreams/)** (Chrome or Edge on a computer with a graphics card)
 
 [What you can do](#what-you-can-do-in-the-city-today) · [Play and build](#play-and-build-it-in-three-commands) · [What is weak](#what-is-good-and-what-is-still-weak) · [**Join in**](#lets-make-a-game-together-for-india) · [First tasks](docs/FIRST_TASKS.md) · [Contributing](CONTRIBUTING.md)
 
