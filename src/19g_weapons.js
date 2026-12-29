@@ -1,13 +1,15 @@
 /* ============================================================
-   19g  THINGS THAT FLY: the Chimni gulel, sky arrows, tadtad strings, fog pots and Holi colours.
-        Aiming over the shoulder, ammunition, what a hit does to people, vehicles, windows and bottles,
-        and the boxes lying about the city that refill it all. There are no firearms in this game, on purpose.
-        Everything lives in one closure, so only the names handed out below are taken in the shared script
+   19g  THINGS THAT FLY: the table with every number of every weapon, what is in the air, what a hit does to vehicles, windows, bottles and walls,
+        ammunition, and the boxes lying about the city that refill it.
+        All of them are invented toys for a festival week, slightly mad on purpose. There are no firearms in this game.
+        19ga how they look and sound · 19gb states, aiming, camera, sight · 19gc hands · 19gd what a hit does to a person · 19h choosing · 19ka the crews.
+
+        AMMUNITION, one rule: WPN.ammo[k] is everything he has, WPN.mag[k] how many of those are loaded. Reserve = the difference. So reloading never
+        creates or loses one, and other files may go on using WPN.ammo, giveArm(k, n), loseArm(k, n) as before
    ============================================================ */
 const {
   ARMS,
   WPN,
-  AIM,
   HUES,
   ZAP,
   RAY,
@@ -23,12 +25,12 @@ const {
   fxFlash,
   fxBit,
   fxDecal,
+  fxShards,
   armShot,
   armLob,
   armBoom,
   armStartle,
   armAlarm,
-  armSting,
   armPing,
   armHoli,
   armDye,
@@ -38,31 +40,268 @@ const {
   giveArm,
   takeArm,
   loseArm,
-  armsOff,
   armsKeep,
   aimLesson,
   armNow,
   slotOf,
   emptyArm,
-  tossOut,
-  canAim,
-  aimTo,
-  rollHand,
-  closeHand,
-  gripAt,
-  bestTarget,
+  hushed,
+  spendArm,
+  tidyArms,
+  magOf,
+  spareOf,
+  lyingP,
+  launch,
+  stowMelee,
 } = (() => {
-  /* invented festival toys, not models of anything real: slot = place on the wheel, cd = seconds between shots, lob = thrown in an arc. All numbers are for the game only */
+  /* slot = its key (several may share one, pressing again goes on to the next). cap = loaded at once, 0 = straight out of the shoulder bag. load: all = a whole magazine, one = one after the other, hand = a fresh handful.
+   Seconds: eq to draw it, un to put it away, cd between two shots, rel for a reload (for ONE ball with load: one), rv = what happens when in it, as parts of it.
+   v m/s, g pull of the earth, sp = [spread aimed, from the hip, for each m/s he walks, for each shot, at most] in radians, calm = how fast it settles.
+   kick = [view up, view aside, weapon], dmg = [head, body, arm, leg], stop = how hard it pushes (1 = he staggers, 1.6 = he sits down), noise = metres, w = weight 0..1. All of it is for the game only */
   const ARMS = {
-    gulel: { slot: 3, n: 'Chimni gulel', dev: 'चिमणी गुलेल', unit: 'steel balls', max: 150, cd: 0.4 },
-    rocket: { slot: 4, n: 'Sky arrow', dev: 'आकाश तीर', unit: 'arrows', max: 30, cd: 1.1 },
-    ladi: { slot: 5, n: 'Tadtad string', dev: 'तडतड माळ', unit: 'strings', max: 20, cd: 0.5, lob: 1 },
-    sutli: { slot: 6, n: 'Dhoom ball', dev: 'धूम गोळा', unit: 'balls', max: 15, cd: 0.6, lob: 1 },
-    dhuaan: { slot: 7, n: 'Fog pot', dev: 'धुकं हंडी', unit: 'pots', max: 10, cd: 0.6, lob: 1 },
-    balloon: { slot: 8, n: 'Water balloon', dev: 'पाण्याचा फुगा', unit: 'balloons', max: 40, cd: 0.35, lob: 1 },
-    gulal: { slot: 8, n: 'Rang powder', dev: 'रंग', unit: 'handfuls', max: 30, cd: 0.35, lob: 1 },
+    gulel: {
+      slot: 3,
+      grp: 0,
+      n: 'Chimni gulel',
+      dev: 'चिमणी गुलेल',
+      hi: 'चिमनी गुलेल',
+      unit: 'steel balls',
+      max: 150,
+      cap: 10,
+      load: 'hand',
+      cd: 0.4,
+      eq: 0.4,
+      un: 0.3,
+      rel: 1.15,
+      rv: [
+        [0.28, 'dip'],
+        [0.62, 'in'],
+      ],
+      v: 52,
+      g: 9.8,
+      sp: [0.0032, 0.016, 0.003, 0.004, 0.03],
+      calm: 0.009,
+      kick: [0.004, 0.002, 0.4],
+      dmg: [25, 13, 9, 9],
+      stop: 0.75,
+      noise: 7,
+      w: 0.1,
+      use: 'Quiet. Nobody turns his head',
+    },
+    popat: {
+      slot: 4,
+      grp: 1,
+      n: 'Popat',
+      dev: 'पोपट',
+      hi: 'तोता',
+      unit: 'glass marbles',
+      max: 72,
+      cap: 8,
+      load: 'all',
+      cd: 0.25,
+      eq: 0.42,
+      un: 0.34,
+      rel: 1.35,
+      rv: [
+        [0.12, 'open'],
+        [0.24, 'out'],
+        [0.64, 'in'],
+        [0.84, 'snap'],
+      ],
+      v: 46,
+      g: 9.8,
+      sp: [0.005, 0.034, 0.005, 0.0085, 0.045],
+      calm: 0.024,
+      kick: [0.015, 0.005, 0.6],
+      dmg: [22, 11, 7, 7],
+      stop: 0.62,
+      noise: 22,
+      w: 0.15,
+      ball: 'goti',
+      use: 'Quick to draw, sure at twenty paces',
+    },
+    dabba: {
+      slot: 5,
+      grp: 1,
+      n: 'Dabba',
+      dev: 'डबा',
+      hi: 'डब्बा',
+      unit: 'tiffin marbles',
+      max: 144,
+      cap: 24,
+      load: 'all',
+      auto: 1,
+      cd: 0.105,
+      eq: 0.72,
+      un: 0.52,
+      rel: 2.15,
+      rv: [
+        [0.1, 'open'],
+        [0.21, 'out'],
+        [0.62, 'in'],
+        [0.72, 'close'],
+        [0.88, 'pump'],
+      ],
+      v: 42,
+      g: 9.8,
+      sp: [0.0105, 0.044, 0.007, 0.005, 0.055],
+      calm: 0.03,
+      kick: [0.0062, 0.006, 0.35],
+      dmg: [12, 6, 4, 4],
+      stop: 0.36,
+      noise: 30,
+      w: 0.55,
+      ball: 'goti',
+      use: 'Hold the button: a shower of marbles',
+    },
+    dhappa: {
+      slot: 6,
+      grp: 1,
+      n: 'Dhappa',
+      dev: 'धप्पा',
+      hi: 'धप्पा',
+      unit: 'rubber balls',
+      max: 28,
+      cap: 4,
+      load: 'one',
+      cd: 0.78,
+      eq: 0.8,
+      un: 0.56,
+      rel: 0.62,
+      rv: [
+        [0.32, 'take'],
+        [0.8, 'in'],
+      ],
+      v: 25,
+      g: 11,
+      sp: [0.0085, 0.036, 0.005, 0.02, 0.05],
+      calm: 0.026,
+      kick: [0.046, 0.01, 1],
+      dmg: [34, 24, 14, 16],
+      stop: 1.62,
+      noise: 36,
+      w: 0.6,
+      ball: 'chendu',
+      use: 'One soft ball, and he sits down',
+    },
+    rocket: {
+      slot: 7,
+      grp: 2,
+      n: 'Sky arrow',
+      dev: 'आकाश तीर',
+      hi: 'आकाश तीर',
+      unit: 'arrows',
+      max: 30,
+      cap: 1,
+      load: 'one',
+      cd: 0.45,
+      eq: 0.45,
+      un: 0.35,
+      rel: 0.85,
+      rv: [
+        [0.25, 'take'],
+        [0.74, 'in'],
+      ],
+      sp: [0.006, 0.03, 0.004, 0.01, 0.04],
+      calm: 0.04,
+      kick: [0.03, 0.008, 1],
+      noise: 40,
+      w: 0.1,
+      use: 'Flies straight, bursts in colours',
+    },
+    ladi: {
+      slot: 7,
+      grp: 2,
+      n: 'Tadtad string',
+      dev: 'तडतड माळ',
+      hi: 'तड़तड़ लड़ी',
+      unit: 'strings',
+      max: 20,
+      cap: 0,
+      cd: 0.62,
+      eq: 0.3,
+      un: 0.25,
+      at: 0.17,
+      lob: 1,
+      noise: 0,
+      w: 0,
+      use: 'Four seconds of panic on the pavement',
+    },
+    sutli: {
+      slot: 7,
+      grp: 2,
+      n: 'Dhoom ball',
+      dev: 'धूम गोळा',
+      hi: 'धूम गोला',
+      unit: 'balls',
+      max: 15,
+      cap: 0,
+      cd: 0.72,
+      eq: 0.3,
+      un: 0.25,
+      at: 0.17,
+      lob: 1,
+      noise: 0,
+      w: 0,
+      use: 'Big opinion. Keep five steps away',
+    },
+    balloon: {
+      slot: 8,
+      grp: 3,
+      n: 'Water balloon',
+      dev: 'पाण्याचा फुगा',
+      hi: 'पानी का गुब्बारा',
+      unit: 'balloons',
+      max: 40,
+      cap: 0,
+      cd: 0.5,
+      eq: 0.26,
+      un: 0.22,
+      at: 0.17,
+      lob: 1,
+      noise: 0,
+      w: 0,
+      use: 'Wet and coloured. Half of them laugh',
+    },
+    gulal: {
+      slot: 8,
+      grp: 3,
+      n: 'Rang powder',
+      dev: 'रंग',
+      hi: 'गुलाल',
+      unit: 'handfuls',
+      max: 30,
+      cap: 0,
+      cd: 0.5,
+      eq: 0.26,
+      un: 0.22,
+      at: 0.17,
+      lob: 1,
+      noise: 0,
+      w: 0,
+      use: 'He cannot see for three seconds',
+    },
+    dhuaan: {
+      slot: 9,
+      grp: 3,
+      n: 'Fog pot',
+      dev: 'धुकं हंडी',
+      hi: 'धुंध हांडी',
+      unit: 'pots',
+      max: 10,
+      cap: 0,
+      cd: 0.72,
+      eq: 0.3,
+      un: 0.25,
+      at: 0.17,
+      lob: 1,
+      noise: 0,
+      w: 0,
+      use: 'Makes its own weather. Slip away in it',
+    },
   };
-  /* what is left over from Diwali and Holi in the boot of the taxi: enough to try everything on the first evening */
+  /* what is left over from Diwali and Holi in the boot of the taxi, and three things a cousin with a toy shop could not sell: enough to try everything on the first evening */
+  const KIT0 = { gulel: 40, popat: 32, dabba: 48, dhappa: 8, rocket: 3, ladi: 3, sutli: 1, dhuaan: 2, balloon: 6, gulal: 4 };
   /* 1 = full flashes, 0 = none; also follows the system's reduced-motion wish */ CONFIG.flashes = CONFIG.flashes || {
     value: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.25 : 1,
     min: 0,
@@ -72,7 +311,9 @@ const {
   const WPN = {
     cur: null,
     last: null,
-    ammo: { gulel: 40, rocket: 3, ladi: 3, sutli: 1, dhuaan: 2, balloon: 6, gulal: 4 },
+    ammo: Object.assign({}, KIT0),
+    mag: {},
+    n: 0,
     shots: [],
     hold: [],
     hand: null,
@@ -83,28 +324,7 @@ const {
     alarms: new Set(),
     stained: new Set(),
     quiet: 0,
-  };
-  const AIM = {
-    want: false,
-    on: false,
-    k: 0,
-    z: 0,
-    draw: 0,
-    cool: 0,
-    cd: 1,
-    fire: 0,
-    hip: 0,
-    pt: [0, 0, 0],
-    hit: null,
-    hitN: [0, 1, 0],
-    ref: null,
-    lock: null,
-    lockT: 0,
-    arc: [],
-    land: null,
-    mark: 0,
-    dir: [0, 0, 1],
-    since: 9,
+    hits: null,
   };
   /* on the ground: beaten ('down') or only knocked over ('floor', 15f) */ const lying = p => p.st === 'down' || p.st === 'floor';
   const HUES = [srgb('#e01e74'), srgb('#f2b90c'), srgb('#1f9e48'), srgb('#2b63d6')];
@@ -676,6 +896,12 @@ const {
       g.box(-0.02, 0.0165, -0.076, 0.02, 0.019, 0.076);
     };
     Object.assign(IT, {
+      w_popat: { n: 'Bag of glass marbles', get: 1, arm: 'popat', amt: 16 },
+      w_dabba: { n: 'Tiffin of marbles', get: 1, arm: 'dabba', amt: 24 },
+      w_dhappa: { n: 'Net of rubber balls', get: 1, arm: 'dhappa', amt: 4 },
+      g_popat: { n: 'Popat', get: 1, arm: 'popat', amt: 6 },
+      g_dabba: { n: 'Dabba', get: 1, arm: 'dabba', amt: 16 },
+      g_dhappa: { n: 'Dhappa', get: 1, arm: 'dhappa', amt: 3 },
       w_gulel: { n: 'Steel balls', get: 1, arm: 'gulel', amt: 30 },
       w_rocket: { n: 'Sky arrows', get: 1, arm: 'rocket', amt: 5 },
       w_ladi: { n: 'Tadtad strings', get: 1, arm: 'ladi', amt: 4 },
@@ -974,7 +1200,10 @@ const {
   /* ---------- sight and flight through the city ---------- */
   /* walls are kept as endless boxes for driving; here their true height matters */
   const TOPS = { h: null },
-    topOf = i => (TOPS.h && i < TOPS.h.length ? TOPS.h[i] : SOLID.h[i]);
+    /* what was knocked over or taken away lies below the ground and stops nothing any more */ topOf = i => {
+      const h = SOLID.h[i];
+      return h >= 0 && TOPS.h && i < TOPS.h.length ? TOPS.h[i] : h;
+    };
   HOOK.load.push(async () => {
     const H = (TOPS.h = Float32Array.from(SOLID.h)),
       key = (x, z) => Math.round(x * 40) * 4e5 + Math.round(z * 40),
@@ -1024,13 +1253,17 @@ const {
       rider = false;
     const h2 = Math.max(1e-6, dx * dx + dz * dz),
       hl = Math.sqrt(h2);
-    for (const p of PEDS) {
-      if (p === skip || p.gone) continue;
+    const no = skip && skip.has ? skip : null;
+    /* one thing to look through, or a set of them */ for (const p of PEDS) {
+      if (p === skip || p.gone || (no && no.has(p))) continue;
       const ex = p.x - ox,
         ez = p.z - oz,
         b = (ex * dx + ez * dz) / h2,
         R = thin ? 0.26 : 0.32;
-      if (b * hl > best + 1 || b < -1) continue;
+      /* written so that somebody whose place is not a number is passed over: with it the other way round one broken vehicle would catch every ball in the city */ if (!(
+        b * hl <= best + 1 && b >= -1
+      ))
+        continue;
       const qx = ex - dx * b,
         qz = ez - dz * b,
         q = qx * qx + qz * qz;
@@ -1049,13 +1282,13 @@ const {
       o = p;
     }
     for (const v of VEHS) {
-      if (v === skip) continue;
+      if (v === skip || (no && no.has(v))) continue;
       const S = v.S,
         ex = v.x - ox,
         ez = v.z - oz,
         R = S.hl + 1,
         b = ex * dx + ez * dz;
-      if (b < -R || b > best * hl + R + 1 || Math.abs(ex * dz - ez * dx) > R * hl + 0.1) continue;
+      if (!(b >= -R && b <= best * hl + R + 1 && Math.abs(ex * dz - ez * dx) <= R * hl + 0.1)) continue;
       const c = Math.cos(v.yaw),
         s = Math.sin(v.yaw),
         lx = -(ex * c - ez * s),
@@ -1600,70 +1833,29 @@ const {
       sayLoose('Passer-by', HOLISAY[1]);
     }
   }
-  /* a steel ball stings: crews reel, anyone else drops what they hold and runs */
-  function sting(p, y, nx, nz) {
-    if (p.st === 'down') {
-      ZAP.pock(p.x, p.z, 0.6);
-      return;
-    }
-    /* he has had enough, and he pays only once */ if (p.friend || (p.hold && !p.foe)) {
-      if (p.friend) sayLoose('Cabbie', 'Arre Arjun, that was my ear!');
-      return;
-    }
-    const head = y > p.y + 1.46 * (p.o.size || 1);
-    ZAP.pock(p.x, p.z, head ? 1.2 : 0.9);
-    AIM.mark = head ? 0.3 : 0.18;
-    AIM.markH = head;
-    if (p.foe || p.cop) {
-      hitPed(p, (head ? 25 : 13) * tune.damage_dealt, nx, nz, 1.4, 'sling');
-      if (!lying(p)) p.stun = head ? 0.95 : 0.5;
-      if (p.cop) addHeat(0.7, 'officer');
-      else for (const q of PEDS) if (q.foe && q.turf === p.turf && !q.mad && hyp(q.x - p.x, q.z - p.z) < 18) q.mad = true;
-      loopEv('result');
-      return;
-    }
-    if (p.st === 'sit') p.y = CURB;
-    hitPed(p, 7, nx, nz, 1, 'sling');
-    if (p.st !== 'down') {
-      p.mode = 'flee';
-      p.fx = nx + (rng() - 0.5);
-      p.fz = nz + (rng() - 0.5);
-      p.tm = 7;
-    }
-    if (rng() < 0.45) {
-      const it = rng();
-      newItem(it < 0.6 ? 'cash' : it < 0.8 ? 'vada' : 'water', p.x, p.y + 0.9, p.z, rng() * TAU, {
-        amt: 20 + Math.floor(rng() * 9) * 10,
-        fly: true,
-        vx: nx * 1.2,
-        vy: 1.2,
-        vz: nz * 1.2,
-      });
-    }
-    SND.shout(p);
-    scare(p.x, p.z, 7);
-    addHeat(0.28, 'assault');
-    loopEv('result');
-  }
   const GLASSY = v => !v.S.two && v.type !== 'auto';
-  /* anything small and hard against a vehicle */
-  function pingVehicle(v, x, y, z, nx, nz, p) {
-    dent(v, x, y, z, nx, nz, p, 'bat');
-    v.hp = Math.max(0, v.hp - p * 0.8);
-    if (v.hp <= 0) wreck(v);
-    burst('spark', x, y, z, 5);
+  /* anything small and hard against a vehicle. soft: a rubber ball, which only thumps */
+  function pingVehicle(v, x, y, z, nx, nz, p, o = {}) {
+    const k = o.heat ?? 1;
+    if (!o.soft || p > 1.5) dent(v, x, y, z, nx, nz, p, 'bat');
+    /* marbles and balls dent it and break its windows, but no car ever caught fire from them: a third of its health always stays */ if (
+      v.hp > 34
+    )
+      v.hp = Math.max(34, v.hp - p * 0.8);
+    if (!o.soft) burst('spark', x, y, z, o.few ? 2 : 5);
     const pane = GLASSY(v) && y > (v.y0 ?? v.y) + v.S.h * 0.6;
-    if (pane) {
-      ZAP.glass(x, z, 0.8);
-      shards(x, y, z, -nx, -nz, 12);
-    } else ZAP.ping(x, z);
+    if (pane && !o.soft) {
+      armSnd('m_glass', x, z, 0.8) || ZAP.glass(x, z, 0.8);
+      shards(x, y, z, -nx, -nz, o.few ? 5 : 12);
+    } else if (o.soft) armSnd('m_drum', x, z, 1) || SND.thud(0.4);
+    else armSnd('m_tin', x, z, 0.8) || ZAP.ping(x, z);
     if (v.driver && v.ai !== 'player') {
+      if (!(v.honk > 0.6)) SND.horn3D(v);
       v.honk = 1.5;
-      SND.horn3D(v);
-      v.smash = (v.smash || 0) + 0.5;
-      if (v.type === 'police') addHeat(0.6, 'ram');
+      v.smash = (v.smash || 0) + 0.5 * k;
+      if (v.type === 'police') addHeat(0.6 * k, 'ram');
       else {
-        addHeat(0.12, 'damage');
+        addHeat(0.12 * k, 'damage');
         if (v.smash > 2.4 && (v.ai === 'lane' || v.ai === 'dyn')) driverOut(v);
       }
     } else if (v.ai === 'parked') alarm(v);
@@ -1686,11 +1878,12 @@ const {
         tw: 1,
       });
   };
-  const decal = (k, x, z, s = 1, y) => {
+  /* n: which way the surface looks; without it the stain lies on the ground */
+  const decal = (k, x, z, s = 1, y, n) => {
     const g = y ?? groundAt(x, z, 1.2);
-    if (g < -1) return;
-    WPN.decal.push({ k, x, y: Math.max(0, g) + 0.006 + (WPN.decal.length % 9) * 0.0007, z, yaw: fxr() * TAU, s, t: 0 });
-    if (WPN.decal.length > 44) WPN.decal.shift();
+    if (!n && g < -1) return;
+    WPN.decal.push({ k, x, y: n ? g : Math.max(0, g) + 0.006 + (WPN.decal.length % 9) * 0.0007, z, yaw: fxr() * TAU, s, t: 0, n });
+    if (WPN.decal.length > 60) WPN.decal.shift();
   };
   /* a real bang: knocks people over and vehicles about. r = reach in metres */
   function boom(x, y, z, o) {
@@ -1747,9 +1940,11 @@ const {
         const d = D(t) || 1;
         if (IT[t.k].brk === 1) smashItem(t);
         else {
+          /* light things without a weight of their own (cash, boxes) stay below the speed at which 19c works out a dent: without a weight that is not a number, and the car they hit would be lost */ const q =
+            IT[t.k].pow ? 4 : 2.6;
           t.fly = true;
-          t.vx = ((t.x - x) / d) * 4;
-          t.vz = ((t.z - z) / d) * 4;
+          t.vx = ((t.x - x) / d) * q;
+          t.vz = ((t.z - z) / d) * q;
           t.vy = 3;
           t.w = 6;
         }
@@ -1768,13 +1963,45 @@ const {
   }
   const S2 = v => !!v.S.two;
 
-  /* ---------- things in the air ---------- */
+  /* ---------- things in the air. Each has a number of its own and remembers whom it has touched, so nobody is hit twice by the same one ---------- */
   const newShot = (k, x, y, z, vx, vy, vz, o) => {
-    const s = Object.assign({ k, x, y, z, vx, vy, vz, t: 0, by: 'player', yaw: fxr() * TAU, spin: 0, hue: 0, lit: 0 }, o);
+    const s = Object.assign(
+      {
+        k,
+        x,
+        y,
+        z,
+        vx,
+        vy,
+        vz,
+        t: 0,
+        by: 'player',
+        yaw: fxr() * TAU,
+        spin: 0,
+        hue: 0,
+        lit: 0,
+        id: ++WPN.n,
+        took: new Set() /* who has had it */,
+        skip: new Set() /* what it flies past */,
+      },
+      o,
+    );
+    if (s.by === 'player') {
+      if (PL.on) s.skip.add(PL.on);
+    } else if (s.from) {
+      s.skip.add(s.from);
+      if (s.from.car) s.skip.add(s.from.car);
+    }
     WPN.shots.push(s);
     return s;
   };
-  const HEAVY = { gulel: 0, ladi: 1, sutli: 1, dhuaan: 1, balloon: 1, gulal: 1 };
+  /* the first time this one touches this person: true */ const first = (s, o) => {
+    const q = s.took.has(o);
+    if (WPN.hits) WPN.hits(s, o, !q);
+    if (q) return false;
+    s.took.add(o);
+    return true;
+  };
   /* speed needed to come down on a point; the arc drawn while aiming uses the same sum */
   function lobTo(h, p, out) {
     const dx = p[0] - h[0],
@@ -1799,6 +2026,24 @@ const {
     out[2] = vz;
     return out;
   }
+  /* a straight shot of speed v with pull g that passes through p: a little upwards, as anybody learns after the third ball */
+  function launch(h, p, v, g, out) {
+    const dx = p[0] - h[0],
+      dy = p[1] - h[1],
+      dz = p[2] - h[2],
+      d = Math.max(0.4, Math.hypot(dx, dy, dz));
+    let t = d / v;
+    if (t > 1.3) t = 1.3;
+    out[0] = dx / t;
+    out[1] = dy / t + 0.5 * g * t;
+    out[2] = dz / t;
+    const s = Math.hypot(...out),
+      m = v * 1.25;
+    if (s > m) for (let i = 0; i < 3; i++) out[i] *= m / s;
+    return out;
+  }
+  const GRAV = { gulel: 9.8, goti: 9.8, chendu: 11 },
+    STRAIGHT = { gulel: 1, goti: 1, chendu: 1 };
   function stepShot(s, dt) {
     s.t += dt;
     if (s.rest) return restShot(s, dt);
@@ -1814,24 +2059,35 @@ const {
       s.y += 0.9 * Math.cos(s.wob) * dt * sat(s.t * 2);
       trailRocket(s, dt);
       if (s.t > (s.life || 1.7)) return burstRocket(s);
-    } else s.vy -= (s.k === 'gulel' ? 9.8 : 11) * dt;
+    } else s.vy -= (GRAV[s.k] || 11) * dt;
     if (s.k === 'sutli' && s.t > 2.3) return bang(s);
     const vl = Math.hypot(s.vx, s.vy, s.vz),
       L = vl * dt;
     if (vl < 0.01) return;
-    const r = castRay(s.x, s.y, s.z, s.vx / vl, s.vy / vl, s.vz / vl, 0, L, s.by === 'player' ? PL.on : s.from);
-    if (s.by !== 'player' && !PL.on && !PL.dead) {
-      /* thrown at you */ const q = (L * 0.5) / vl,
-        x = s.x + s.vx * q,
-        z = s.z + s.vz * q,
-        y = s.y + s.vy * q;
-      if (hyp(x - PL.x, z - PL.z) < 0.45 && y > PL.y && y < PL.y + 1.9) return s.onYou ? (s.onYou(s), kill(s)) : hitShot(s, 'you', null);
+    const r = castRay(s.x, s.y, s.z, s.vx / vl, s.vy / vl, s.vz / vl, 0, L, s.skip);
+    if (s.by !== 'player' && !PL.on && !PL.dead && !s.took.has(PL)) {
+      /* thrown at you: the closest point of this step to your body */ const hx = s.vx / vl,
+        hz = s.vz / vl,
+        top = PL.person.st === 'down' ? 0.5 : PL.low ? 1.22 : 1.86;
+      let q = clamp((PL.x - s.x) * hx + (PL.z - s.z) * hz, 0, Math.min(L, r.k ? r.t : L));
+      const x = s.x + hx * q,
+        z = s.z + hz * q,
+        y = s.y + (s.vy / vl) * q;
+      if (hyp(x - PL.x, z - PL.z) < (STRAIGHT[s.k] ? 0.32 : 0.45) && y > PL.y && y < PL.y + top) {
+        first(s, PL);
+        s.x = x;
+        s.y = y;
+        s.z = z;
+        return s.onYou
+          ? (s.onYou(s), STRAIGHT[s.k] ? fallOff(s, hx, hz) : kill(s))
+          : hitShot(s, 'you', null, { k: 'you', nx: -hx, ny: 0, nz: -hz, x, y, z });
+      }
     }
     if (!r.k) {
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.z += s.vz * dt;
-      s.spin += (s.k === 'gulel' ? 0 : 7) * dt;
+      s.spin += (s.k === 'gulel' || s.k === 'goti' ? 0 : 7) * dt;
       if (s.y < SEA_Y) {
         burst('splash', s.x, SEA_Y, s.z, 8);
         SND.splash(0.3);
@@ -1850,66 +2106,133 @@ const {
     if (i >= 0) WPN.shots.splice(i, 1);
     s.dead = 1;
   };
+  /* it has done its work and drops at the feet of whoever it hit */ function fallOff(s, nx, nz) {
+    s.b = (s.b || 0) + 1;
+    s.vx = -nx * (0.5 + fxr()) + (fxr() - 0.5);
+    s.vz = -nz * (0.5 + fxr()) + (fxr() - 0.5);
+    s.vy = 0.4 + fxr() * 0.6;
+    s.x -= nx * 0.28;
+    s.z -= nz * 0.28;
+    if (s.k === 'gulel') kill(s);
+  }
+  /* small hard balls and big soft ones: what each does where it lands. b = how lively it springs back */
+  const BALLS = {
+    gulel: { b: 0.3, dent: 2.6, heat: 1, n: 1 },
+    goti: { b: 0.5, dent: 1.3, heat: 0.34, n: 4 },
+    chendu: { b: 0.56, dent: 1.8, heat: 0.8, n: 7, soft: 1 },
+  };
+  function ballHit(s, k, o, r, nx, nz) {
+    const B = BALLS[s.k],
+      sp = Math.hypot(s.vx, s.vy, s.vz),
+      me = s.by === 'player',
+      slow = sp < 7;
+    if (k === 'ped') {
+      s.skip.add(o);
+      if (!first(s, o)) return;
+      if (slow) {
+        fallOff(s, nx, nz);
+        return;
+      }
+      takeHit(o, { y: s.y, x: s.x, z: s.z, nx, nz, gun: s.g || 'gulel', k: s.soft ? 0.5 : 1, by: s.by, id: s.id, from: s.from });
+      if (s.k === 'chendu') {
+        /* a rubber ball springs off him, weaker, and may find his friend */ s.soft = 1;
+        s.vx *= -0.35;
+        s.vz *= -0.35;
+        s.vy = 2.2;
+      } else fallOff(s, nx, nz);
+      return;
+    }
+    if (k === 'veh') {
+      const once = first(s, o);
+      if (r.rider && o !== PL.on && !slow && once) {
+        throwRider(o, -nx, -nz, 5);
+        if (me) AIM.mark = 0.3;
+        addHeat(0.35, 'assault');
+        fallOff(s, nx, nz);
+        return;
+      }
+      if (!slow && once)
+        pingVehicle(o, s.x, s.y, s.z, nx, nz, B.dent * Math.min(1, sp / 30), { soft: B.soft, heat: B.heat, few: s.k === 'goti' });
+    } else if (k === 'item') {
+      if (IT[o.k].brk === 1 && !slow) {
+        ZAP.glass(o.x, o.z);
+        shards(o.x, o.y + 0.1, o.z, nx, nz, 16);
+        smashItem(o);
+        if (me) {
+          AIM.mark = 0.22;
+          WPN.bottles = (WPN.bottles || 0) + 1;
+          HOOK.bottle && HOOK.bottle(o);
+        }
+        kill(s);
+        return;
+      }
+      o.fly = true;
+      o.vx = nx * 3;
+      o.vz = nz * 3;
+      o.vy = 1.5;
+      o.w = 5;
+    } else if (k === 'prop') {
+      if (!slow) {
+        knock(o, nx * (B.soft ? 3.4 : 1.6), nz * (B.soft ? 3.4 : 1.6));
+        armSnd('m_tin', s.x, s.z, 0.9) || ZAP.ping(s.x, s.z);
+      }
+    } else if (k === 'wall' && !slow && !(B.soft && sp < 18) && brokePane(s, r)) {
+      kill(s);
+      return;
+    } else if (!slow || (s.b || 0) < 3) {
+      const loud = sat(sp / 26) * 0.9;
+      if (B.soft) armSnd('m_rub', s.x, s.z, loud) || SND.thud(0.3);
+      else armSnd('m_stone', s.x, s.z, loud) || ZAP.chip(s.x, s.z, loud);
+      if (!slow) puffs(s.x, s.y, s.z, B.soft ? 3 : 5, [0.55, 0.5, 0.44], { sp: 0.6, life: 0.5, sz: 0.05, gr: 0.5, a: 0.5 });
+      /* now and then a marble does not survive the wall */ if (s.k === 'goti' && sp > 30 && fxr() < 0.22) {
+        shards(s.x, s.y, s.z, r.nx, r.nz, 8);
+        kill(s);
+        return;
+      }
+    }
+    /* it springs back. Every time a little less, and in the end it lies there */
+    if ((s.b = (s.b || 0) + 1) > B.n || k === 'you') {
+      if (r.ny > 0.5 && s.k !== 'gulel') lieDown(s);
+      else kill(s);
+      return;
+    }
+    const d = s.vx * r.nx + s.vy * r.ny + s.vz * r.nz,
+      e = B.b,
+      f = B.soft ? 0.86 : 0.62;
+    s.vx = (s.vx - (1 + e) * d * r.nx) * f + (fxr() - 0.5) * sp * 0.04;
+    s.vy = (s.vy - (1 + e) * d * r.ny) * (r.ny > 0.5 ? 1 : f);
+    s.vz = (s.vz - (1 + e) * d * r.nz) * f + (fxr() - 0.5) * sp * 0.04;
+    if (s.k === 'gulel') s.t = Math.max(s.t, 5.8);
+    if (r.ny > 0.5 && Math.hypot(s.vx, s.vy, s.vz) < 1.6) lieDown(s);
+  }
+  /* a marble or a ball rolls out and stays for a few seconds */ function lieDown(s) {
+    s.rest = 1;
+    s.lie = s.k === 'chendu' ? 9 : 4 + fxr() * 3;
+    s.y = groundAt(s.x, s.z, s.y + 0.3) + (s.k === 'chendu' ? 0.033 : 0.01);
+    s.vy = 0;
+    let n = 0,
+      old = null;
+    for (const q of WPN.shots)
+      if (q.rest && q.lie !== undefined && q !== s) {
+        n++;
+        if (!old || q.lie < old.lie) old = q;
+      }
+    if (n > 26) kill(old);
+  }
   function hitShot(s, k, o, r) {
     const vl = hyp(s.vx, s.vz) || 1,
       nx = s.vx / vl,
       nz = s.vz / vl;
+    if (BALLS[s.k]) return ballHit(s, k, o, r, nx, nz);
     switch (s.k) {
-      case 'gulel':
-        if (k === 'ped') {
-          sting(o, s.y, nx, nz);
-          kill(s);
-        } else if (k === 'veh') {
-          if (r.rider && o !== PL.on) {
-            throwRider(o, -nx, -nz, 5);
-            AIM.mark = 0.3;
-            addHeat(0.35, 'assault');
-          } else pingVehicle(o, s.x, s.y, s.z, nx, nz, 2.6);
-          kill(s);
-        } else if (k === 'item') {
-          if (IT[o.k].brk === 1) {
-            ZAP.glass(o.x, o.z);
-            shards(o.x, o.y + 0.1, o.z, nx, nz, 16);
-            smashItem(o);
-            AIM.mark = 0.22;
-            WPN.bottles = (WPN.bottles || 0) + 1;
-            HOOK.bottle && HOOK.bottle(o);
-          } else {
-            o.fly = true;
-            o.vx = nx * 3;
-            o.vz = nz * 3;
-            o.vy = 1.5;
-            o.w = 5;
-          }
-          kill(s);
-        } else if (k === 'prop') {
-          knock(o, nx * 1.6, nz * 1.6);
-          ZAP.ping(s.x, s.z);
-          kill(s);
-        } else {
-          const w = k === 'wall' && brokePane(s, r);
-          if (!w) {
-            ZAP.chip(s.x, s.z);
-            puffs(s.x, s.y, s.z, 5, [0.55, 0.5, 0.44], { sp: 0.6, life: 0.5, sz: 0.05, gr: 0.5, a: 0.5 });
-          }
-          if (!s.b && !w && k !== 'you') {
-            s.b = 1;
-            const d = s.vx * r.nx + s.vy * r.ny + s.vz * r.nz;
-            s.vx = (s.vx - 2 * d * r.nx) * 0.3;
-            s.vy = (s.vy - 2 * d * r.ny) * 0.3;
-            s.vz = (s.vz - 2 * d * r.nz) * 0.3;
-            s.t = 5.8;
-          } else kill(s);
-        }
-        break;
       case 'rocket':
         burstRocket(s, k === 'veh' || k === 'ped' ? o : null);
         break;
       case 'balloon':
-        splash(s, k === 'ped' ? o : null);
+        splash(s, k === 'ped' ? o : null, r);
         break;
       case 'gulal':
-        powder(s, k === 'ped' ? o : null);
+        powder(s, k === 'ped' ? o : null, r);
         break;
       case 'dhuaan':
         kill(s);
@@ -1917,7 +2240,9 @@ const {
         ZAP.chip(s.x, s.z, 1.3);
         ZAP.hiss(s.x, s.z);
         WPN.smoke.push({ x: s.x, y: Math.max(0, groundAt(s.x, s.z, s.y + 0.3)), z: s.z, t: 0, T: 17, r: 1, em: 0 });
-        if (k === 'ped') sting(o, 0, nx, nz);
+        if (k === 'ped') s.skip.add(o);
+        if (k === 'ped' && first(s, o))
+          takeHit(o, { y: o.y + 1, x: s.x, z: s.z, nx, nz, gun: 'gulel', k: 0.7, by: s.by, id: s.id, from: s.from });
         break;
       default:
         /* crackers bounce, then lie there */ if (k === 'ped' || k === 'veh' || k === 'you') {
@@ -1954,6 +2279,20 @@ const {
         ZAP.fuse(s.x, s.z);
       }
       if (s.t > 2.3) bang(s);
+      return;
+    }
+    if (s.lie !== undefined) {
+      /* a ball that rolls out */ const g = groundAt(s.x + s.vx * dt, s.z + s.vz * dt, s.y + 0.2),
+        sp = hyp(s.vx, s.vz);
+      if (sp > 0.05 && Math.abs(g + (s.k === 'chendu' ? 0.033 : 0.01) - s.y) < 0.05 && !distSolid(s.x + s.vx * dt, s.z + s.vz * dt, 0.04)) {
+        s.x += s.vx * dt;
+        s.z += s.vz * dt;
+        s.spin += sp * dt * (s.k === 'chendu' ? 30 : 60);
+        const f = Math.exp(-1.6 * dt);
+        s.vx *= f;
+        s.vz *= f;
+      } else s.vx = s.vz = 0;
+      if ((s.lie -= dt) < 0) kill(s);
       return;
     }
     if (s.k !== 'ladi') return kill(s);
@@ -2022,6 +2361,30 @@ const {
     decal('h_scorch', x, z, 1.35);
     boom(x, y + 0.4, z, { r: 5.4, dmg: 62, kb: 8, pow: 11, shk: 1 });
   }
+  /* colour on a wall runs down it and stays for a while. The house as it is drawn may stand a hand's breadth off its solid: 203 knows where it really is */
+  function stainAt(s, r, k) {
+    if (!r || Math.abs(r.ny) > 0.5 || (!r.nx && !r.nz) || s.y < 0.15 || (r.k && r.k !== 'wall')) return;
+    let x = s.x,
+      z = s.z;
+    const l = PANE.g.at(x, z),
+      a = PANE.w.a;
+    if (l)
+      for (const i of l) {
+        const o = i * 12,
+          ex = a[o + 2] - a[o],
+          ez = a[o + 3] - a[o + 1],
+          L = hyp(ex, ez),
+          t = ((x - a[o]) * ex + (z - a[o + 1]) * ez) / (L * L),
+          wx = -ez / L,
+          wz = ex / L,
+          d = (x - a[o]) * wx + (z - a[o + 1]) * wz;
+        if (t < 0 || t > 1 || Math.abs(d) > 0.5 || s.y < a[o + 4] || s.y > a[o + 5] || wx * r.nx + wz * r.nz < 0.7) continue;
+        x -= wx * (d - 0.025);
+        z -= wz * (d - 0.025);
+        break;
+      }
+    decal('h_splat' + s.hue, x + r.nx * 0.012, z + r.nz * 0.012, k * (0.8 + fxr() * 0.4), s.y, [r.nx, r.nz]);
+  }
   function trailRocket(s, dt) {
     const n = Math.max(1, Math.round(dt * 130));
     for (let i = 0; i < n; i++) {
@@ -2083,10 +2446,11 @@ const {
     if (y < 6) boom(x, y, z, { r: 4.3, dmg: 40, kb: 7, pow: 8, shk: 0.75 });
     else startle(x, z, 14);
     if (y < 1.2) decal('h_scorch', x, z, 0.9);
-    if (on && on.foe) AIM.mark = 0.3;
+    if (on && on.foe && s.by === 'player') AIM.mark = 0.3;
   }
-  function splash(s, on) {
+  function splash(s, on, r) {
     kill(s);
+    stainAt(s, r, 0.55);
     const c = HUES[s.hue],
       y = s.y;
     ZAP.splash(s.x, s.z);
@@ -2117,8 +2481,9 @@ const {
     for (const p of PEDS)
       if (p === on || (p.st !== 'down' && hyp(p.x - s.x, p.z - s.z) < 1.15 && Math.abs(p.y - s.y) < 2)) holi(p, s.hue, true);
   }
-  function powder(s, on) {
+  function powder(s, on, r) {
     kill(s);
+    stainAt(s, r, 0.85);
     const c = HUES[s.hue];
     ZAP.poof(s.x, s.z);
     puffs(
@@ -2333,6 +2698,39 @@ const {
   }
 
   /* ---------- ammunition, picking and holstering ---------- */
+  const magOf = k => (ARMS[k] && ARMS[k].cap ? WPN.mag[k] || 0 : 0),
+    spareOf = k => Math.max(0, (WPN.ammo[k] || 0) - magOf(k));
+  /* whatever anybody has written into the numbers: whole, never below nothing, never more than fits, never more loaded than there is */
+  function tidyArms(b = WPN) {
+    for (const k in ARMS) {
+      const A = ARMS[k],
+        n = b.ammo[k];
+      if (n !== undefined || b === WPN) b.ammo[k] = Number.isFinite(n) ? clamp(Math.floor(n), 0, A.max) : 0;
+      if (!A.cap) continue;
+      const m = b.mag[k];
+      if (m === undefined) {
+        if (b === WPN) b.mag[k] = Math.min(A.cap, b.ammo[k]);
+      } else b.mag[k] = Number.isFinite(m) ? clamp(Math.floor(m), 0, Math.min(A.cap, b.ammo[k] || 0)) : 0;
+    }
+    return b;
+  }
+  tidyArms();
+  /* one shot out of the magazine, or out of the bag. False, and nothing changes, if there is none */
+  function spendArm(k, b = WPN) {
+    const A = ARMS[k];
+    if (!A || !(b.ammo[k] > 0) || (A.cap && !(b.mag[k] > 0))) return false;
+    if (b === WPN && GAME.freeAmmo) return true;
+    b.ammo[k]--;
+    if (A.cap) b.mag[k]--;
+    if (b === WPN) {
+      if (!b.ammo[k] && (k === 'balloon' || k === 'gulal')) {
+        const o = k === 'balloon' ? 'gulal' : 'balloon';
+        if (WPN.ammo[o] > 0 && WPN.cur === k) WPN.cur = o;
+      }
+      UI.weapon();
+    }
+    return true;
+  }
   const armNow = () => WPN.cur || (PL.weapon === 'bat' ? 'melee' : 'fist'),
     slotOf = a => (a === 'fist' ? 1 : a === 'melee' ? 2 : ARMS[a].slot);
   function stowMelee() {
@@ -2364,63 +2762,45 @@ const {
       PL.weapon = 'bat';
       WPN.cur = null;
     } else {
+      if (!ARMS[a]) return false;
       if (PL.on && !ARMS[a].lob) {
         if (!quiet) UI.toast('Only things you can throw work from a vehicle');
         return false;
       }
       stowMelee();
       WPN.cur = a;
-      AIM.draw = 0;
-      AIM.cool = 0.25;
-      AIM.cd = 1;
       if (a === 'balloon' || a === 'gulal') WPN.hue = Math.floor(fxr() * 4);
     }
     if (was !== armNow()) WPN.last = was;
+    WPN.tuck = null;
     UI.weapon();
     if (!quiet) SND.ui && SND.ready() && SND.ui(0);
     return true;
   }
   function giveArm(a, n) {
-    const A = ARMS[a],
-      h = WPN.ammo[a] || 0;
-    WPN.ammo[a] = Math.min(A.max, h + n);
+    const A = ARMS[a];
+    if (!A) return 0;
+    const h = WPN.ammo[a] || 0;
+    WPN.ammo[a] = clamp(h + Math.floor(n), 0, A.max);
+    /* the first ones he ever gets are loaded already */ if (A.cap && !h) WPN.mag[a] = Math.min(A.cap, WPN.ammo[a]);
+    tidyArms();
     UI.weapon();
     return WPN.ammo[a] - h;
   }
-  function useArm(a) {
-    WPN.ammo[a]--;
-    UI.weapon();
-    if (WPN.ammo[a] > 0) return;
-    if (a === 'balloon' && WPN.ammo.gulal > 0) WPN.cur = 'gulal';
-    else if (a === 'gulal' && WPN.ammo.balloon > 0) WPN.cur = 'balloon';
-    UI.weapon();
-  }
-  /* for missions and scenes. armsOff(true) puts everything away and switches the wheel, the sight and the keys off until armsOff(false) */
-  function armsOff(b) {
-    WPN.off = !!b;
-    if (b) {
-      closeWheel(false);
-      AIM.want = AIM.held = AIM.on = false;
-      AIM.k = AIM.z = AIM.hip = AIM.fire = 0;
-      if (WPN.cur) {
-        WPN.offCur = WPN.cur;
-        WPN.cur = null;
-      }
-    } else if (WPN.offCur) {
-      if (!PL.on && !WPN.cur && !PL.item) WPN.cur = WPN.offCur;
-      WPN.offCur = null;
-    }
-    UI.weapon();
-  }
   function loseArm(a, n = 1e9) {
     WPN.ammo[a] = Math.max(0, (WPN.ammo[a] || 0) - n);
+    tidyArms();
     if (WPN.cur === a && !WPN.ammo[a]) WPN.cur = null;
     UI.weapon();
   }
   /* a mission can lend a fixed kit and give the player's own back afterwards: const k = armsKeep(); ...; armsKeep(k) */
   function armsKeep(k) {
-    if (!k) return { a: Object.assign({}, WPN.ammo), c: WPN.cur };
+    if (!k) return { a: Object.assign({}, WPN.ammo), m: Object.assign({}, WPN.mag), c: WPN.cur };
     Object.assign(WPN.ammo, k.a);
+    for (const q in k.a)
+      if (k.m && k.m[q] !== undefined) WPN.mag[q] = k.m[q];
+      else if (ARMS[q] && ARMS[q].cap) WPN.mag[q] = Math.min(ARMS[q].cap, k.a[q]);
+    tidyArms();
     WPN.cur = k.c;
     UI.weapon();
   }
@@ -2465,202 +2845,27 @@ const {
       return hit >= need || t > 120;
     };
   }
+  /* what he had loaded is kept beside it: the checks in 19n know only the old two fields */
   HOOK.save.arms = {
     get: () => ({ a: WPN.ammo, c: WPN.cur }),
     set: s => {
       if (!s) return;
-      Object.assign(WPN.ammo, s.a);
+      Object.assign(WPN.ammo, KIT0, s.a);
+      WPN.mag = {};
+      tidyArms();
       WPN.cur = s.c && ARMS[s.c] ? s.c : null;
     },
   };
-
-  /* ---------- aiming ---------- */
-  const canAim = () =>
-    WPN.cur &&
-    !WPN.off &&
-    !PL.on &&
-    !PL.dead &&
-    !PL.sea &&
-    !PL.air &&
-    PL.person.st !== 'down' &&
-    !(GAME.lock > 0) &&
-    !(PL.pickT > 0) &&
-    !(PL.net > 0) &&
-    !PL.mo;
-  {
-    const ri = readInput;
-    readInput = function (dt) {
-      ri(dt);
-      const w = WPN.cur && !PL.on;
-      if (PL.on && WPN.cur && (IN.block || (PAD.on && PAD.b[4] > 0.5))) AIM.vehT = 0.25;
-      AIM.held = !!(w && IN.block);
-      if (w) IN.block = false;
-      AIM.hip = Math.max(0, AIM.hip - dt);
-      AIM.fire = Math.max(0, AIM.fire - dt);
-      AIM.want = AIM.held || AIM.hip > 0;
-      if (AIM.k > 0.3 && AIM.held) {
-        IN.run = false;
-        const l = hyp(IN.mx, IN.my);
-        if (l > 0.1) {
-          const f = (Math.min(1, l) * 0.64) / l;
-          IN.mx *= f;
-          IN.my *= f;
-        }
-      }
-      if (AIM.z > 0.05) {
-        const s = lerp(1, PAD.on ? 0.5 : 0.62, AIM.z);
-        MOUSE.dx *= s;
-        MOUSE.dy *= s;
-      }
-      aimAssist(dt);
-    };
-    /* with a pad the sight settles on whoever is nearest to it; push the stick to leave, flick it for the next one */
-    function aimAssist(dt) {
-      const A = AIM;
-      if (!PAD.on || !A.held || !canAim()) {
-        A.lock = null;
-        A.lockT = 0;
-        return;
-      }
-      const push = Math.max(Math.abs(PAD.rx), Math.abs(PAD.ry));
-      A.lockT -= dt;
-      if (A.lock && (lying(A.lock) || A.lock.gone || hyp(A.lock.x - PL.x, A.lock.z - PL.z) > 45)) A.lock = null;
-      if (push > 0.75 && A.lock) {
-        A.skip = A.lock;
-        A.lock = null;
-        A.lockT = 0.22;
-      }
-      if (!A.lock && A.lockT <= 0 && push < 0.5) {
-        const t = bestTarget(0.42, 42, A.skip);
-        if (t) {
-          A.lock = t;
-          A.skip = null;
-          rumble(0, 0.25, 40);
-        }
-      }
-      if (A.lock && push < 0.6) {
-        const p = A.lock,
-          c = camera.position,
-          d = hyp(p.x - c.x, p.z - c.z),
-          y = p.y + 1.22;
-        CAM.yaw = dampA(CAM.yaw, Math.atan2(p.x - c.x, p.z - c.z), 9, dt);
-        CAM.pitch = damp(CAM.pitch, clamp(Math.atan2(y - c.y, d), -1, 0.5), 9, dt);
-      }
-    }
-  }
-  /* whoever stands closest to the middle of the picture, crews and police first */
-  /* a constable on his round is not a target that offers itself */ const BEAT = {
-    beat: 1,
-    curious: 1,
-    ask: 1,
-    giveup: 1,
-    board: 1,
-    event: 1,
+  HOOK.save.mags = {
+    get: () => Object.assign({}, WPN.mag),
+    set: m => {
+      if (!m || typeof m !== 'object') return;
+      for (const k in ARMS) if (ARMS[k].cap && Number.isFinite(m[k])) WPN.mag[k] = m[k];
+      tidyArms();
+    },
   };
-  function bestTarget(cone, far, skip) {
-    if (SET.aimh === 0) return null;
-    const c = camera.position;
-    let b = cone,
-      f = null;
-    for (const p of PEDS) {
-      if (p === skip || lying(p) || p.friend || (p.hold && !p.foe)) continue;
-      const dx = p.x - c.x,
-        dz = p.z - c.z,
-        d = hyp(dx, dz);
-      if (d > far || d < 1.5) continue;
-      const a = Math.abs(wrapA(Math.atan2(dx, dz) - CAM.yaw)) + (p.foe || (p.cop && !BEAT[p.duty]) ? 0 : p.cop ? 0.3 : 0.16) + d * 0.002;
-      if (a < b && clearSight(c.x, c.y, c.z, p.x, p.y + 1.3, p.z)) {
-        b = a;
-        f = p;
-      }
-    }
-    return f;
-  }
-  const _ad = new V3(),
-    _lv = [0, 0, 0];
-  /* where the shot will go: the thing under the cross, as seen by the camera */
-  function aimPoint() {
-    const A = AIM,
-      c = camera.position,
-      arm = ARMS[WPN.cur];
-    _ad.set(0, 0, -1).applyQuaternion(camera.quaternion);
-    const t0 = PL.on ? 3 : Math.max(0.6, CAM.dist + 0.35),
-      r = castRay(c.x, c.y, c.z, _ad.x, _ad.y, _ad.z, t0, arm && arm.lob ? 34 : 95, PL.on);
-    A.pt[0] = r.x;
-    A.pt[1] = r.y;
-    A.pt[2] = r.z;
-    A.hit = r.k;
-    A.ref = r.k === 'ped' || r.k === 'veh' ? r.o : null;
-    A.dist = r.t;
-    if (!A.held && !(r.k === 'ped' && (r.o.foe || r.o.cop))) {
-      /* a snap shot finds its own mark */ const p = bestTarget(0.34, arm.lob ? 18 : 34);
-      if (p) {
-        A.pt[0] = p.x;
-        A.pt[1] = p.y + 1.15;
-        A.pt[2] = p.z;
-        A.ref = p;
-        A.hit = 'ped';
-      }
-    }
-    if (arm && arm.lob && A.ref && A.hit === 'ped') {
-      const p = A.ref,
-        d = hyp(p.x - PL.x, p.z - PL.z),
-        t = clamp(d / 12.5, 0.38, 1.75);
-      A.pt[0] += clamp(p.vx || Math.sin(p.yaw) * (p.sp || 0), -4, 4) * t * 0.6;
-      A.pt[2] += clamp(p.vz || Math.cos(p.yaw) * (p.sp || 0), -4, 4) * t * 0.6;
-    }
-  }
-  const handPos = () =>
-    GAME.t - WPN.handT < 0.4 && WPN.hand ? WPN.hand : [PL.x + Math.sin(CAM.yaw) * 0.4, PL.y + 1.5, PL.z + Math.cos(CAM.yaw) * 0.4];
-  function release() {
-    const k = WPN.cur,
-      A = ARMS[k];
-    aimPoint();
-    const h = handPos().slice(),
-      p = AIM.pt;
-    AIM.cd = AIM.cool = A.cd;
-    AIM.fire = 0;
-    AIM.draw = 0;
-    AIM.since = 0;
-    if (!GAME.freeAmmo) useArm(k);
-    loopEv('act');
-    rumble(0.12, 0.35, 70);
-    if (k === 'gulel') {
-      const dx = p[0] - h[0],
-        dy = p[1] - h[1],
-        dz = p[2] - h[2],
-        d = Math.hypot(dx, dy, dz) || 1,
-        v = 52,
-        t = d / v,
-        e = AIM.held ? 0.0035 : 0.016,
-        q = () => (rng() + rng() - 1) * e * d;
-      newShot(k, h[0], h[1], h[2], (dx + q()) / t, (dy + q()) / t + 4.9 * t, (dz + q()) / t);
-      ZAP.twang(h[0], h[2]);
-      AIM.kick = 0.4;
-    } else if (k === 'rocket') {
-      const dx = p[0] - h[0],
-        dy = p[1] - h[1],
-        dz = p[2] - h[2],
-        d = Math.hypot(dx, dy, dz) || 1,
-        v = 13;
-      newShot(k, h[0], h[1], h[2], (dx / d) * v, (dy / d) * v, (dz / d) * v, { life: clamp(d / 27 + 0.25, 0.5, 1.9) + (AIM.hit ? 1 : 0) });
-      ZAP.whistle(h[0], h[2]);
-      sparks(h[0], h[1], h[2], 22, COLS.gold, 3, { life: 0.35, sz: 0.08 });
-      puffs(h[0], h[1], h[2], 6, [0.7, 0.68, 0.66], { sp: 1, life: 1.3, sz: 0.14, a: 0.45 });
-      flashAt(h[0], h[1], h[2], [1, 0.72, 0.4], 0.9, 0.22, 5);
-      AIM.kick = 1;
-      shake(0.18);
-      startle(PL.x, PL.z, 7);
-    } else {
-      lobTo(h, p, _lv);
-      newShot(k, h[0], h[1], h[2], _lv[0], _lv[1], _lv[2], { hue: WPN.hue });
-      SND.whoosh(0.8);
-      if (k === 'ladi' || k === 'sutli') sparks(h[0], h[1], h[2], 6, COLS.gold, 1.4, { life: 0.25, sz: 0.04 });
-      if (k === 'balloon' || k === 'gulal') WPN.hue = Math.floor(rng() * 4);
-    }
-  }
-  /* hospitals, schools, places of worship: hands stay down there */
-  function hushed() {
+  /* hospitals, schools, places of worship: hands stay down there. at: the spot he aims at counts too */
+  function hushed(at) {
     if (PL.ride) {
       if (!(WPN.hushT > GAME.t)) {
         WPN.hushT = GAME.t + 4;
@@ -2669,7 +2874,7 @@ const {
       }
       return true;
     }
-    const q = typeof LAW !== 'undefined' && LAW.quietAt && LAW.quietAt(PL.x, PL.z);
+    const q = typeof LAW !== 'undefined' && LAW.quietAt && (LAW.quietAt(PL.x, PL.z) || (at && LAW.quietAt(at[0], at[2])));
     if (!q) return false;
     if (!(WPN.hushT > GAME.t)) {
       WPN.hushT = GAME.t + 4;
@@ -2678,137 +2883,14 @@ const {
     }
     return true;
   }
-  /* out of the window of whatever you drive */
-  function tossOut() {
-    const v = PL.on,
-      k = WPN.cur;
-    if (!v || !k || AIM.cool > 0 || GAME.lock > 0 || PL.dead) return false;
-    if (!ARMS[k].lob) {
-      UI.toast('Only things you can throw work from a vehicle');
-      return false;
-    }
-    if (!(WPN.ammo[k] > 0)) {
-      emptyArm(k);
-      return false;
-    }
-    if (hushed()) return false;
-    AIM.held = true;
-    const s = wrapA(CAM.yaw - v.yaw) > 0 ? 1 : -1,
-      q = toWorld(v, s * (v.S.hw + 0.25), v.S.drv ? v.S.drv[2] : 0);
-    WPN.hand = [q[0], v.y0 + Math.min(1.25, v.S.h * 0.72), q[1]];
-    WPN.handT = GAME.t;
-    aimPoint();
-    const h = WPN.hand;
-    AIM.cool = AIM.cd = ARMS[k].cd;
-    if (!GAME.freeAmmo) useArm(k);
-    lobTo(h, AIM.pt, _lv);
-    newShot(k, h[0], h[1], h[2], _lv[0] + v.vx * 0.55, _lv[1], _lv[2] + v.vz * 0.55, { hue: WPN.hue });
-    WPN.hue = Math.floor(rng() * 4);
-    SND.whoosh(0.8);
-    loopEv('act');
-    return true;
-  }
   function emptyArm(k) {
-    ZAP.click();
-    UI.toast('No ' + ARMS[k].unit + ' left. Look for the boxes on the pavement');
+    armSnd('g_dry', PL.x, PL.z, 0.8) || ZAP.click();
+    if (!(WPN.dryT > GAME.t)) {
+      WPN.dryT = GAME.t + 3;
+      UI.toast('No ' + ARMS[k].unit + ' left. Look for the boxes on the pavement');
+    }
   }
   {
-    const at = attack;
-    attack = function () {
-      if (WPN.off) return;
-      const k = WPN.cur;
-      if (!k || !GAME.on || GAME.paused || UI.mapOpen) return at();
-      if (PL.on) {
-        if (!PAD.on) tossOut();
-        return;
-      }
-      if (WHL.on || GAME.lock > 0 || PL.dead || PL.sea || PL.person.st === 'down' || PL.act) return;
-      if (!(WPN.ammo[k] > 0)) {
-        emptyArm(k);
-        return;
-      }
-      if (hushed()) return;
-      AIM.fire = 0.55;
-      if (!AIM.held) AIM.hip = Math.max(AIM.hip, 0.95);
-    };
-  }
-  /* the player's side of it, every simulation step */
-  {
-    const pf = playerFoot;
-    playerFoot = function (dt) {
-      const A = AIM,
-        on = (A.on = canAim() && A.want && WPN.ammo[WPN.cur] !== undefined),
-        y0 = PL.yaw,
-        p = PL.person;
-      pf(dt);
-      A.k = damp(A.k, on ? 1 : 0, on ? 13 : 9, dt);
-      if (A.k < 0.004) A.k = 0;
-      A.z = damp(A.z, on && A.held ? 1 : 0, 11, dt);
-      if (A.z < 0.004) A.z = 0;
-      A.cool = Math.max(0, A.cool - dt);
-      A.since += dt;
-      A.kick = Math.max(0, (A.kick || 0) - dt * 5);
-      A.mark = Math.max(0, A.mark - dt);
-      if (!WPN.cur) {
-        if (A.hd) {
-          A.hd = 0;
-          p.dyaw = 0;
-        }
-        return;
-      }
-      if (p.st === 'guard' || p.st === 'batidle') p.st = PL.sp > 0.4 ? 'walk' : 'idle';
-      if (!on) {
-        if (A.hd) {
-          A.hd = Math.abs(A.hd) < 0.02 ? 0 : damp(A.hd, 0, 12, dt);
-          p.dyaw = A.hd;
-        }
-        A.draw = damp(A.draw, 0, 9, dt);
-        if (PL.act && PL.act.k === 'lob') {
-          PL.yaw = dampA(y0, CAM.yaw, 18, dt);
-          syncPerson();
-          p.dyaw = A.hd || 0;
-        }
-        return;
-      }
-      /* face the sight; the legs go where they are going and the back makes up the difference */ PL.yaw = dampA(y0, CAM.yaw, 20, dt);
-      let d = 0,
-        sg = 1;
-      if (PL.sp > 0.35) {
-        const f = wrapA(Math.atan2(PL.vx, PL.vz) - PL.yaw);
-        if (Math.abs(f) < 1.9) d = clamp(f, -1.05, 1.05);
-        else {
-          d = clamp(wrapA(f + PI), -1.05, 1.05);
-          sg = -1;
-        }
-      }
-      A.hd = damp(A.hd || 0, d, 9, dt);
-      syncPerson();
-      p.dyaw = A.hd;
-      p.sp = PL.sp * sg;
-      const lob = ARMS[WPN.cur].lob,
-        ready = A.cool <= 0 && WPN.ammo[WPN.cur] > 0;
-      if (!lob) {
-        const was = A.draw;
-        if (ready) A.draw = Math.min(1, A.draw + dt / (WPN.cur === 'gulel' ? 0.24 : 0.3));
-        if (was === 0 && A.draw > 0 && WPN.cur === 'gulel') ZAP.stretch(PL.x, PL.z);
-      } else A.draw = 1;
-      if (A.fire > 0 && ready && A.k > 0.72 && !PL.act) {
-        if (lob) {
-          PL.act = { k: 'lob', t: 0, dur: 0.46, hit: 0.17, done: false, rng: 0, arc: 0 };
-          p.st = 'lob';
-          p.at = 0;
-          A.fire = 0;
-        } else if (A.draw > 0.96) release();
-      }
-    };
-    const st = strike;
-    strike = function (a) {
-      if (a.k === 'lob') {
-        if (WPN.cur && WPN.ammo[WPN.cur] > 0) release();
-        return;
-      }
-      st(a);
-    };
     const tk = take;
     take = function (t) {
       const I = IT[t.k];
@@ -2827,9 +2909,9 @@ const {
           return;
         }
         ITEMS.list.splice(q, 1);
-        if (!PL.act && AIM.k < 0.2) PL.pickT = 0.42;
+        if (!PL.act && AIM.k < 0.2 && MYG.st === 'Idle') PL.pickT = 0.42;
         SND.jingle('blip');
-        UI.toast(ARMS[I.arm].n + '  +' + n + (WPN.seen && WPN.seen[I.arm] ? '' : '   {wheel} weapon wheel'));
+        UI.toast(ARMS[I.arm].n + '  +' + n + ' ' + ARMS[I.arm].unit + (WPN.seen && WPN.seen[I.arm] ? '' : '   {wheel} weapon wheel'));
         (WPN.seen = WPN.seen || {})[I.arm] = 1;
         return;
       }
@@ -2839,29 +2921,6 @@ const {
         WPN.cur = null;
         UI.weapon();
       }
-    };
-    const ev = enterVehicle;
-    enterVehicle = function (v) {
-      ev(v);
-      if (PL.on === v) {
-        AIM.k = AIM.z = AIM.hd = 0;
-        PL.person.dyaw = 0;
-        if (WPN.cur && !ARMS[WPN.cur].lob) {
-          WPN.back = WPN.cur;
-          WPN.cur = null;
-          UI.weapon();
-        }
-      }
-    };
-    const xv = exitVehicle;
-    exitVehicle = function (f) {
-      const v = PL.on;
-      xv(f);
-      if (v && !PL.on && WPN.back && !WPN.cur && PL.weapon === 'fist' && !PL.item) {
-        WPN.cur = WPN.back;
-        UI.weapon();
-      }
-      WPN.back = null;
     };
   }
   function takeBribe() {
@@ -2875,342 +2934,19 @@ const {
     SND.jingle('money');
     UI.toast('Chai-paani for the right constable. One star forgotten');
   }
-  /* over the shoulder: the usual camera, moved in and to the side */
-  {
-    const uc = updateCamera;
-    updateCamera = function (dt) {
-      const k = PL.on ? 0 : AIM.z;
-      if (!k) return uc(dt);
-      const z = CAM.zoom,
-        x = PL.x,
-        q = PL.z,
-        y = PL.y,
-        md = CAM.mode,
-        s = 0.24 * k,
-        c = Math.cos(CAM.yaw),
-        n = Math.sin(CAM.yaw);
-      CAM.zoom = lerp(z * [1, 1.4, 0.75][md], 0.54, k);
-      CAM.mode = 0;
-      PL.x -= c * s;
-      PL.z += n * s;
-      PL.y += 0.05 * k;
-      uc(dt);
-      PL.x = x;
-      PL.z = q;
-      PL.y = y;
-      CAM.zoom = z;
-      CAM.mode = md;
-      camera.fov = CAM.fov - 15 * smooth(0, 1, k);
-      camera.updateProjectionMatrix();
-    };
-  }
 
-  /* ---------- hands and body ---------- */
-  /* every number is in the player's own space, measured from the way he aims rather than the way his feet go */
-  /* turn a fist about its forearm until the line from little finger to forefinger runs along a given direction; half of the turn goes into the forearm so the wrist does not wring */
-  function rollHand(c, left, d, w = 1) {
-    if (NBn < NB) return;
-    const h = left ? 9 : 13,
-      f = h - 1,
-      a0 = left ? 28 : 43,
-      b0 = left ? 37 : 52,
-      A = nrm([WP[h * 3] - WP[f * 3], WP[h * 3 + 1] - WP[f * 3 + 1], WP[h * 3 + 2] - WP[f * 3 + 2]]),
-      K_ = [WP[a0 * 3] - WP[b0 * 3], WP[a0 * 3 + 1] - WP[b0 * 3 + 1], WP[a0 * 3 + 2] - WP[b0 * 3 + 2]],
-      flat = v => {
-        const k = v[0] * A[0] + v[1] * A[1] + v[2] * A[2];
-        return nrm([v[0] - A[0] * k, v[1] - A[1] * k, v[2] - A[2] * k]);
-      },
-      k = flat(K_),
-      e = flat(d),
-      x = crs(k, e),
-      an = Math.atan2(x[0] * A[0] + x[1] * A[1] + x[2] * A[2], k[0] * e[0] + k[1] * e[1] + k[2] * e[2]) * w;
-    for (const [b, q] of [
-      [f, 0.5],
-      [h, 1],
-    ]) {
-      const r = qAx([0, 0, 0, 1], A[0], A[1], A[2], an * q),
-        o = [0, 0, 0, 1];
-      qm(o, 0, r, 0, WQ, b * 4);
-      for (let i = 0; i < 4; i++) WQ[b * 4 + i] = o[i];
-    }
-    redo(c, left ? LFIN : RFIN);
-  }
-  /* the clips only know a loose hand. A closed fist is worked out once from the skeleton: each finger bends about the line of the knuckles, towards the side the thumb is on; the left hand is the mirror of the right */
-  const FIST = { R: null, L: null };
-  function makeFist() {
-    const q = Float32Array.from(SK.rq),
-      G = CLP('umb').g,
-      t = { q, rp: [0, 0.9, 0], dip: 0 },
-      P = i => [WP[i * 3], WP[i * 3 + 1], WP[i * 3 + 2]],
-      sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
-      dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-    for (let i = 0; i < 60; i++) q[160 + i] = G[60 + i];
-    fk(t);
-    const K_ = nrm(sub(P(52), P(43))),
-      d = nrm(sub(P(48), P(46))),
-      n = nrm(crs(K_, d)),
-      sd = Math.sign(dot(n, sub(P(42), P(46)))) || 1,
-      F_ = (FIST.R = new Float32Array(60)),
-      L_ = (FIST.L = new Float32Array(60)),
-      td = nrm(sub(P(42), P(40))),
-      Q = [0, 1, 2].map(i => P(46)[i] + n[i] * sd * 0.045 + d[i] * 0.012),
-      ta = nrm(crs(td, nrm(sub(Q, P(40))))),
-      v = [0, 0, 0],
-      r = [0, 0, 0, 1];
-    for (let j = 0; j < 15; j++) {
-      const b = 40 + j,
-        th = j < 3,
-        a = th ? ta : K_.map(e => e * sd),
-        an = th ? [0.16, 0.3, 0.34][j] : [1.02, 1.3, 0.72][j % 3] * [0, 1, 1.03, 1.06, 1.1][(j / 3) | 0],
-        w = [-WQ[b * 4], -WQ[b * 4 + 1], -WQ[b * 4 + 2], WQ[b * 4 + 3]];
-      qv(v, 0, w, 0, a[0], a[1], a[2]);
-      qAx(r, v[0], v[1], v[2], an);
-      qm(F_, j * 4, q, b * 4, r, 0);
-      for (let e = 0; e < 4; e++) L_[j * 4 + e] = F_[j * 4 + e] * (e < 2 ? -1 : 1);
-    }
-  }
-  /* close a hand by t (0 loose, 1 fist) before the skeleton is solved, and where the middle of the closed hand is afterwards */
-  const closeHand = (c, left, t) => {
-    const F_ = left ? FIST.L : FIST.R,
-      G = CLP('umb').g;
-    if (!F_) return;
-    for (let j = 0; j < 15; j++) {
-      const m = ((left ? 25 : 40) + j) * 4,
-        g = 60 + j * 4,
-        k = left ? -1 : 1;
-      _qa[0] = G[g] * k;
-      _qa[1] = G[g + 1] * k;
-      _qa[2] = G[g + 2];
-      _qa[3] = G[g + 3];
-      qnl(c.q, m, _qa, 0, F_, j * 4, t);
-    }
-  };
-  const gripAt = left => {
-    const w = left ? 9 : 13,
-      k = left ? 31 : 46,
-      o = [0, 0, 0];
-    for (let i = 0; i < 3; i++) o[i] = (WP[k * 3 + i] * 1.75 + WP[k * 3 + 3 + i] + WP[k * 3 + 6 + i] + WP[w * 3 + i] * 0.25) / 4;
-    return o;
-  };
-  const aimTo = (c, l, x, y, z, px, py, pz, w = 1) => {
-      const a = -(c.dyaw || 0),
-        C = Math.cos(a),
-        S = Math.sin(a);
-      reach(c, l, x * C + z * S, y, z * C - x * S, px * C + pz * S, py, pz * C - px * S, w);
-    },
-    tilt_ = (y, z, p, y0 = 1.46) => [y0 + (y - y0) * Math.cos(p) + z * Math.sin(p), z * Math.cos(p) - (y - y0) * Math.sin(p)];
-  const _bx = [0, 0, 0],
-    _by = [0, 0, 0],
-    _bz = [0, 0, 0],
-    putHold = (k, P, X, Y, Z) => {
-      const m = new M4(),
-        e = m.elements;
-      e[0] = X[0];
-      e[1] = X[1];
-      e[2] = X[2];
-      e[4] = Y[0];
-      e[5] = Y[1];
-      e[6] = Y[2];
-      e[8] = Z[0];
-      e[9] = Z[1];
-      e[10] = Z[2];
-      e[12] = P[0];
-      e[13] = P[1];
-      e[14] = P[2];
-      WPN.hold.push([k, m]);
-    };
+  /* ---------- drawing: everything joins the instanced sets that 19c fills just before ---------- */
   const nrm = v => {
       const l = Math.hypot(v[0], v[1], v[2]) || 1;
       return [v[0] / l, v[1] / l, v[2] / l];
     },
-    crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
-    along = (P, a, d) => [P[0] + a[0] * d, P[1] + a[1] * d, P[2] + a[2] * d];
-  /* axes with y along a and z as near to b as possible */
-  const axes = (a, b) => {
+    crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /* axes with y along a and z as near to b as possible */ const axes = (a, b) => {
     const Y = nrm(a),
       X = nrm(crs(Y, b)),
       Z = crs(X, Y);
     return [X, Y, Z];
   };
-  {
-    const TIGHT = { gulel: 0.55, rocket: 0.62, ladi: 0.95, sutli: 0.55, dhuaan: 0.2, balloon: 0.25, gulal: 0.5 };
-    const pr = procPre;
-    procPre = function (c) {
-      if (c === PL.person && !FIST.R && HUM.ready) makeFist();
-      pr(c);
-      if (c !== PL.person || !WPN.cur || c.st === 'down') return;
-      const k = AIM.k,
-        w = WPN.cur;
-      if (w === 'gulel') {
-        closeHand(c, true, 0.96);
-        if (k > 0.2) closeHand(c, false, 0.55);
-      } else {
-        closeHand(c, false, TIGHT[w]);
-        if (w === 'rocket' && k > 0.2) closeHand(c, true, 0.45);
-      }
-      if (k > 0.01) {
-        const d = -(c.dyaw || 0),
-          lob = ARMS[WPN.cur].lob,
-          a =
-            WPN.cur === 'gulel' ? -0.62 : lob ? (PL.act && PL.act.k === 'lob' ? lerp(-0.75, 0.55, smooth(0.02, 0.24, c.at)) : -0.75) : 0.12;
-        twist((d + a) * k);
-        adj(4, 0, 1, 0, -a * k * 0.42);
-        adj(5, 0, 1, 0, -a * k * 0.5);
-        bendF((-CAM.pitch * 0.35 + (WPN.cur === 'rocket' ? -0.05 * (AIM.kick || 0) : 0)) * k);
-        if (Math.abs(c.sp) < 0.5) c.dip = -0.045 * k;
-      }
-    };
-    const po = procPost;
-    procPost = function (c) {
-      po(c);
-      if (c !== PL.person) return;
-      WPN.hold.length = 0;
-      const w = WPN.cur;
-      if (!w || c.st === 'down' || PL.sea) return;
-      const A = AIM,
-        k = A.k,
-        yw = c.yaw,
-        p = clamp(CAM.pitch, -0.7, 0.6) * k,
-        cp = Math.cos(p),
-        sp = Math.sin(p),
-        sy = Math.sin(yw),
-        cy = Math.cos(yw),
-        F = [sy * cp, sp, cy * cp],
-        U = [-sy * sp, cp, -cy * sp],
-        Lf = [cy, 0, -sy],
-        still = Math.abs(c.sp) < 0.5,
-        H = i => [WP[i * 3], WP[i * 3 + 1], WP[i * 3 + 2]];
-      if (k > 0.02 && still) {
-        aimTo(c, 'l', 0.12, 0.105, 0.24, 0.15, 0, 1, k);
-        aimTo(c, 'r', -0.17, 0.105, -0.24, -0.45, 0, 1, k);
-      }
-      if (w === 'gulel') {
-        const dr = smooth(0, 1, A.draw),
-          gone = A.cool > 0 ? 1 - A.cool / A.cd : 1,
-          [ly, lz] = tilt_(1.475, 0.6, p),
-          front = [-0.015, ...tilt_(1.565, 0.47, p)],
-          cheek = [-0.075, ...tilt_(1.545, 0.085, p)];
-        let r;
-        if (A.cool > 0) {
-          const u = smooth(0.18, 0.95, gone),
-            q = Math.sin(u * PI) * 0.3;
-          r = [lerp(cheek[0], front[0], u) - q * 0.35, lerp(cheek[1], front[1], u) - q, lerp(cheek[2], front[2], u)];
-        } else r = [0, 1, 2].map(i => lerp(front[i], cheek[i], dr));
-        if (k > 0.02) {
-          aimTo(c, 'L', -0.01, ly, lz + 0.012 * Math.sin(c.t * 1.7), 0.75, -1, 0, k);
-          aimTo(c, 'R', r[0], r[1], r[2], -0.9, -0.3, -0.55, k);
-        }
-        if (k > 0.35) rollHand(c, true, U, k);
-        else rollHand(c, true, [sy * 0.85, 0.55, cy * 0.85], 0.8);
-        const P = gripAt(true);
-        let X, Y, Z;
-        if (k > 0.35) {
-          X = Lf;
-          Y = U;
-          Z = F;
-        } else {
-          const f = nrm([WP[27] - WP[24], WP[28] - WP[25], WP[29] - WP[26]]);
-          [X, Y, Z] = axes([sy * 0.85 - f[0] * 0.1, 0.55, cy * 0.85 - f[2] * 0.1], f);
-        }
-        const O = along(P, Y, 0.03);
-        putHold('h_gulel', O, X, Y, Z);
-        const T = [-1, 1].map(s => along(along(O, X, s * 0.0415), Y, 0.108)),
-          mid = along(O, Y, 0.108),
-          rh = H(46),
-          held = k > 0.35 && (A.cool <= 0 || gone > 0.86 || A.since < 0.02),
-          snap = A.since < 0.13 ? Math.cos(A.since * 46) * Math.exp(-A.since * 20) : 0;
-        let Q = held ? rh : A.since < 0.13 && k > 0.35 ? along(mid, F, 0.16 * snap) : along(along(mid, Y, -0.13), Z, -0.035);
-        if (Math.hypot(Q[0] - mid[0], Q[1] - mid[1], Q[2] - mid[2]) > 0.85) Q = along(mid, Y, -0.12);
-        for (let i = 0; i < 2; i++) {
-          const e = [Q[0] - T[i][0], Q[1] - T[i][1], Q[2] - T[i][2]],
-            l = Math.hypot(...e) || 0.01,
-            a = axes(e, Y);
-          putHold(
-            'h_band',
-            T[i],
-            a[0],
-            a[1].map(v => v * l),
-            a[2],
-          );
-        }
-        const a = axes(Y, [Q[0] - mid[0], Q[1] - mid[1], Q[2] - mid[2]]);
-        putHold('h_pouch', Q, a[0], a[1], a[2]);
-        if (held) putHold('h_ball', along(Q, F, 0.008), Lf, U, F);
-        WPN.hand = held ? along(mid, F, 0.03) : mid;
-        WPN.handT = GAME.t;
-        return;
-      }
-      if (w === 'rocket') {
-        const kk = A.kick || 0,
-          [ry, rz] = tilt_(1.4, 0.5 - 0.1 * kk, p),
-          lit = A.draw,
-          [ly, lz] = tilt_(1.3, 0.42, p);
-        if (k > 0.02) {
-          aimTo(c, 'R', -0.1, ry + 0.05 * kk, rz, -0.8, -1, -0.1, k);
-          if (A.cool > 0) {
-            const u = 1 - A.cool / A.cd,
-              h = smooth(0.15, 0.5, u) * (1 - smooth(0.55, 0.9, u));
-            aimTo(c, 'L', lerp(0.02, 0.24, h), lerp(ly, 0.98, h), lerp(lz, 0.06, h), 0.8, -1, -0.2, k);
-          } else aimTo(c, 'L', 0.01, ly + 0.02 * lit, lz, 0.8, -1, 0, k);
-        }
-        rollHand(c, false, k > 0.35 ? F : [sy * 0.25, 1, cy * 0.25], k > 0.35 ? k : 0.8);
-        const P = gripAt(false),
-          up = k > 0.35 ? nrm([F[0], F[1] + 0.1, F[2]]) : nrm([sy * 0.25, 1, cy * 0.25]),
-          a = axes(up, k > 0.35 ? U : F);
-        putHold('bottle', along(P, a[1], -0.02), a[0], a[1], a[2]);
-        const tip = along(P, a[1], 0.27);
-        WPN.hand = along(tip, a[1], 0.05);
-        WPN.handT = GAME.t;
-        const in_ = A.cool > 0 ? smooth(0.55, 0.95, 1 - A.cool / A.cd) : 1;
-        if (WPN.ammo.rocket > 0 && in_ > 0.05) putHold('h_rocket', along(P, a[1], 0.24 + (1 - in_) * 0.3), a[0], a[1], a[2]);
-        if (k > 0.5 && lit > 0.5 && WPN.ammo.rocket > 0 && fxr() < 0.3)
-          sparks(...along(P, a[1], 0.15), 1, COLS.gold, 0.5, { life: 0.12, sz: 0.03 });
-        return;
-      }
-      /* throwing: arm back, other hand pointing the way, then through */
-      const act = (PL.act && PL.act.k === 'lob') || c.st === 'lob',
-        t = act ? c.at : 0,
-        u = act ? smooth(0.02, 0.19, t) : 0,
-        v = act ? smooth(0.2, 0.44, t) : 0,
-        m = Math.max(k, act ? 1 : 0);
-      if (m > 0.02) {
-        const [by, bz] = tilt_(1.52, -0.16, p * 0.4),
-          [fy, fz] = tilt_(1.72, 0.52, p),
-          [ey, ez] = tilt_(1.12, 0.5, p),
-          [gy, gz] = tilt_(1.42, 0.5, p),
-          x = lerp(lerp(-0.4, -0.16, u), 0.1, v);
-        aimTo(c, 'R', x, lerp(lerp(by, fy, u) + 0.14 * Math.sin(u * PI), ey, v), lerp(lerp(bz, fz, u), ez, v), -1, -0.35, -0.4, m);
-        aimTo(c, 'L', lerp(0.13, 0.3, u), lerp(gy, 1.1, u), lerp(gz, 0.1, u), 0.8, -1, -0.1, m * 0.95);
-      }
-      const P = gripAt(false),
-        f = nrm([WP[39] - WP[36], WP[40] - WP[37], WP[41] - WP[38]]),
-        Y0 = [0, 1, 0];
-      WPN.hand = along(P, F, 0.05);
-      WPN.handT = GAME.t;
-      if ((act && PL.act && PL.act.done) || A.cool > 0.22 || !(WPN.ammo[w] > 0)) return;
-      if (w === 'ladi') {
-        const s = Math.sin(c.t * 3.1) * 0.1 + (PL.sp || 0) * 0.05,
-          a = axes([-sy * s, 1, -cy * s], F);
-        putHold('h_ladi', along(P, Y0, -0.02), a[0], a[1], a[2]);
-      } else {
-        const a = axes([f[0] * 0.25, 1, f[2] * 0.25], F),
-          d = w === 'dhuaan' ? 0.06 : w === 'balloon' ? 0.03 : 0;
-        putHold(
-          w === 'balloon' ? 'h_bl' + WPN.hue : w === 'gulal' ? 'h_gl' + WPN.hue : 'h_' + w,
-          along(along(P, f, w === 'dhuaan' ? 0.035 : w === 'balloon' ? 0.02 : 0), Y0, d),
-          a[0],
-          a[1],
-          a[2],
-        );
-        if (w === 'dhuaan' && fxr() < 0.25)
-          puffs(P[0], P[1] + 0.16, P[2], 1, [0.6, 0.58, 0.56], { sp: 0.1, life: 1.1, sz: 0.06, gr: 0.25, a: 0.35 });
-        if (w === 'gulal' && fxr() < 0.06 + PL.sp * 0.04)
-          puffs(P[0], P[1] + 0.03, P[2], 1, HUES[WPN.hue], { sp: 0.15, life: 0.8, sz: 0.04, gr: 0.15, a: 0.5, up: 0.1, g: 0.4 });
-      }
-    };
-  }
-
-  /* ---------- drawing: everything joins the instanced sets that 19c fills just before ---------- */
   const _gm = new M4(),
     _gq = new THREE.Quaternion(),
     _gq2 = new THREE.Quaternion(),
@@ -3222,12 +2958,14 @@ const {
     M.visible = true;
     M.instanceMatrix.needsUpdate = true;
   }
-  const DRAWN = { gulel: 'h_ball', rocket: 'h_rocket', ladi: 'h_ladi', sutli: 'h_sutli', dhuaan: 'h_dhuaan' };
+  const DRAWN = { gulel: 'h_ball', rocket: 'h_rocket', ladi: 'h_ladi', sutli: 'h_sutli', dhuaan: 'h_dhuaan', chendu: 'h_rball' };
   function drawArms(dt) {
     if (!ITEMS.ring) return;
     if (!PL.on && GAME.on && PL.person.st !== 'down') for (const [k, m] of WPN.hold) gear(k, m);
     for (const s of WPN.shots) {
-      const k = s.model || (s.k === 'balloon' ? 'h_bl' + s.hue : s.k === 'gulal' ? 'h_gl' + s.hue : DRAWN[s.k]);
+      const k =
+        s.model ||
+        (s.k === 'goti' ? 'h_m' + (s.hue % 4) : s.k === 'balloon' ? 'h_bl' + s.hue : s.k === 'gulal' ? 'h_gl' + s.hue : DRAWN[s.k]);
       if (!k) continue;
       if (s.k === 'rocket') {
         const a = axes([s.vx, s.vy, s.vz], [0, 1, 0.01]);
@@ -3236,11 +2974,20 @@ const {
         _gq.setFromAxisAngle(_AY, s.yaw);
         _gq2.setFromAxisAngle(_AX, s.k === 'ladi' && s.rest ? PI / 2 : s.spin);
         _gq.multiply(_gq2);
-        const q = s.k === 'gulel' ? 1.6 : s.scale || 1;
+        const q = s.k === 'gulel' || s.k === 'goti' ? 1.6 : s.scale || 1;
         _gm.compose(_ip.set(s.x, s.y, s.z), _gq, _gs.set(q, q, q));
       }
       gear(k, _gm);
-      if (s.k === 'gulel') wbit({ sp: 1, x: s.x, y: s.y, z: s.z, vx: 0, vy: 0, vz: 0, life: 0.06, sz: 0.035, c: [0.8, 0.8, 0.85] });
+      if (!s.rest && (s.k === 'gulel' || s.k === 'goti')) {
+        /* a short glint behind it, or nobody could follow it with his eyes */ const c =
+            s.k === 'gulel' ? [0.8, 0.8, 0.85] : HUEM[s.hue % 4],
+          v = Math.hypot(s.vx, s.vy, s.vz),
+          n = Math.min(5, Math.ceil((v * dt) / 0.16));
+        for (let i = 0; i < n; i++) {
+          const q = (i / n) * dt;
+          wbit({ sp: 1, x: s.x - s.vx * q, y: s.y - s.vy * q, z: s.z - s.vz * q, vx: 0, vy: 0, vz: 0, life: 0.055, sz: 0.034, c });
+        }
+      }
       if ((s.k === 'ladi' || s.k === 'sutli') && !s.rest && fxr() < 0.8)
         sparks(s.x, s.y + 0.04, s.z, 1, COLS.gold, 0.8, { life: 0.3, sz: 0.04 });
     }
@@ -3253,6 +3000,10 @@ const {
       }
       const s = d.s * Math.min(1, 0.5 + d.t * 6) * (1 - smooth(66, 80, d.t));
       _gq.setFromAxisAngle(_AY, d.yaw);
+      if (d.n) {
+        /* stands on a wall */ _gq2.setFromUnitVectors(_AY, _v1.set(d.n[0], 0, d.n[1]));
+        _gq.premultiply(_gq2);
+      }
       _gm.compose(_ip.set(d.x, d.y, d.z), _gq, _gs.set(s, 1, s));
       gear(d.k, _gm);
     }
@@ -3270,142 +3021,27 @@ const {
       });
       M.instanceMatrix.needsUpdate = true;
     }
-    crossHair();
-    drawArc();
     drawWfx(dt);
   }
-  /* the arc a throw will take: beads in the air and a ring where it lands */
-  const ARC = { m: null, ring: null };
-  HOOK.load.push(async () => {
-    const g = new THREE.SphereGeometry(0.046, 8, 6);
-    ARC.m = new THREE.InstancedMesh(
-      g,
-      new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false }),
-      40,
-    );
-    const r = new THREE.RingGeometry(0.88, 1, 44);
-    r.rotateX(-PI / 2);
-    ARC.ring = new THREE.Mesh(
-      r,
-      new THREE.MeshBasicMaterial({
-        color: 0xffd23c,
-        transparent: true,
-        opacity: 0.8,
-        depthWrite: false,
-        toneMapped: false,
-        side: THREE.DoubleSide,
-      }),
-    );
-    for (const m of [ARC.m, ARC.ring]) {
-      m.frustumCulled = false;
-      m.visible = false;
-      m.renderOrder = 60;
-      m.layers.set(LAYER_FX);
-      scene.add(m);
-    }
-  });
-  const REACHR = { ladi: 3.7, sutli: 5.4, dhuaan: 6, balloon: 1.15, gulal: 2.1 };
-  function drawArc() {
-    const M = ARC.m;
-    if (!M) return;
-    const w = WPN.cur,
-      show = !PL.on && AIM.z > 0.5 && AIM.on && w && ARMS[w].lob && WPN.ammo[w] > 0 && !(PL.act && PL.act.done) && !WPN.off;
-    M.visible = ARC.ring.visible = show;
-    if (!show) return;
-    const h = handPos(),
-      p = AIM.pt;
-    lobTo(h, p, _lv);
-    let [x, y, z] = h,
-      vx = _lv[0],
-      vy = _lv[1],
-      vz = _lv[2],
-      n = 0,
-      land = null;
-    const dt = 1 / 30,
-      run = (GU.uTime.value * 1.6) % 1;
-    for (let i = 0; i < 90 && n < 39; i++) {
-      vy -= 11 * dt;
-      const px = x,
-        py = y,
-        pz = z;
-      x += vx * dt;
-      y += vy * dt;
-      z += vz * dt;
-      if (((y < 1.2 || bridgeAt(x, z).on) && y < groundAt(x, z, y + 0.5)) || (i > 4 && i & 1 && distSolidY(x, y, z))) {
-        land = [px, Math.max(groundAt(px, pz, py + 0.5), 0), pz];
-        break;
-      }
-      if (i > 4 && i % 2 === 0) {
-        const s = 0.55 + 0.5 * sat(1 - Math.abs(((((i / 60 - run) % 1) + 1) % 1) - 0.5) * 4);
-        _wm.makeScale(s, s, s).setPosition(x, y, z);
-        M.setMatrixAt(n++, _wm);
-      }
-    }
-    M.count = n;
-    M.instanceMatrix.needsUpdate = true;
-    if (land) {
-      const r = REACHR[w] * (w === 'sutli' || w === 'dhuaan' ? 0.5 : w === 'ladi' ? 0.5 : 1);
-      ARC.ring.position.set(land[0], land[1] + 0.04, land[2]);
-      ARC.ring.scale.set(r, 1, r);
-    } else ARC.ring.visible = false;
-  }
-  const distSolidY = (x, y, z) => {
-    for (const i of solidsNear(x, z, 0.1)) if (y < topOf(i) && circleSolid(x, z, 0.08, i)) return true;
-    return false;
-  };
-  /* the sight itself */
-  {
-    const s = document.createElement('style');
-    s.textContent =
-      '#xh{left:50%;top:50%;width:0;height:0;opacity:0;transition:opacity .12s}#xh.on{opacity:1}#xh i{position:absolute;background:#fff3d6;box-shadow:0 0 3px #000c,0 0 1px #000}#xh .d{width:4px;height:4px;margin:-2px;border-radius:50%}#xh .t{width:2.5px;height:9px;margin:-4.5px -1.25px}#xh.hot i{background:#ff5a3c}#xh.good i{background:#7fe09a}#xh .m{width:3px;height:13px;margin:-6.5px -1.5px;opacity:0;background:#fff}#xh.mk .m{opacity:1}#xh.hd .m{background:#ffd23c}#xh b{position:absolute;left:26px;top:14px;font:700 17px/1 "Khand",sans-serif;color:#ffe08a;text-shadow:0 1px 2px #000;white-space:nowrap}';
-    document.head.appendChild(s);
-    const e = document.createElement('div');
-    e.id = 'xh';
-    e.innerHTML = '<i class="d"></i>' + '<i class="t"></i>'.repeat(4) + '<i class="m"></i>'.repeat(4) + '<b></b>';
-    AIM.el = e;
-  }
-  HOOK.load.push(async () => {
-    $('hud').appendChild(AIM.el);
-  });
-  function crossHair() {
-    const e = AIM.el,
-      A = AIM,
-      w = WPN.cur,
-      on = !!w && (A.z > 0.3 || (PL.on && PL.on.ai === 'player' && ARMS[w].lob && A.vehT > 0)) && !WPN.off;
-    if (on !== A.elOn) {
-      A.elOn = on;
-      e.classList.toggle('on', on);
-    }
-    A.vehT = Math.max(0, (A.vehT || 0) - 1 / 60);
-    if (!on) return;
-    if (!PL.on) aimPoint();
-    const s = ARMS[w].lob ? 15 : lerp(17, 7, smooth(0, 1, A.draw)) + PL.sp * 1.4,
-      q = e.children;
-    for (let i = 0; i < 4; i++) {
-      const a = i * 90;
-      q[1 + i].style.transform = `rotate(${a}deg) translateY(${-s}px)`;
-      q[5 + i].style.transform = `rotate(${a + 45}deg) translateY(-13px)`;
-    }
-    const r = A.ref,
-      hot = r && (r.foe || r.cop || A.lock === r),
-      good = r && r.friend;
-    e.className = 'on' + (hot ? ' hot' : good ? ' good' : '') + (A.mark > 0 ? ' mk' : '') + (A.mark > 0 && A.markH ? ' hd' : '');
-    const t = String(WPN.ammo[w]);
-    if (t !== A.txt) {
-      A.txt = t;
-      q[9].textContent = t;
-    }
-  }
+  const HUEM = [
+    [0.35, 1.3, 1.2],
+    [1.5, 0.9, 0.3],
+    [1.5, 0.35, 0.4],
+    [0.4, 0.7, 1.7],
+  ];
 
   /* ---------- boxes in the street: every few corners, always the same ones, until somebody takes them ---------- */
   const ARMDROP = [
-    ['w_gulel', 24],
-    ['w_ladi', 16],
-    ['w_balloon', 15],
-    ['w_gulal', 12],
-    ['w_rocket', 13],
-    ['w_sutli', 9],
-    ['w_dhuaan', 11],
+    ['w_gulel', 17],
+    ['w_popat', 16],
+    ['w_dabba', 9],
+    ['w_dhappa', 8],
+    ['w_ladi', 11],
+    ['w_balloon', 11],
+    ['w_gulal', 9],
+    ['w_rocket', 8],
+    ['w_sutli', 5],
+    ['w_dhuaan', 6],
   ];
   {
     const si = stockItems;
@@ -3458,7 +3094,6 @@ const {
       }
     }
     if (WPN.smoke.length) stepSmoke(dt);
-    if (PL.on) AIM.cool = Math.max(0, AIM.cool - dt);
     for (const v of WPN.alarms) {
       v.alarm -= dt;
       if (!(v.alarm > 0) || v === PL.on || v.gone || v.wrecked) {
@@ -3515,7 +3150,6 @@ const {
   return {
     ARMS,
     WPN,
-    AIM,
     HUES,
     ZAP,
     RAY,
@@ -3531,12 +3165,12 @@ const {
     fxFlash: flashAt,
     fxBit: wbit,
     fxDecal: decal,
+    fxShards: shards,
     armShot: newShot,
     armLob: lobTo,
     armBoom: boom,
     armStartle: startle,
     armAlarm: alarm,
-    armSting: sting,
     armPing: pingVehicle,
     armHoli: holi,
     armDye: dye,
@@ -3546,18 +3180,18 @@ const {
     giveArm,
     takeArm,
     loseArm,
-    armsOff,
     armsKeep,
     aimLesson,
     armNow,
     slotOf,
     emptyArm,
-    tossOut,
-    canAim,
-    aimTo,
-    rollHand,
-    closeHand,
-    gripAt,
-    bestTarget,
+    hushed,
+    spendArm,
+    tidyArms,
+    magOf,
+    spareOf,
+    lyingP: lying,
+    launch,
+    stowMelee,
   };
 })();

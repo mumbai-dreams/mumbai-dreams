@@ -706,7 +706,7 @@ function flyItem(t, dt) {
     if (hitV) {
       const v = hitV,
         l = sp || 1;
-      if (sp > 3) {
+      if (sp > 3 && I.pow) {
         dent(v, t.x, t.y, t.z, t.vx / l, t.vz / l, (I.pow * sp) / 12, 'bat');
         v.hp = Math.max(0, v.hp - (I.pow * sp) / 14);
         if (v.hp <= 0) wreck(v);

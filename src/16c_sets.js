@@ -31,8 +31,8 @@ const SETS = (() => {
   /* ---------- shapes the kit has no word for ---------- */
   /* something that leans: turned about its own point, inside whatever frame is current */
   const tilt = (g, x, y, z, rx, ry, rz, f) => {
-    const m = g.m ? g.m.clone() : new THREE.Matrix4().makeRotationY(Math.atan2(g.sn, g.cs)).setPosition(g.ox, g.oy, g.oz);
-    g.push();
+    const m = g.m ? g.m.clone() : new THREE.Matrix4();
+    /* the builder sets a matrix inside its frame by itself */ g.push();
     g.mtx(
       m.multiply(
         new THREE.Matrix4().compose(
@@ -347,7 +347,7 @@ const SETS = (() => {
     }
   }
   /* the outline of a vehicle from the side, for cards and charts */
-  const SIDE = {
+  const OUTLINE = {
     sedan: [
       [
         [0.02, 0.66],
@@ -428,7 +428,7 @@ const SETS = (() => {
     ],
   };
   function sideView(k, ty, x, y, w, h, c) {
-    const [P, a, b] = SIDE[ty] || SIDE.sedan,
+    const [P, a, b] = OUTLINE[ty] || OUTLINE.sedan,
       bike = ty === 'bike',
       r = bike ? h * 0.22 : h * (ty === 'bus' ? 0.11 : 0.135),
       wy = y + h * (bike ? 0.7 : ty === 'bus' ? 0.76 : 0.68);
@@ -1470,7 +1470,7 @@ const SETS = (() => {
     const GL = [];
     for (const s of L) {
       raise(s);
-      keepOff(s);
+      keepOff(s, s.kw, s.kd);
       for (const q of s.glow) {
         const w = world(s, q[0], q[2]);
         GL.push([w[0], s.y + q[1], w[1], q[3], q[4], q[5], q[6]]);

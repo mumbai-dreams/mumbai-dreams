@@ -758,8 +758,9 @@ CARD.start = function (m) {
   CARD.due = null;
   const e = CARD.el.m;
   if (!e || !m) return;
-  const i = STORY.indexOf(m);
-  e.innerHTML = `<i>${m.act ? esc(m.act) + '  ·  ' : ''}${i + 1}</i><b>${esc(m.dev || '')}</b><span>${esc(m.title)}</span>`;
+  const i = STORY.indexOf(m),
+    w = s => (typeof tr === 'function' ? tr(s) : s);
+  e.innerHTML = `<i>${m.act ? esc(w(m.act)) : ''}${i < 0 ? '' : (m.act ? '  ·  ' : '') + (i + 1)}</i><b>${esc(m.dev || '')}</b><span>${esc(m.title)}</span>`;
   e.classList.add('on');
   CARD.mT = 4.2;
 };
@@ -771,12 +772,14 @@ CARD.hide = function () {
 /* the medal is a taxi on a gold coin; missed, its rule is still shown so you know what to try next time */
 const COIN = g =>
   `<svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="${g ? '#c98a12' : '#3a3428'}"/><circle cx="32" cy="32" r="26.5" fill="${g ? '#f5b400' : '#2a261e'}" stroke="${g ? '#ffe08a' : '#4d4636'}" stroke-width="1.6"/><path d="M15 38v-5.4l4-1.6 4.4-7.2c.6-1 1.4-1.4 2.6-1.4h12.4c1.2 0 2 .4 2.6 1.4l4 6.8 4.6 1.8V38c0 1-.6 1.6-1.6 1.6h-2.2a4.8 4.8 0 0 0-9.4 0H27.800a4.800 4.800 0 0 0-9.400 0H16.600c-1 0-1.600-.6-1.600-1.600z" fill="${g ? '#14110d' : '#4d4636'}"/><circle cx="23.100" cy="40.600" r="3.300" fill="${g ? '#14110d' : '#4d4636'}"/><circle cx="41.100" cy="40.600" r="3.300" fill="${g ? '#14110d' : '#4d4636'}"/><path d="M29 22.400v-2.600h6v2.600" fill="none" stroke="${g ? '#14110d' : '#4d4636'}" stroke-width="2"/></svg>`;
-CARD.passed = function (t, dev, pay, rule, got, first) {
-  const e = CARD.el.p;
+/* L = [{ rule, got, first }], sec = seconds of play this time, was = the best before */
+CARD.passed = function (t, dev, pay, L, sec, was) {
+  const e = CARD.el.p,
+    w = s => (typeof tr === 'function' ? tr(s) : s);
   if (!e) return;
-  e.innerHTML = `<b>${'मिशन फत्ते!'}</b><h3>${esc(dev ? dev + '  ·  ' : '')}${esc(t)}</h3><p class="pay">${pay ? '+₹' + pay.toLocaleString('en-IN') : 'Replay'}</p>${rule ? `<div class="md${got ? ' got' : ''}">${COIN(got)}<div><b>${got ? (first ? 'Medal earned' : 'Medal') : 'Medal'}</b><p>${esc(rule)}</p></div></div>` : ''}`;
+  e.innerHTML = `<b>${'मिशन फत्ते!'}</b><h3>${esc(dev ? dev + '  ·  ' : '')}${esc(t)}</h3><p class="pay">${pay ? '+₹' + pay.toLocaleString('en-IN') : esc(w('Replay'))}</p>${sec ? `<p class="sec">${esc(fmtT(sec))}${was ? (sec < was ? '  ·  ' + esc(w('new best')) : '  ·  ' + esc(w('best')) + ' ' + esc(fmtT(was))) : ''}</p>` : ''}<div class="mds">${(L || []).map(m => `<div class="md${m.got ? ' got' : ''}">${COIN(m.got)}<div><b>${esc(w(m.first ? 'Medal earned' : 'Medal'))}</b><p>${esc(w(m.rule))}</p></div></div>`).join('')}</div>`;
   e.classList.add('on');
-  CARD.pT = 6.2;
+  CARD.pT = 7;
 };
 CARD.title = function (on) {
   const e = CARD.el.t;
@@ -798,10 +801,13 @@ CARD.asking = function (C) {
   if (C.el) C.el.forEach((e, i) => e.classList.toggle('sel', i === C.i));
   if (C.bar) C.bar.style.width = (100 * Math.max(0, C.t / C.T)).toFixed(1) + '%';
 };
+/* the cards go by their own clock: a film that was cut short leaves none behind */
+HOOK.draw.push(dt => {
+  if (CARD.mT > 0 && (CARD.mT -= dt) <= 0 && CARD.el.m) CARD.el.m.classList.remove('on');
+  if (CARD.pT > 0 && (CARD.pT -= dt) <= 0 && CARD.el.p) CARD.el.p.classList.remove('on');
+});
 CARD.ring = function (k, dt) {
   const e = CARD.el.s;
-  if (CARD.mT > 0 && (CARD.mT -= dt) <= 0) CARD.el.m.classList.remove('on');
-  if (CARD.pT > 0 && (CARD.pT -= dt) <= 0) CARD.el.p.classList.remove('on');
   if (!e) return;
   CINE.tipT = Math.max(0, CINE.tipT - dt);
   const on =
@@ -830,9 +836,9 @@ HOOK.load.push(() => {
 #subs #sub{position:static;transform:none;width:auto;font-size:21px;line-height:1.32}#subs #who{position:relative;z-index:1;font-size:16px;line-height:1.3;text-shadow:0 1px 3px #000,0 0 8px #000}#subs #line{background:#0b0a08c4;border-radius:2px;text-wrap:balance}.cine #subs #line{background:#000}#subs .dev #line,#cap.dev{font-weight:700;font-size:20px;line-height:1.45}
 #cap{font-size:16px;font-style:italic;color:#e8dcbd;opacity:0;transition:opacity .2s;text-shadow:0 1px 3px #000,0 0 8px #000;min-height:22px}#cap.on{opacity:1}#cap.dev{font-style:normal;font-size:16px}.cine #cap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(11.9vh / var(--ui))}
 #skip{position:absolute;right:2.4vw;bottom:0;height:11.6vh;display:flex;align-items:center;gap:9px;font-size:15px;color:#cfc4a4;opacity:0;transition:opacity .25s;zoom:var(--ui);height:calc(11.6vh / var(--ui))}#skip.on{opacity:1}#skip circle{fill:none;stroke-width:3.4}#skip .z{stroke:#fff3d633}#skip .a{stroke:var(--y);stroke-dasharray:100;stroke-dashoffset:100;transform:rotate(-90deg);transform-origin:50% 50%}
-#mcard{position:absolute;left:4.4vw;bottom:15.5vh;zoom:var(--ui);opacity:0;transform:translateX(-26px);transition:.5s;text-shadow:0 3px 0 #14110d,0 0 24px #000b}#mcard.on{opacity:1;transform:none}#mcard i{display:inline-block;font:700 16px/1 "Baloo 2",sans-serif;background:var(--y);color:#14110d;padding:5px 11px 3px;text-shadow:none}#mcard b{display:block;font:400 64px/1.18 "Yatra One",serif;color:var(--y);margin-top:4px}#mcard span{display:block;font-size:25px;font-weight:700;color:#fff3d6}
+#mcard{position:absolute;left:4.4vw;bottom:15.5vh;zoom:var(--ui);opacity:0;transform:translateX(-26px);transition:.5s;text-shadow:0 3px 0 #14110d,0 0 24px #000b}#mcard.on{opacity:1;transform:none}body:not(.cine) #mcard{left:var(--safe);bottom:calc(var(--safe) + 300px)}#mcard i{display:inline-block;font:700 16px/1 "Baloo 2",sans-serif;background:var(--y);color:#14110d;padding:5px 11px 3px;text-shadow:none}#mcard b{display:block;font:400 64px/1.18 "Yatra One",serif;color:var(--y);margin-top:4px}#mcard span{display:block;font-size:25px;font-weight:700;color:#fff3d6}
 #tcard{position:absolute;left:0;right:0;top:14%;text-align:center;zoom:var(--ui);opacity:0;transform:scale(.96);transition:opacity 1.1s,transform 3s;text-shadow:0 5px 0 #14110d,0 10px 44px #000c}#tcard.on{opacity:1;transform:none}#tcard b{display:block;font:400 118px/1.12 "Yatra One",serif;color:var(--y)}#tcard span{font:400 44px/1.1 "Yatra One",serif;color:#fff3d6}
-#pcard{position:absolute;left:50%;top:21%;transform:translate(-50%,-12px);zoom:var(--ui);text-align:center;opacity:0;transition:.4s;min-width:420px}#pcard.on{opacity:1;transform:translate(-50%,0)}#pcard>b{display:block;font:400 72px/1.15 "Yatra One",serif;color:var(--y);text-shadow:0 4px 0 #14110d,0 0 30px #000b}#pcard h3{font-size:22px;margin:0;text-shadow:0 2px 0 #000b,0 0 12px #000}#pcard .pay{font:700 44px/1.1 "Khand",sans-serif;color:#ffe08a;margin:4px 0 10px;text-shadow:0 2px 0 #000b,0 0 12px #000}#pcard .md{display:inline-flex;gap:14px;align-items:center;text-align:left;background:#14110de6;padding:10px 20px 9px 12px;border-radius:4px;color:#b8ad90}#pcard .md b{font-size:17px}#pcard .md p{margin:0;font-size:15px}#pcard .md.got{color:#fff3d6}#pcard .md.got b{color:var(--y)}
+#pcard{position:absolute;left:50%;top:21%;transform:translate(-50%,-12px);zoom:var(--ui);text-align:center;opacity:0;transition:.4s;min-width:420px}#pcard.on{opacity:1;transform:translate(-50%,0)}#pcard>b{display:block;font:400 72px/1.15 "Yatra One",serif;color:var(--y);text-shadow:0 4px 0 #14110d,0 0 30px #000b}#pcard h3{font-size:22px;margin:0;text-shadow:0 2px 0 #000b,0 0 12px #000}#pcard .pay{font:700 44px/1.1 "Khand",sans-serif;color:#ffe08a;margin:4px 0 10px;text-shadow:0 2px 0 #000b,0 0 12px #000}#pcard .sec{margin:-6px 0 12px;font-size:17px;color:#efe2c2;text-shadow:0 2px 0 #000b,0 0 12px #000}#pcard .mds{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}#pcard .md{display:inline-flex;gap:14px;align-items:center;text-align:left;background:#14110de6;padding:10px 20px 9px 12px;border-radius:4px;color:#b8ad90;max-width:390px}#pcard .md b{font-size:17px}#pcard .md p{margin:0;font-size:15px}#pcard .md.got{color:#fff3d6}#pcard .md.got b{color:var(--y)}
 #pick{position:absolute;left:50%;bottom:13.4vh;transform:translate(-50%,14px);zoom:var(--ui);width:min(900px,92vw);opacity:0;visibility:hidden;transition:.25s;text-align:center}#pick.on{opacity:1;visibility:visible;transform:translate(-50%,0)}#pick p{margin:0 0 9px;font-size:19px;font-weight:700;text-shadow:0 2px 0 #000b,0 0 12px #000}#pick .o{display:grid;grid-template-columns:1fr 1fr;gap:14px}#pick .c{position:relative;background:#14110dee;padding:14px 18px 12px;border-radius:4px;text-align:left;color:#cfc4a4;box-shadow:inset 0 0 0 2px #fff3d61f}#pick .c kbd{position:absolute;left:14px;top:-11px}#pick .c b{display:block;font-size:19px;line-height:1.25}#pick .c i{display:block;font-size:15px;margin-top:4px;color:#a89c7c}#pick .c.sel{background:var(--y);color:#14110d;box-shadow:none}#pick .c.sel i{color:#4a3b0c}#pick .tm{height:4px;background:#fff3d626;margin:11px auto 0;width:220px;border-radius:2px;overflow:hidden}#pick .tm i{display:block;height:100%;width:100%;background:var(--y)}#pick.dev i{font-style:normal;font-weight:700}
 #roll{position:absolute;inset:0;overflow:hidden;display:none}#roll.on{display:block}`;
   document.head.appendChild(css);

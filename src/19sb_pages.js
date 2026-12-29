@@ -649,7 +649,7 @@
   );
 
   /* ---------- 4 and 5: keys and buttons, by what he is doing ---------- */
-  const FIGHTS = ['hit', 'heavy', 'block', 'evade', 'grab', 'wheel', 'swap', 'aim', 'fire', 'arms'],
+  const FIGHTS = ['hit', 'heavy', 'block', 'evade', 'grab', 'wheel', 'swap', 'aim', 'fire', 'reload', 'nextarm', 'arms'],
     SITS = [
       ['foot', 'On foot'],
       ['fight', 'Fighting'],
@@ -696,7 +696,9 @@
       ['Block', 'block'],
       ['Roll aside', 'evade'],
       ['Grab a man, then throw', 'grab'],
-      ['Weapon wheel: hold', 'wheel'],
+      ['Choose from the tiffin boxes: hold', 'wheel'],
+      ['Next weapon', 'nextarm'],
+      ['Reload', 'reload'],
       ['Last weapon: tap', 'swap'],
       ['Aim: hold', 'aim'],
       ['Shoot, throw', 'fire'],

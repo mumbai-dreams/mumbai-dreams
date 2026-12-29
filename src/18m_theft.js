@@ -92,9 +92,9 @@ const GAADI = (() => {
       'Mr. Pereira',
       'Tony',
       'Mr. Bhosale',
-      'Imran',
+      'Irfan',
       'Mr. Iyer',
-      'Rustom',
+      'Sohrab',
       'Harpreet',
       'Mr. Sequeira',
       'Yusuf',
@@ -104,7 +104,7 @@ const GAADI = (() => {
       'Mr. Chitre',
       'Joseph',
     ],
-    SHE = ['Mrs. Dastur', 'Farida', 'Lata', 'Savita', 'Kavita', 'Geeta', 'Mrs. Rane', 'Shabana', 'Mrs. Fonseca', 'Neeta'];
+    SHE = ['Mrs. Dastur', 'Farida', 'Lata', 'Sarita', 'Kavita', 'Geeta', 'Mrs. Rane', 'Shabana', 'Mrs. Fonseca', 'Neeta'];
   const SHOUT = [
       'Arre! That is MY %!',
       'Chor! Chor! Stop that %!',
@@ -125,12 +125,12 @@ const GAADI = (() => {
     ],
     RING = [
       'Hello, police? My %. Yes. Again.',
-      'Control room? A man in a cap has my %.',
+      'Control room? A man with a very honest face has my %.',
       'Hello? He is driving it better than me. That is not the point!',
     ];
   const RIDE = [
       'Rukja! I know every short cut here!',
-      'I can see you! And that cap!',
+      'I can see you! And I will remember that face!',
       'This scooter has never lost!',
       'At least use the indicator!',
       'You missed the turn for the police station!',
@@ -250,6 +250,31 @@ const GAADI = (() => {
       man: p || null,
     });
   }
+  /* an owner or a driver may be a woman: the same words, turned round */
+  const HERS = {
+      'He is already on his way': 'She is already on her way',
+      'He has said no': 'She has said no',
+      'Tell him a sad story': 'Tell her a sad story',
+      'Half the deposit, if he believes it': 'Half the deposit, if she believes it',
+      'Buy it from him': 'Buy it from her',
+      'Time is up: the deposit is his': 'Time is up: the deposit is hers',
+      'Now he calls it stolen': 'Now she calls it stolen',
+      'He looks straight ahead': 'She looks straight ahead',
+      'Pay him to lend it': 'Pay her to lend it',
+      'He takes the train home': 'She takes the train home',
+      'Let him go': 'Let her go',
+      'Sorry, wrong man': 'Sorry, wrong person',
+      'His vehicle has been chosen for the hero': 'Her vehicle has been chosen for the hero',
+      'All fair and square. Leave it at any kerb when you have finished; he will find it.':
+        'All fair and square. Leave it at any kerb when you have finished; she will find it.',
+      'Keep the needle in the green. He will understand it later, and then he will not be pleased.':
+        'Keep the needle in the green. She will understand it later, and then she will not be pleased.',
+    },
+    hers = (o, t) => (o && o.k === 'f' && HERS[t]) || t,
+    hersAll = (o, L) => {
+      if (o && o.k === 'f') for (const r of L) for (const k of ['n', 's', 'd']) if (HERS[r[k]]) r[k] = HERS[r[k]];
+      return L;
+    };
   const nameOf = (g, o) =>
     g.nm || (g.nm = (o && o.k === 'f' ? SHE : HE)[Math.floor(hash(g.seed + 9) * (o && o.k === 'f' ? SHE : HE).length)]);
   /* ---------- who could notice: a clear view from close by; officers count apart ---------- */
@@ -303,6 +328,8 @@ const GAADI = (() => {
   /* and it is over: whoever was about to ring puts the phone away */
   function hush(v) {
     if (typeof hotPlate === 'function') hotPlate(v, 0);
+    /* whoever is telling the police about this vehicle just now can put the phone away again */ if (lawful() && LAW.callers)
+      for (const p of LAW.callers.slice()) if (p.wit && p.wit.o && p.wit.o.v === v) LAW.stopWit(p);
     if (typeof NOTICE === 'undefined') return;
     for (const e of NOTICE.ev) if (e.v === v && e.k === 'take') e.heat = 0;
     const c = NOTICE.call;
@@ -1023,7 +1050,9 @@ const GAADI = (() => {
         const b = q.t > 14 ? 0 : scooterFor(p, dt);
         if (b === 1) return;
         if (!b) return manTo(p, 'ring');
-        mount(p, b, v, g);
+        climbIn(p, b, inFrame(b, p.x, p.z)[0] < 0 ? -1 : 1, 1.35, ok =>
+          ok && !b.gone && b !== PL.on ? mount(p, b, v, g) : manTo(p, 'ring'),
+        );
         return;
       }
       case 'come': {
@@ -1044,6 +1073,9 @@ const GAADI = (() => {
           manTo(p, 'leave');
         }
         return;
+      case 'in':
+        if (q.t > 6) manTo(p, 'leave');
+        return; /* nobody finished the motion for him */
       case 'thank': {
         const e = step_(p, PL.x, PL.z, 2.6, dt, 1.7);
         if (e < 2.2 || q.t > 5) {
@@ -1063,12 +1095,32 @@ const GAADI = (() => {
           W = wayTo(v, ...inFrame(v, p.x, p.z), s * w, z),
           k = toWorld(v, ...W.P[0]),
           e = step_(p, k[0], k[1], 2.4, dt);
-        if ((W.P.length === 1 && e < 0.5) || q.t > 9) homeward(p, v);
+        if (W.P.length === 1 && e < 0.5) climbIn(p, v, s, 1, ok => (ok ? homeward(p, v) : manTo(p, 'take')));
+        else if (q.t > 9) homeward(p, v);
         return;
       }
       default:
         manFree(p);
     }
+  }
+  /* in through the door on side s (or a leg over the saddle), then `then` */
+  function climbIn(p, v, s, rate, then) {
+    if (typeof npcGet !== 'function' || (v.type === 'bus' && s < 0)) {
+      then(true);
+      return;
+    }
+    p.gz.st = 'in';
+    p.gz.t = 0;
+    p.pz = null;
+    const ne = v.noEnter;
+    v.noEnter = true;
+    /* one at a time */ npcGet(p, v, 'drv', v.type === 'bus' ? 1 : s, 1, {
+      rate,
+      done: (p, ok) => {
+        v.noEnter = ne;
+        if (p.gz) then(!!ok && PL.on !== v);
+      },
+    });
   }
   /* his own hands on the wheel again: he drives off into the traffic */
   function seatHim(v, o) {
@@ -1698,7 +1750,7 @@ const GAADI = (() => {
     LEND = 600;
   function askOwner(v, g) {
     if (g.man && g.man.gz && !g.man.gone) {
-      UI.toast('He is already on his way');
+      UI.toast(hers(g.man.o, 'He is already on his way'));
       return;
     }
     if (g.crew) {
@@ -1706,7 +1758,7 @@ const GAADI = (() => {
       return;
     }
     if (GAME.t < (g.no || 0)) {
-      UI.toast('He has said no');
+      UI.toast(hers(g.o, 'He has said no'));
       return;
     }
     const n = short(v);
@@ -1747,8 +1799,8 @@ const GAADI = (() => {
         g.soft || g.tem === 'shrug'
           ? null
           : {
-              n: 'Tell ' + (MINDS.of(p).f ? 'her' : 'him') + ' a sad story',
-              s: 'Half the deposit, if ' + (MINDS.of(p).f ? 'she' : 'he') + ' believes it',
+              n: 'Tell him a sad story',
+              s: 'Half the deposit, if he believes it',
               p: null,
               pic: 'paper',
               d: 'Keep the needle in the green.',
@@ -1765,7 +1817,7 @@ const GAADI = (() => {
                   hard: g.tem === 'ring' ? 1.2 : 0.9,
                   title: 'From the heart',
                   lines: [
-                    'My taxi is at the garage. Again.',
+                    'My father’s taxi will not start. And I am the mechanic.',
                     'My mother is waiting at the station with four bags.',
                     'And a parrot. She has brought the parrot.',
                   ],
@@ -1784,15 +1836,15 @@ const GAADI = (() => {
             },
         typeof GARAGE !== 'undefined' && typeof LOT !== 'undefined' && LOT[v.type]
           ? {
-              n: 'Buy it from ' + (MINDS.of(p).f ? 'her' : 'him'),
+              n: 'Buy it from him',
               s: 'Hand on it, and it is yours',
               p: Math.round((LOT[v.type][1] * 1.1) / 50) * 50,
               pic: 'cards',
               book: 'Bought: ' + n,
-              d: 'It joins your vehicles at Kaka’s garage.',
+              d: 'It joins your vehicles at the garage.',
               off: () =>
                 GARAGE.list.length >= slots()
-                  ? 'No room left at Kaka’s'
+                  ? 'No room left at the garage'
                   : LOT[v.type][2] > rankI()
                     ? 'For drivers of standing “' + RANKS[LOT[v.type][2]].n + '”'
                     : '',
@@ -1831,7 +1883,7 @@ const GAADI = (() => {
       sub: 'The owner',
       who: nm,
       line: hello,
-      rows: L,
+      rows: hersAll(p.o, L),
       verb: 'Say it',
       back: 'Goodbye',
       noItem: 1,
@@ -1873,7 +1925,7 @@ const GAADI = (() => {
       g.grace = 90;
       g.dep = 0;
       G.owed = 0;
-      UI.toast('Time is up: the deposit is his');
+      UI.toast(hers(g.o, 'Time is up: the deposit is his'));
       say(nameOf(g, g.o) + ' (phone)', 'The deposit was nice. Now I want the ' + short(v).split(' ').pop() + '.', 3);
       saveSoon();
     }
@@ -1888,7 +1940,7 @@ const GAADI = (() => {
       g.hot = g.hot0 = 90;
       tell(0.9, g.home[0], g.home[1], 1);
       g.rang = 1;
-      UI.toast('Now he calls it stolen');
+      UI.toast(hers(g.o, 'Now he calls it stolen'));
     }
   }
   /* what he pays back: everything, less five rupees for every new dent on the scale */
@@ -1938,7 +1990,7 @@ const GAADI = (() => {
   /* ---------- a word with somebody at the wheel ---------- */
   function wordWith(v) {
     if (GAME.t < (v.noTalk || 0)) {
-      UI.toast('He looks straight ahead');
+      UI.toast(hers(v.hd && v.hd.o, 'He looks straight ahead'));
       return;
     }
     const n = short(v),
@@ -1946,7 +1998,7 @@ const GAADI = (() => {
       o = (v.hd && v.hd.o) || null,
       nm = nameOf(g, o),
       price = Math.round((70 + 85 * (VAL[v.type] || 2)) / 10) * 10;
-    v.wait_ = 2;
+    v.hold_ = 2;
     let done = 0;
     openPanel({
       title: 'The driver of this ' + n,
@@ -1955,15 +2007,15 @@ const GAADI = (() => {
       who: nm,
       line: pick(['What? Is something falling off?', 'Bola, bola. Quickly.', 'If it is about the horn: it is broken. It only works.']),
       verb: 'Say it',
-      back: 'Let him go',
+      back: hers(o, 'Let him go'),
       noItem: 1,
       light: 0.6,
       hold: v,
       cam: () => camCar(v, inFrame(v, PL.x, PL.z)[0] > 0 ? 1.1 : -1.1, 4.4),
       close: () => {
-        if (!done) v.wait_ = 0.4;
+        if (!done) v.hold_ = 0.4;
       },
-      rows: [
+      rows: hersAll(o, [
         {
           n: 'Pay him to lend it',
           s: 'He takes the train home',
@@ -1987,7 +2039,7 @@ const GAADI = (() => {
           buy: () => {
             done = 1;
             closePanel();
-            v.wait_ = 12;
+            v.hold_ = 12;
             G.tale[T.k] = (G.tale[T.k] || 0) + 1;
             nerve({
               v,
@@ -1998,7 +2050,7 @@ const GAADI = (() => {
               lines: T.L,
               ok: () => outHe(v, 'fool', nm, fill(T.yes, v)),
               no: w => {
-                v.wait_ = 0.2;
+                v.hold_ = 0.2;
                 if (w !== 'slip') return;
                 v.noTalk = GAME.t + 90;
                 say(nm, T.no, 2.6);
@@ -2019,7 +2071,7 @@ const GAADI = (() => {
             return undefined;
           },
         },
-      ],
+      ]),
     });
   }
   /* he climbs out of his own accord; the seat is yours */
@@ -2032,7 +2084,7 @@ const GAADI = (() => {
     } finally {
       SND.shout = sh;
     }
-    v.wait_ = 0;
+    v.hold_ = 0;
     v.left = undefined;
     const g = drvGd(v, null);
     g.nm = nm;
@@ -2184,6 +2236,7 @@ const GAADI = (() => {
     if (WANTED.stars > 0) return [0, 'Police behind you, and you come to my clinic? Lose them first'];
     if (v.type === 'taxi' || v.type === 'auto') return [0, 'I do not touch a driver’s bread. My father drove one'];
     if (v.type === 'police') return [0, 'Are you mad? Take it away. I have seen nothing'];
+    if (v.type === 'ambulance') return [0, 'Somebody is waiting for that one. Drive it back. With the siren'];
     if (v === GAME.taxi || v.rec !== undefined || v.owned) return [0, 'This one is yours. I can see it in how you park'];
     if (!g || g.st !== 'taken')
       return [0, g && (g.st === 'lent' || g.st === 'paid') ? 'Borrowed. It is written all over your face' : 'No patient, no payment'];
@@ -2226,7 +2279,7 @@ const GAADI = (() => {
           if (G.n.sold % 4 === 3)
             sendMail(
               'Sunanda Tai',
-              'People say a man in a union cap has been selling vehicles that are not his. I told them it cannot be one of ours. Can it?',
+              'People say a man with a very honest face has been selling vehicles that are not his. I told them it cannot be one of ours. Can it?',
             );
         }
         if (listDone()) sendMail('Doctor Dent', 'Three out of three! My wall looks naked. Come back tomorrow, I will have a new list.');
@@ -2304,7 +2357,6 @@ const GAADI = (() => {
         ]);
     };
     G.known = 1;
-    if (G.mkY) G.mkY.hide = false;
     openPanel({
       title: 'Dent Clinic',
       dev: 'डेंट क्लिनिक',
@@ -2330,15 +2382,11 @@ const GAADI = (() => {
     closePanel();
     const x = a.x + (hash(a.i) - 0.5) * 60,
       z = a.z + (hash(a.i + 3) - 0.5) * 60;
-    if (UI.way) {
-      unmark(UI.way);
-      UI.way = null;
-    }
     const r = roadSpot(x, z, 120, 5);
-    UI.way = marker(r.x, r.z, { icon: 'W', r: 3, col: [0.4, 1, 1.6], label: q.n });
-    UI.setRoute(UI.way);
+    UI.setWay(r.x, r.z, { label: q.n });
     UI.toast(q.n + ': somewhere about here');
   }
+  const toYard = d => [YARD.x + Math.sin(YARD.yaw) * d, YARD.z + Math.cos(YARD.yaw) * d];
   const nearYard = () =>
     YARD.ok &&
     hyp(YARD.x + Math.sin(YARD.yaw) * (PL.on ? 4 : 1.6) - PL.x, YARD.z + Math.cos(YARD.yaw) * (PL.on ? 4 : 1.6) - PL.z) <
@@ -2529,7 +2577,7 @@ const GAADI = (() => {
 #nrv{left:50%;bottom:64px;width:330px;margin-left:-165px;opacity:0;visibility:hidden;transform:translateY(14px);transition:opacity .14s,transform .14s,visibility 0s .14s;text-align:center;filter:drop-shadow(0 6px 16px #000a)}#nrv.on{opacity:1;visibility:visible;transform:none;transition:opacity .14s,transform .14s}#nrv svg{display:block;width:330px;height:178px;overflow:visible}#nrv b{position:absolute;left:0;right:0;top:92px;font:400 23px/1 "Yatra One",serif;color:var(--y);text-shadow:0 2px 3px #000}#nrv span{display:inline-block;margin-top:-4px;background:#14110de6;border-radius:4px;padding:4px 13px 3px;font-size:16px;min-height:28px;max-width:360px}#nrv i{position:absolute;right:14px;top:4px;font:700 21px/1 "Khand",sans-serif;color:#fff3d6;font-style:normal;display:flex;gap:5px;align-items:center;text-shadow:0 1px 3px #000}#nrv i.cop{color:#ff8d74}
 body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!important}
 #act3{left:50%;bottom:88px;transform:translateX(-50%);font-size:15px;font-weight:600;color:#f2e4bf;white-space:nowrap;opacity:0;transition:opacity .15s;display:flex;gap:7px;align-items:center}#act3.on{opacity:.96}body.bz #act3,body.bz #hotp,body.tk #act3{opacity:0!important}
-#hotp{right:22px;bottom:148px;display:flex;align-items:stretch;background:#14110de8;border-radius:5px;overflow:hidden;opacity:0;transform:translateX(12px);transition:.2s;min-width:176px}#hotp.on{opacity:1;transform:none}#hotp .pl{width:84px;height:42px;display:block;background:#f4f1e6;border-right:5px solid #d5381f;box-sizing:content-box}#hotp.lent .pl{border-color:#4fa866}#hotp .tx{padding:5px 12px 4px 9px;font-size:13.5px;line-height:1.2;position:relative;flex:1}#hotp .tx b{display:block;font-size:15px}#hotp u{position:absolute;left:0;bottom:0;height:3px;background:#ff5a3c;text-decoration:none;width:0}
+#hotp{right:22px;bottom:148px;display:flex;align-items:stretch;background:#14110de8;border-radius:5px;overflow:hidden;opacity:0;transform:translateX(12px);transition:.2s;min-width:176px}#hotp.on{opacity:1;transform:none}body:has(#phn.on) #hotp{bottom:250px}#hotp .pl{width:84px;height:42px;display:block;background:#f4f1e6;border-right:5px solid #d5381f;box-sizing:content-box}#hotp.lent .pl{border-color:#4fa866}#hotp .tx{padding:5px 12px 4px 9px;font-size:13.5px;line-height:1.2;position:relative;flex:1}#hotp .tx b{display:block;font-size:15px}#hotp u{position:absolute;left:0;bottom:0;height:3px;background:#ff5a3c;text-decoration:none;width:0}
 `;
     document.head.appendChild(st);
   }
@@ -2604,8 +2652,10 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
                     ? 'Take the ' + g.crew.crew + (/s$/.test(g.crew.crew) ? '’ ' : '’s ') + n
                     : 'Take the ' + n
                 : '';
-      const t2 = w || UI.at;
-      if (el.textContent !== t2) el.textContent = t2;
+      const t2 = w || UI.at,
+        n0 = el.firstChild,
+        now = n0 && n0._en !== undefined && n0._tr === n0.data ? n0._en : el.textContent;
+      if (now !== t2) el.textContent = t2;
     }
     const h = G.el.hot,
       v = G.v,
@@ -2652,7 +2702,7 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
   /* what stands within reach, looked up a few times a second */
   function nearby() {
     G.near = null;
-    if (PL.on || PL.dead || PL.sea || PL.air || GAME.lock > 0) return;
+    if (PL.on || PL.ride || (PL.mo && !N.walk && !N.on) || PL.dead || PL.sea || PL.air || GAME.lock > 0) return;
     const v = N.walk ? N.walk.v : N.on ? N.o.v : nearestVehicle(3.0);
     if (!v) return;
     const g = gdOf(v);
@@ -2677,7 +2727,7 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
       }
       return true;
     }
-    if (PL.on || PL.dead || PL.sea || GAME.lock > 0 || PL.person.st === 'down' || PL.mo) return false;
+    if (PL.on || PL.ride || PL.dead || PL.sea || GAME.lock > 0 || PL.person.st === 'down' || PL.mo) return false;
     if (c !== 'KeyF' && c !== 'KeyG') return false;
     nearby();
     const q = G.near;
@@ -2749,6 +2799,11 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
     }
     for (const p of PEDS)
       if (p.gz) {
+        const b = p.body && p.body.G;
+        if (b) {
+          b.v.noEnter = false;
+          p.body.G = null;
+        }
         p.gz = null;
         p.pz = null;
         if (p.brain === manBrain) p.brain = null;
@@ -2915,6 +2970,151 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
     }
   }
 
+  /* ---------- what stands on the screen, in Hindi and Marathi as well (the dictionary is 19p's; spoken lines stay as they are) ---------- */
+  function words() {
+    const add = (l, q = l.split('|')) => {
+      if (q.length === 3 && !WORDS_[q[0]]) WORDS_[q[0]] = [q[1], q[2]];
+    };
+    for (const l of `Take the {v}|{v} ले लें|{v} घ्या
+Pull the driver out|ड्राइवर को खींच निकालें|ड्रायव्हरला बाहेर काढा
+Step back|पीछे हटें|मागे सरका
+Ask whose it is|पूछें, किसकी है|विचारा, कोणाची आहे
+Have a word with the driver|ड्राइवर से बात करें|ड्रायव्हरशी बोला
+Put the {v} back|{v} वापस रखें|{v} परत ठेवा
+Give the {v} back|{v} लौटाएँ|{v} परत करा
+“Sorry, bhau. It is yours.”|“माफ़ करना भाऊ, यह आपकी है।”|“माफ करा भाऊ, ही तुमचीच.”
+Settle it with him|उससे मामला निपटाएँ|त्याच्याशी मिटवा
+Dent Clinic|डेंट क्लिनिक|डेंट क्लिनिक
+on the doctor’s list|डॉक्टर की सूची में|डॉक्टरांच्या यादीत
+Not now. People are still looking|अभी नहीं। लोग अब भी देख रहे हैं|आत्ता नको. लोक अजून बघतायत
+Nobody asks a man who whistles|सीटी बजाने वाले से कोई नहीं पूछता|शिट्टी वाजवणाऱ्याला कोणी विचारत नाही
+The owner has rung the police|मालिक ने पुलिस को फ़ोन कर दिया|मालकाने पोलिसांना फोन केला
+The driver has worked it out|ड्राइवर समझ गया|ड्रायव्हरच्या लक्षात आलं
+The owner has come back to an empty space|मालिक लौटा तो जगह ख़ाली मिली|मालक परत आला, तर जागा रिकामी
+Nobody is looking for this {v} any more|अब इस {v} को कोई नहीं ढूँढ रहा|आता ही {v} कोणी शोधत नाही
+The {v} is on its way back to its owner|{v} अपने मालिक के पास लौट रही है|{v} मालकाकडे परत निघाली
+You have lost the owner|मालिक पीछे छूट गया|मालक मागे पडला
+Forgiven|माफ़ किया|माफ केलं
+Forgiven, and a tip for the honesty|माफ़ी, और ईमानदारी का इनाम|माफी, आणि प्रामाणिकपणाचं बक्षीस
+For the dents|डेंट के लिए|पोच्यांबद्दल
+He has read your plate into his radio|उसने आपका नंबर रेडियो पर बता दिया|त्याने तुमचा नंबर रेडिओवर सांगितला
+He is already on his way|वह आ ही रहा है|तो येतोच आहे
+She is already on her way|वह आ ही रही है|ती येतेच आहे
+She has said no|उसने मना कर दिया|तिने नाही म्हटलं
+Tell her a sad story|एक दुखभरी कहानी सुनाएँ|एक करुण कहाणी सांगा
+Half the deposit, if she believes it|मान गई तो आधी जमा|पटली तर अर्धी अनामत
+Buy it from her|उससे ख़रीद लें|तिच्याकडून विकत घ्या
+Time is up: the deposit is hers|समय ख़त्म: जमा रक़म उसकी|वेळ संपली: अनामत तिची
+Now she calls it stolen|अब वह इसे चोरी कह रही है|आता ती चोरी म्हणतेय
+She looks straight ahead|वह सामने देखती रही|ती समोरच बघत राहिली
+Pay her to lend it|पैसे देकर माँगें|पैसे देऊन मागा
+She takes the train home|वह ट्रेन से घर जाएगी|ती ट्रेनने घरी जाईल
+Let her go|जाने दें|जाऊ द्या
+He has said no|उसने मना कर दिया|त्याने नाही म्हटलं
+Nobody answers. The owner must be far away|कोई जवाब नहीं। मालिक दूर होगा|कोणी उत्तर देत नाही. मालक लांब असावा
+Time is up: the deposit is his|समय ख़त्म: जमा रक़म उसकी|वेळ संपली: अनामत त्याची
+Now he calls it stolen|अब वह इसे चोरी कह रहा है|आता तो चोरी म्हणतोय
+Deposit back|जमा रक़म वापस|अनामत परत
++₹{n}, less the dents|+₹{n}, डेंट काटकर|+₹{n}, पोचे वजा करून
+The vehicle is back, the deposit is not|गाड़ी वापस, जमा रक़म नहीं|गाडी परत, अनामत नाही
+He looks straight ahead|वह सामने देखता रहा|तो समोरच बघत राहिला
+Bring her home|घर पहुँचाओ|घरी सोडा
+Nobody has lost anything today|आज किसी का कुछ नहीं खोया|आज कोणाचं काही हरवलं नाही
+Find the {v} of {o}|{o} की {v} ढूँढें|{o} यांची {v} शोधा
+Home to {o}|{o} के घर|{o} यांच्या घरी
+{n}% whole|{n}% सही-सलामत|{n}% शाबूत
+Get back in the {v}|{v} में वापस बैठें|{v} मध्ये परत बसा
+Home again|घर वापस|पुन्हा घरी
+Keep the needle in the green  {steer}   {enter} step back|सुई हरे में रखें  {steer}   {enter} पीछे हटें|सुई हिरव्यात ठेवा  {steer}   {enter} मागे सरका
+Put it back where it stood and all is forgiven. Or leave it, and it finds its owner|जहाँ खड़ी थी वहीं रख दें, सब माफ़। या छोड़ दें, मालिक तक पहुँच जाएगी|जिथे होती तिथे ठेवा, सगळं माफ. किंवा सोडून द्या, ती मालकाकडे जाईल
+The constable wants you at the side of the road. Stop, or drive on|हवलदार किनारे बुला रहा है। रुकें, या चलते रहें|हवालदार बाजूला बोलावतोय. थांबा, किंवा जात राहा
+Full confidence|पूरा भरोसा|पूर्ण आत्मविश्वास
+A straight face|सीधा चेहरा|गंभीर चेहरा
+From the heart|दिल से|मनापासून
+Film shooting|फ़िल्म की शूटिंग|सिनेमाचं शूटिंग
+Free wash day|मुफ़्त धुलाई का दिन|मोफत धुलाईचा दिवस
+Something under the seat|सीट के नीचे कुछ है|सीटखाली काहीतरी आहे
+Hot plate|नंबर की तलाश|नंबरचा शोध
+Borrowed|माँगी हुई|मागून आणलेली
+Warm seat|गरम सीट|गरम सीट
+Forgotten in {t}|{t} में भूल जाएँगे|{t} मध्ये विसरतील
+Pull over, or drive on|किनारे रुकें, या चलते रहें|बाजूला थांबा, किंवा जात राहा
+The owner is behind you|मालिक पीछे है|मालक मागे आहे
+The police have the number|पुलिस के पास नंबर है|पोलिसांकडे नंबर आहे
+Somebody is reading it|कोई नंबर पढ़ रहा है|कोणीतरी नंबर वाचतंय
+He still believes you|उसे अब भी यक़ीन है|त्याचा अजून विश्वास आहे
+deposit ₹{n}|जमा ₹{n}|अनामत ₹{n}
+bring it back!|लौटा दो!|परत करा!
+The owner|मालिक|मालक
+Borrow it for ten minutes|दस मिनट के लिए माँगें|दहा मिनिटांसाठी मागा
+The deposit comes back with the {v}|{v} के साथ जमा भी लौटेगी|{v} बरोबर अनामतही परत
+Tell him a sad story|एक दुखभरी कहानी सुनाएँ|एक करुण कहाणी सांगा
+Half the deposit, if he believes it|मान गया तो आधी जमा|पटली तर अर्धी अनामत
+Buy it from him|उससे ख़रीद लें|त्याच्याकडून विकत घ्या
+Only admiring it|बस देख रहा था|नुसतं बघत होतो
+And goodbye|और नमस्ते|आणि येतो
+Say it|कहें|बोला
+Goodbye|नमस्ते|येतो
+Pay him to lend it|पैसे देकर माँगें|पैसे देऊन मागा
+He takes the train home|वह ट्रेन से घर जाएगा|तो ट्रेनने घरी जाईल
+His vehicle has been chosen for the hero|हीरो के लिए उसी की गाड़ी चुनी गई है|हिरोसाठी त्याचीच गाडी निवडली आहे
+A scheme of the municipality|महापालिका की योजना|महापालिकेची योजना
+It is asleep. For now|सो रहा है। फ़िलहाल|झोपलंय. सध्या तरी
+Sorry, wrong man|माफ़ करें, ग़लत आदमी|माफ करा, चुकीचा माणूस
+Somebody is waiting for that one. Drive it back. With the siren|कोई इसका इंतज़ार कर रहा है। वापस ले जाओ। सायरन बजाकर|कोणीतरी तिची वाट बघतंय. परत घेऊन जा. सायरन वाजवत
+Irfan|इरफ़ान|इरफान
+Sohrab|सोहराब|सोहराब
+Sarita|सरिता|सरिता
+My father’s taxi will not start. And I am the mechanic.|मेरे पिताजी की टैक्सी स्टार्ट नहीं हो रही। और मैकेनिक मैं ख़ुद हूँ।|माझ्या बाबांची टॅक्सी चालू होत नाहीये. आणि मेकॅनिक मीच आहे.
+It joins your vehicles at the garage.|गैराज में आपकी गाड़ियों के साथ रहेगी।|गॅरेजमध्ये तुमच्या गाड्यांसोबत राहील.
+No room left at the garage|गैराज में जगह नहीं बची|गॅरेजमध्ये जागा उरली नाही
+Control room? A man with a very honest face has my {v}.|कंट्रोल रूम? बहुत शरीफ़ चेहरे वाला एक आदमी मेरी {v} ले गया।|कंट्रोल रूम? अगदी साध्या चेहऱ्याचा एक माणूस माझी {v} घेऊन गेला.
+I can see you! And I will remember that face!|सब दिख रहा है! और यह चेहरा याद रहेगा!|सगळं दिसतंय! आणि हा चेहरा लक्षात राहील!
+People say a man with a very honest face has been selling vehicles that are not his. I told them it cannot be one of ours. Can it?|लोग कहते हैं, बहुत शरीफ़ चेहरे वाला कोई पराई गाड़ियाँ बेच रहा है। मैंने कहा, हमारा कोई नहीं हो सकता। है न?|लोक म्हणतात, अगदी साध्या चेहऱ्याचा कोणीतरी दुसऱ्यांच्या गाड्या विकतोय. मी म्हटलं, आपल्यातला कोणी नसणार. बरोबर ना?
+Her vehicle has been chosen for the hero|उसकी गाड़ी हीरो के लिए चुनी गई है|तिची गाडी हिरोसाठी निवडलीय
+Sorry, wrong person|माफ़ करें, ग़लत पहचान|माफ करा, चुकीची व्यक्ती
+All fair and square. Leave it at any kerb when you have finished; he will find it.|सब सीधा-सादा। काम हो जाए तो किसी भी फुटपाथ के पास छोड़ दें, वह ढूँढ लेगा।|सगळं सरळ. काम झालं की कुठल्याही कडेला सोडा, तो शोधून काढेल.
+All fair and square. Leave it at any kerb when you have finished; she will find it.|सब सीधा-सादा। काम हो जाए तो किसी भी फुटपाथ के पास छोड़ दें, वह ढूँढ लेगी।|सगळं सरळ. काम झालं की कुठल्याही कडेला सोडा, ती शोधून काढेल.
+Keep the needle in the green. He will understand it later, and then he will not be pleased.|सुई हरे में रखें। वह बाद में समझेगा, और तब ख़ुश नहीं होगा।|काटा हिरव्यात ठेवा. त्याला नंतर कळेल, आणि तेव्हा तो खूश नसेल.
+Keep the needle in the green. She will understand it later, and then she will not be pleased.|सुई हरे में रखें। वह बाद में समझेगी, और तब ख़ुश नहीं होगी।|काटा हिरव्यात ठेवा. तिला नंतर कळेल, आणि तेव्हा ती खूश नसेल.
+Let him go|जाने दें|जाऊ द्या
+“Sorry, saheb. It is not.”|“माफ़ करना साहेब, मेरी नहीं है।”|“माफ करा साहेब, माझी नाही.”
+“It is my cousin’s, saheb.”|“मेरे भाई की है, साहेब।”|“माझ्या भावाची आहे, साहेब.”
+Drive on|चलते रहें|जात राहा
+The patient|मरीज़|पेशंट
+Wall list|दीवार की सूची|भिंतीवरची यादी
+Painless extraction|बिना दर्द इलाज|वेदनारहित उपचार
+Admit the {v}|{v} भर्ती करें|{v} दाखल करा
+In good health|सेहत अच्छी|तब्येत छान
+A few dents|कुछ डेंट|थोडे पोचे
+Critical|हालत नाज़ुक|प्रकृती गंभीर
+On the wall list|दीवार की सूची में|भिंतीवरच्या यादीत
+Discharged|छुट्टी मिल गई|घरी सोडलं
+Usually near {a}|अक्सर {a} के पास|बहुतेक {a} जवळ`.split('\n'))
+      add(l);
+    /* vehicles by the word a man in the street uses */ const N = {
+      taxi: ['टैक्सी', 'टॅक्सी'],
+      auto: ['रिक्शा', 'रिक्षा'],
+      bike: ['मोटरसाइकिल', 'मोटरसायकल'],
+      hatch: ['हैचबैक', 'हॅचबॅक'],
+      sedan: ['सेडान', 'सेडान'],
+      suv: ['एसयूवी', 'एसयूव्ही'],
+      tempo: ['टेम्पो', 'टेम्पो'],
+      truck: ['ट्रक', 'ट्रक'],
+      bus: ['डबल डेकर', 'डबल डेकर'],
+    };
+    for (const t in N)
+      if (VEH[t]) {
+        const n = short({ S: VEH[t] });
+        for (const k of [n, n.split(' ').pop()]) if (!WORDS_[k]) WORDS_[k] = N[t];
+      }
+    if (typeof LINES_ !== 'undefined') {
+      LINES_.L = null;
+      LINES_.m.clear();
+    }
+    if (typeof TRW !== 'undefined') for (const id of ['nrv', 'act3', 'hotp']) if (!TRW.L.includes(id)) TRW.L.push(id);
+  }
+
   /* ============================================================
    PLUGGING IN
    ============================================================ */
@@ -2998,14 +3198,21 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
     m.visible = false;
     m.layers.set(LAYER_DYN);
     scene.add(m);
-    if (YARD.ok)
-      G.mkY = marker(YARD.x + Math.sin(YARD.yaw) * 4, YARD.z + Math.cos(YARD.yaw) * 4, {
-        icon: 'D',
-        r: 3,
-        col: [1.1, 0.5, 0.2],
-        label: 'Dent Clinic',
-        hide: true,
-      });
+    if (YARD.ok && typeof SPOTK !== 'undefined') {
+      SPOTK.dent = {
+        n: 'Dent Clinic',
+        d: 'डेंट क्लिनिक',
+        c: '#ff8a70',
+        i: 'M4.200 8.200a4 4 0 015.700 0l5.900 5.900a4 4 0 01-5.700 5.700L4.200 13.900a4 4 0 010-5.700zM8.300 11.200l3.700 3.700 1.300-1.300-3.700-3.700zM15 4.500l4.500 4.500-1.600 1.600-4.500-4.500z',
+        tip: 'The Dent Clinic buys vehicles and asks nothing. Special ones hang on its wall list',
+      };
+      spotAdd('dent', ...toYard(4), 'Dent Clinic', () => !G.known);
+    }
+    if (typeof ICONP !== 'undefined') {
+      ICONP.P = 'park';
+      if (!PICT.park) PICT.park = 'M7.500 3.500h6a5 5 0 010 10h-3v7h-3zM10.500 6.300v4.400h2.800a2.200 2.200 0 000-4.400z';
+    }
+    if (typeof WORDS_ !== 'undefined') words();
     /* everything below waits until all files are there: it has to be the outermost layer */
     HOOK.key.unshift(key);
     {
@@ -3028,7 +3235,7 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
           IN.run = IN.block = false;
         }
         if (!N.on) return;
-        N.u = clamp(PL.on ? -IN.steer : IN.mx, -1, 1);
+        N.u = clamp((PL.on ? -IN.steer : IN.mx) + (PAD.on ? PAD.b[15] - PAD.b[14] : 0), -1, 1);
         IN.mx = IN.my = IN.thr = IN.steer = 0;
         IN.brk = PL.on ? 1 : 0;
         IN.run = IN.block = IN.hb = IN.horn = false;
@@ -3040,24 +3247,12 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
         if (!N.on && !N.walk) at();
       };
     }
+    /* a controller: the D-pad leans on the needle like the stick, circle or triangle step back. Nothing else gets through: "up" would open the phone, "down" change the time of day */
     {
-      const la = laneAI;
-      laneAI = function (v, dt) {
-        if (!(v.wait_ > 0)) return la(v, dt);
-        v.wait_ -= dt;
-        const s = Math.sin(v.yaw),
-          c = Math.cos(v.yaw);
-        v.v = Math.max(0, v.v - 8.5 * dt);
-        v.x += s * v.v * dt;
-        v.z += c * v.v * dt;
-        v.vx = s * v.v;
-        v.vz = c * v.v;
-        v.s += v.v * dt;
-        v.spin += (v.v / v.S.wr) * dt;
-        v.brake = 1;
-        v.steer = damp(v.steer, 0, 5, dt);
-        bodyMotion(v, v.v > 0.2 ? -4 : 0, 0, dt);
-        v.y = v.y0;
+      const pp = padPlay;
+      padPlay = function () {
+        if ((!N.on && !N.walk) || PANEL.on || PAD.hit[btnOf('pause')]) return pp();
+        if (PAD.hit[1] || PAD.hit[3]) key('KeyF');
       };
     }
     {
@@ -3191,8 +3386,9 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
               s: listDone() ? 'A new list tomorrow' : 'Wall list: ' + G.list.s.filter(s => G.list.got[s]).length + ' of 3',
               ic: 'star',
               go: () => {
-                UI.setRoute(G.mkY);
                 phoneOff();
+                const [x, z] = toYard(4);
+                UI.setWay(x, z, { label: 'Dent Clinic' });
               },
             }
           : null,
@@ -3204,7 +3400,7 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
     );
     MAIL.push([
       'dent',
-      () => YARD.ok && (G.n.took > 0 || GAME.mission > 3),
+      () => YARD.ok && G.open(),
       'Doctor Dent',
       'Heard you have found a vehicle. Lonely? Confused? No papers? Dent Clinic, behind the docks. Painless extraction. We never ask, please never tell.',
     ]);
@@ -3234,16 +3430,13 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
     if ((nT -= dt) < 0) {
       nT = 0.12;
       nearby();
-      if (PANEL.on && PANEL.o && PANEL.o.hold) PANEL.o.hold.wait_ = 0.6;
+      if (PANEL.on && PANEL.o && PANEL.o.hold) PANEL.o.hold.hold_ = 0.6;
     }
     if ((dT -= dt) < 0) {
       dT = 1;
       dayStep_();
       staff();
-      if (!G.known && PHONE.seen.dent) {
-        G.known = 1;
-      }
-      if (G.mkY) G.mkY.hide = !G.known;
+      if (!G.known && PHONE.seen.dent) G.known = 1;
     }
   });
   /* in the seat the body stays as it is; only the dial runs */
@@ -3304,6 +3497,8 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
       UI.toast('The lender has his vehicle back: deposit ₹' + r + ' returned');
     }
   });
+  /* when the Dent Clinic writes; the story may change it: GAADI.open = () => ... */
+  G.open = () => G.n.took > 0 || GAME.mission > 3;
   return Object.assign(G, {
     N,
     SPEC,
@@ -3339,6 +3534,9 @@ body.nv #subs,body.nv #sub,body.nv #act,body.nv #act2,body.nv #tk2{opacity:0!imp
     step_,
     hidden,
     unseen,
+    plain: plain_,
+    loose,
+    standBy,
     say,
     tell,
     short,

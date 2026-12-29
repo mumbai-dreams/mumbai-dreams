@@ -22,6 +22,25 @@ function kbSpot(p) {
 }
 const kbBusy = v => v === PL.on || v.gone || v.keep || v.goal || v.script || v.wrecked || v.dead || v.noEnter || v.hp < 60,
   kbNear = (v, r) => hy2(v.x - PL.x, v.z - PL.z) < r;
+/* would he stand inside another vehicle or on somebody's feet there? A step that leads out of a touch is free */
+function kbBump(v, x, z, yaw) {
+  const S = v.S,
+    c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  let r = false;
+  vehiclesNear(x, z, S.hl + 8, q => {
+    if (r || q === v || q.gone) return;
+    const C = Math.cos(q.yaw),
+      Q = Math.sin(q.yaw),
+      T = q.S;
+    if (!obbObb(x, z, c, s, S.hw + 0.04, S.hl + 0.04, q.x, q.z, C, Q, T.hw, T.hl)) return;
+    const d = _hit.d;
+    if (obbObb(v.x, v.z, Math.cos(v.yaw), Math.sin(v.yaw), S.hw + 0.04, S.hl + 0.04, q.x, q.z, C, Q, T.hw, T.hl) && _hit.d >= d - 1e-4)
+      return;
+    r = true;
+  });
+  return r;
+}
 /* ---------- out: indicator, wait for the gap, go ---------- */
 function kbPullOut() {
   const L = VEHS.filter(
@@ -126,7 +145,8 @@ function kbPark() {
       u = 0,
       x0,
       B,
-      y0 = 0;
+      y0 = 0,
+      bl = 0;
     const end = ok => {
       v.stopE = null;
       v.stopAt = 0;
@@ -190,9 +210,25 @@ function kbPark() {
           t -= dt;
           return true;
         }
-        v.x = p.x + s * a + c * l;
-        v.z = p.z + c * a - s * l;
-        v.yaw = p.yaw + Math.atan2(B * dS, x0) + y0 * (1 - smooth(0, 0.16, e));
+        {
+          const X = p.x + s * a + c * l,
+            Z = p.z + c * a - s * l,
+            Y = p.yaw + Math.atan2(B * dS, x0) + y0 * (1 - smooth(0, 0.16, e));
+          /* somebody in the way: wait; if it lasts, leave it and drive on */ if (kbBump(v, X, Z, Y)) {
+            u = o;
+            t -= dt;
+            v.vx = v.vz = 0;
+            if ((bl += dt) < 7 || u > 0.3) return true;
+            v.ai = 'lane';
+            v.lt = -9;
+            v.k = q.off > 0 ? lanesOf(q.e, q.d) - 1 : 0;
+            return end();
+          }
+          bl = 0;
+          v.x = X;
+          v.z = Z;
+          v.yaw = Y;
+        }
         v.steer = clamp((0.5 - w) * 2 * -Math.sign(B) * (w > 0 && w < 1 ? 1 : 0), -1, 1) * 0.5;
         v.spin -= (Math.abs(e - o * o * (3 - 2 * o)) * x0) / (v.S.wr || 0.3);
         v.brake = u > 0.9 ? 1 : 0;

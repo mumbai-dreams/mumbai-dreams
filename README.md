@@ -41,7 +41,7 @@ cd mumbai-dreams
 python3 build/build.py index.html
 ```
 
-On Windows write `python` instead of `python3`. Then open `index.html` in the browser with a double click. It is one file of about 32 MB with everything inside, so you can also copy it to a friend's computer.
+On Windows write `python` instead of `python3`. Then open `index.html` in the browser with a double click. It is one file of about 36 MB with everything inside, so you can also copy it to a friend's computer.
 
 Move with `W` `A` `S` `D` and the mouse, run with `Shift`, jump with `Space`, get in and out with `F`, talk, buy and pick up with `E`, open the map with `M`, pause with `Esc`. The pause menu has all other keys. If it stutters, choose a lower preset under Settings, Graphics.
 

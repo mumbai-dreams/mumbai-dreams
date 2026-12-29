@@ -63,6 +63,26 @@ const { chromium } = require('playwright'),
   await p.addInitScript('window.FORCEQ=' + (process.env.QL || 0));
   await p.goto(url, { waitUntil: 'commit' });
   let done = false;
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Performance.enable');
+  (async () => {
+    let was = '';
+    while (!done) {
+      await new Promise(r => setTimeout(r, 4000));
+      try {
+        const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(x => [x.name, x.value])),
+          t = await Promise.race([
+            p.evaluate(() => document.getElementById('lmsg').textContent).catch(() => '?'),
+            new Promise(r => setTimeout(() => r(''), 3000)),
+          ]);
+        if (t && t !== was) {
+          was = t;
+          console.log(sec() + 's', t, 'heap', ((m.JSHeapUsedSize / 1e6) | 0) + ' MB');
+        }
+      } catch (x) {}
+    }
+  })();
+  p.on('crash', () => console.log('CRASH at', sec() + 's'));
   const ready = p
     .waitForFunction(() => window.READY, null, { timeout: 900000 })
     .then(() => {
@@ -99,6 +119,7 @@ const { chromium } = require('playwright'),
   }
   await p.waitForTimeout(3000);
   await p.screenshot({ path: S + 'fin0.png', timeout: 240000 });
+  if (process.env.MENU) await require('./tour_menu.js')(p, S);
   await p.evaluate(() => document.getElementById('start').click());
   await p.waitForTimeout(6000);
   await p.keyboard.down('w');
@@ -135,6 +156,11 @@ const { chromium } = require('playwright'),
         ),
       ),
     );
+  if (process.env.TOUR) {
+    const e0 = e;
+    await require('./tour.js')(p, S);
+    console.log('errors in the tour', e - e0);
+  }
   await b.close();
   if (srv) srv.close();
 })().catch(x => {

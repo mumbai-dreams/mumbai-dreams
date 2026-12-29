@@ -31,31 +31,24 @@ The numbers are only an order, not a wall: police and talk stand in `19` because
 ## One picture
 
 ```mermaid
-flowchart TD
-  L["loop: time since the last picture, at most 0.1 s"] --> F["frame(dt)"]
-  F --> IN["pollPad, readInput: controller, keys, mouse"]
-  IN --> S
-  subgraph S["simulate, in steps of at most 0.034 s"]
+flowchart LR
+  subgraph A["1. Begin"]
     direction TB
-    P["the player drives or walks"] --> V["vehicles: laneAI, chaseAI ..."]
-    V --> M["people: pedAI, or a brain of their own"]
-    M --> G["police, corners, fares, race, story"]
-    G --> A["what the E key offers: findAction, HOOK.act"]
-    A --> H["HOOK.sim"]
+    A1["loop: time since the last picture, at most 0.1 s"] --> A2["frame(dt)"] --> A3["pollPad, readInput: controller, keys, mouse"]
   end
-  S --> C["updateCamera"]
-  C --> W["round the player: populate, streamDetail, updateScatter"]
-  W --> D["drawWorld: vehicles, people, animals, things, HOOK.draw"]
-  D --> X["weather, sea, smoke, birds, boats, trains"]
-  X --> T["sound, UI.tick"]
-  T --> R
-  subgraph R["renderFrame"]
+  subgraph B["2. simulate, in steps of at most 0.034 s"]
     direction TB
-    R1["clouds, roof map for the rain"] --> R2["mirror picture for puddles, light round the player"]
-    R2 --> R3["the city with its shadows"]
-    R3 --> R4["dark corners (High, Ultra), glow of the lamps, film look"]
+    B1["the player drives or walks"] --> B2["vehicles: laneAI, chaseAI ..."] --> B3["people: pedAI, or a brain of their own"] --> B4["police, corners, fares, race, story"] --> B5["what the E key offers: findAction, HOOK.act"] --> B6["HOOK.sim"]
   end
-  R --> Q["autoQuality: too slow? smaller picture first, then a lower preset"]
+  subgraph C["3. What is near"]
+    direction TB
+    C1["updateCamera"] --> C2["populate, streamDetail, updateScatter: made as you come closer"] --> C3["drawWorld: vehicles, people, animals, things, HOOK.draw"] --> C4["weather, sea, smoke, birds, trains"] --> C5["sound, UI.tick"]
+  end
+  subgraph D["4. renderFrame"]
+    direction TB
+    D1["clouds, roof map for the rain"] --> D2["mirror picture for puddles, light round the player"] --> D3["the city with its shadows"] --> D4["dark corners (High, Ultra), glow of the lamps, film look"] --> D5["autoQuality: too slow? smaller picture first, then a lower preset"]
+  end
+  A --> B --> C --> D
 ```
 
 In the pause menu and on the map only the menu runs, the city stands still.
@@ -95,7 +88,7 @@ Open the console of the browser (`F12`) in the running game:
 game.state                     // where the player is, money, mission, traffic
 setHour(19.2)                  // evening
 PL.x = 905; PL.z = 1385;       // to the Gateway of India (on foot)
-newItem('coco', PL.x, 2, PL.z) // a coconut falls from the sky
+newItem('coco', PL.x + 1, 6, PL.z, 0, { fly: true })   // a coconut falls from the sky
 ```
 
 Behind the address: `?seed=7` repeats the same evening, `?scene=figures` puts all kinds of people, vehicles and animals side by side, `?render=cheap` draws without shadows, reflections and glow.

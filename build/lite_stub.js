@@ -69,4 +69,5 @@
   buildPlazaDressing = buildLampGlows = addLandmarkGlows = N;
   buildLampGlows = () => ({ commit() {}, mesh: new THREE.Object3D() });
   animate = N;
+  if (typeof hawkMake === 'function') hawkMake = () => null; /* there is no crowd here for the hawkers to stand in */
 }

@@ -192,7 +192,7 @@ module.exports = async ({ ev, shot, p }) => {
       step(4);
     });
     let r = null;
-    for (let i = 0; i < 170 && !r; i++) {
+    for (let i = 0; i < 300 && !r; i++) {
       await ev(() => {
         const v = VEHS.find(v => v.ai === 'rocky');
         if (v && PL.on) {

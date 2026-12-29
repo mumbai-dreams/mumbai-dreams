@@ -4,7 +4,22 @@
         MIS keeps score of the mission in hand: its last checkpoint, the medal, the retry.
    ============================================================ */
 const SCN = {};
-const MIS = { from: 0, k: 0, i: 0, t: 0, low: 100, bumps: 0, mute: false, seen: false, med: new Set(), world: [], again: null, flag: {} };
+const MIS = {
+  from: 0,
+  k: 0,
+  i: 0,
+  t: 0,
+  sec: 0,
+  best: {},
+  low: 100,
+  bumps: 0,
+  mute: false,
+  seen: false,
+  med: new Set(),
+  world: [],
+  again: null,
+  flag: {},
+};
 /* a run() begins with MIS.take(): 0 the first time, else the checkpoint to go on from */
 MIS.take = () => {
   const k = MIS.from;
@@ -95,7 +110,7 @@ function turnUp(p) {
 }
 /* the way to you through the streets; whatever stands in it he goes round, and what he cannot go round he skips */
 function hunt(p, m, dt) {
-  if (p.stun > 0 || p.wind > 0) return false;
+  if (p.stun > 0 || p.wind > 0 || p.st === 'floor' || p.gripped) return false;
   if ((m.rt = (m.rt || 0) - dt) <= 0 || !m.r) {
     m.rt = 3.5;
     m.i = 0;
@@ -850,13 +865,15 @@ SCN.m1_end = {
 STORY[0].act = 'Act one';
 STORY[0].brief = 'First fare of the evening: take Meera from Churchgate to the Gateway.';
 STORY[0].medal = ['Take Meera all the way without a single bump', () => MIS.bumps === 0];
+STORY[0].par = 330;
 STORY[0].run = function* () {
   const k = MIS.take(),
     c = {};
   if (k < 1) {
+    /* the drawn opening (19v) stands in for the old 'intro' film; without it that film still runs */
     if (!MIS.seen && !cineOff()) {
       MIS.seen = true;
-      yield* film('intro', c);
+      if (typeof PROLOGUE === 'undefined' || window.NOPROLOGUE) yield* film('intro', c);
     }
     yield* film('m1_open', c);
     const t = ensureTaxi(),
@@ -1414,6 +1431,7 @@ function runnerBrain(p, dt) {
 STORY[1].act = 'Act one';
 STORY[1].brief = 'The Causeway Boys want protection money from Kaka’s tea stall. Send them home.';
 STORY[1].medal = ['Finish with more than half your health', () => MIS.low > 50];
+STORY[1].par = 105;
 STORY[1].run = function* () {
   const k = MIS.take(),
     c = {};
@@ -1794,6 +1812,7 @@ SCN.m3_end = {
 STORY[2].act = 'Act one';
 STORY[2].brief = 'Four tiffins, four offices, before the food goes cold.';
 STORY[2].medal = ['Deliver the last tiffin with 40 seconds to spare', () => MIS.left > 40];
+STORY[2].par = 375;
 STORY[2].run = function* () {
   const k = MIS.take(),
     c = { D: DABBA() },
@@ -2205,6 +2224,7 @@ STORY[3].act = 'Act one';
 STORY[3].brief = 'Take the Causeway Boys’ corner with two friends from the union.';
 STORY[3].allies = true;
 STORY[3].medal = ['Both friends still on their feet at the end', () => MIS.pals];
+STORY[3].par = 210;
 STORY[3].run = function* () {
   const T = TURF[0],
     k = MIS.take(),
@@ -2628,6 +2648,7 @@ SCN.m5_end = {
 STORY[4].act = 'Act one';
 STORY[4].brief = 'Chase Rocky’s black SUV round the bay and ram it off the road.';
 STORY[4].medal = ['Stop him before he reaches Malabar Hill', () => MIS.leg <= 4];
+STORY[4].par = 210;
 STORY[4].run = function* () {
   const k = MIS.take(),
     c = {};
@@ -2879,6 +2900,42 @@ const TOLD = [
   ],
 ];
 /* ---------- score, checkpoints, retry ---------- */
+/* two medals each: one for style, one for the clock (or for something else where the pace is set by somebody else). [key in the save, rule, won?] */
+const medalsOf = m => {
+  const L = [];
+  if (m.medal) L.push([m.title, ...m.medal]);
+  if (m.par) L.push([m.title + '|t', trf_('Finish within {n} of play', fmtT(m.par)), () => MIS.t <= m.par]);
+  else if (m.medal2) L.push([m.title + '|t', ...m.medal2]);
+  return L;
+};
+const medalRows = (m, e) => {
+    const row = (g, h) => {
+      const d = document.createElement('p');
+      d.className = 'mr' + (g ? ' got' : '');
+      d.innerHTML = h;
+      e.children[1].appendChild(d);
+    };
+    for (const [key, rule] of medalsOf(m)) {
+      const g = MIS.med.has(key);
+      row(g, COIN(g).replace('width="64" height="64"', 'width="20" height="20"') + `<span>${esc(rule)}</span>`);
+    }
+    if (MIS.best[m.title]) row(true, `<span>${esc(trf_('Your best time: {n}', fmtT(MIS.best[m.title])))}</span>`);
+  },
+  toldRow = (T, e) => {
+    const p = document.createElement('p');
+    p.className = 'told' + (SUBS.li ? ' dev' : '');
+    p.textContent = SUBS.tx(T[1]);
+    e.children[1].appendChild(p);
+    const w = document.createElement('button');
+    w.className = 'go alt w';
+    w.textContent = 'Watch scenes';
+    w.addEventListener('click', () => {
+      if (CINE.replay(T[0])) pauseGame(false);
+      else UI.toast('Finish what you are doing first');
+    });
+    e.appendChild(w);
+  };
+const trf_ = (t, n) => (typeof trf === 'function' ? trf(t, { n }) : t.replace('{n}', n));
 /* decisions: kept with the save, taken once; playing a mission again asks again but changes nothing */
 MIS.decide = (k, v) => {
   if (CINE.reel) return;
@@ -2893,7 +2950,14 @@ HOOK.save.story = {
 HOOK.save.medals = {
   get: () => [...MIS.med],
   set: a => {
-    MIS.med = new Set(a);
+    MIS.med = new Set(Array.isArray(a) ? a : []);
+  },
+};
+HOOK.save.mtime = {
+  get: () => MIS.best,
+  set: o => {
+    MIS.best = {};
+    for (const k in o || {}) if (o[k] > 0) MIS.best[k] = Math.round(o[k]);
   },
 };
 HOOK.save.seen = {
@@ -2904,7 +2968,7 @@ HOOK.save.seen = {
 };
 HOOK.sim.push(dt => {
   if (GAME.active && GAME.active.run) {
-    MIS.t += dt;
+    if (!CINE.S && !GAME.fade) MIS.t += dt;
     MIS.low = Math.min(MIS.low, PL.hp);
   }
   for (let i = MIS.world.length - 1; i >= 0; i--) {
@@ -2937,6 +3001,7 @@ HOOK.act.push(() =>
               PL.hp = 100;
               PL.st = 100;
               MIS.from = A.k;
+              MIS.sec = A.sec;
               if (A.k) {
                 const [x, z, w] = A.at,
                   q = sidewalkNear(x, z, 200);
@@ -2961,7 +3026,18 @@ HOOK.load.push(() => {
     startMission = function (i) {
       if (GAME.active) return;
       const m = STORY[i];
-      Object.assign(MIS, { i, t: 0, low: PL.hp, bumps: 0, leg: 0, pals: false, k: MIS.from, at: MIS.from ? MIS.at : null, again: null });
+      Object.assign(MIS, {
+        i,
+        t: MIS.from ? MIS.sec : 0,
+        sec: 0,
+        low: PL.hp,
+        bumps: 0,
+        leg: 0,
+        pals: false,
+        k: MIS.from,
+        at: MIS.from ? MIS.at : null,
+        again: null,
+      });
       WANTED.heat = 0;
       clearCops();
       MIS.mute = true;
@@ -2987,7 +3063,7 @@ HOOK.load.push(() => {
       for (const o of MIS.world) if (CINE.all.has(o.a)) o.a.leave();
       MIS.world.length = 0;
       if (m && m.run && !['Off to another job', 'Back to the taxi', 'x', 'test'].includes(w))
-        MIS.again = { i: MIS.i, m: GAME.mission, k: at ? k : 0, at, t: 40 };
+        MIS.again = { i: MIS.i, m: GAME.mission, k: at ? k : 0, at, t: 40, sec: at && k ? MIS.t : 0 };
       MIS.from = 0;
     };
   }
@@ -3010,45 +3086,33 @@ HOOK.load.push(() => {
       if (MIS.mute) return;
       if (a === 'Mission passed' && GAME.active) {
         const m = GAME.active,
-          M = m.medal,
-          got = !!(M && M[1]()),
-          had = MIS.med.has(m.title);
-        if (got) MIS.med.add(m.title);
-        const r = /₹([\d,]+)/.exec(b || '');
-        CARD.passed(m.title, m.dev, r ? +r[1].replace(/,/g, '') : 0, M && M[0], got, !had);
+          r = /₹([\d,]+)/.exec(b || ''),
+          sec = Math.max(1, Math.round(MIS.t)),
+          was = MIS.best[m.title],
+          L = medalsOf(m).map(([key, rule, ok]) => {
+            const had = MIS.med.has(key),
+              got = !!ok();
+            if (got) MIS.med.add(key);
+            return { rule, got, first: got && !had };
+          });
+        if (!was || sec < was) MIS.best[m.title] = sec;
+        CARD.passed(m.title, m.dev, r ? +r[1].replace(/,/g, '') : 0, L, sec, was);
         CINE.strike();
         return;
       }
       f.call(this, a, b);
     };
   }
-  /* medals beside the missions in the pause menu */ {
+  /* medals beside the missions in the journal, and what has been told so far */ {
     const f = missionList;
     missionList = function () {
       f();
       document.querySelectorAll('#mlist .m').forEach((e, i) => {
         const m = STORY[i];
-        if (!m || !m.medal) return;
-        const g = MIS.med.has(m.title),
-          d = document.createElement('p');
-        d.className = 'mr' + (g ? ' got' : '');
-        d.innerHTML = COIN(g).replace('width="64" height="64"', 'width="20" height="20"') + `<span>${esc(m.medal[0])}</span>`;
-        e.children[1].appendChild(d);
+        if (!m) return;
+        medalRows(m, e);
         const T = TOLD[i];
-        if (T && (i < GAME.mission || JOBS.done.has(m.title))) {
-          const p = document.createElement('p');
-          p.className = 'told' + (SUBS.li ? ' dev' : '');
-          p.textContent = SUBS.tx(T[1]);
-          e.children[1].appendChild(p);
-          const w = document.createElement('button');
-          w.className = 'go alt w';
-          w.textContent = 'Watch scenes';
-          w.addEventListener('click', () => {
-            if (CINE.replay(T[0])) pauseGame(false);
-            else UI.toast('Finish what you are doing first');
-          });
-          e.appendChild(w);
-        }
+        if (T && (i < GAME.mission || JOBS.done.has(m.title))) toldRow(T, e);
       });
     };
   }

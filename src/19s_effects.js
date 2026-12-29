@@ -487,14 +487,6 @@ function wxHold(k) {
   [WX.kind, WX.sky, WX.target, WX.wind] = w;
   WX.flash = k === 'storm' ? 1 : 0;
 }
-HOOK.key.unshift(c => {
-  if (c === 'KeyR' && SET.wx) {
-    SET.wx = undefined;
-    WX.held = null;
-    saveSet();
-  }
-  return false;
-});
 {
   let t = 0;
   HOOK.sim.push(dt => {

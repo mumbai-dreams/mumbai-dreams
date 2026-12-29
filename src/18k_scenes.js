@@ -175,7 +175,7 @@ class Actor {
     if (Array.isArray(x) && z) o = z;
     this.path = { pts, i: 0, sp: o.sp || this.C.pace || 1.25, yaw: o.yaw, then: o.then };
     this.st = 'idle';
-    this.floor = o.floor;
+    /* whoever walks on a gallery or a roof stays up there */ this.floor = o.floor ?? (this.floor > 3 ? this.floor : undefined);
     return this;
   }
   turn(to) {
@@ -245,8 +245,8 @@ class Actor {
     if (c.st !== 'idle' && c.st !== 'sit') return null;
     const C = this.C,
       f = c.o.k === 'f';
-    if (c.st === 'sit') return this.anim;
-    if (this.anim) return this.anim;
+    if (c.st === 'sit') return this.anim || 'sit1';
+    /* the other seated clips turn to a neighbour every few seconds, right out of the picture */ if (this.anim) return this.anim;
     if (this.sp) return C.talk || (f ? 'ftalk1' : 'talk1');
     if (CINE.S && CINE.S.focus && CINE.S.focus !== this) return C.listen || (f ? 'flisten' : 'listen');
     return C.idle || (f ? 'fidle1' : 'idle1');
@@ -1418,6 +1418,8 @@ CINE.show = function (k, x, y, z, q, s = 1) {
 };
 
 /* ---------- a film in progress ---------- */
+/* the slow push of the lens: k metres a second at first, five seconds' worth altogether, or a long line ends in somebody's nostrils */ const creep =
+  (k, t) => k * 5 * (1 - Math.exp(-t / 5));
 class Film {
   constructor(name, ctx) {
     const d = SCN[name];
@@ -1881,7 +1883,7 @@ class Film {
             y = Math.atan2(B[0] - A[0], B[2] - A[2]);
           } else y = a.b.yaw;
           y += ((o.ang ?? 0.56) + da) * s;
-          const r = Math.max(0.7, (o.d ?? 1.62) * D - (o.push ?? 0.035) * t);
+          const r = Math.max(0.7, (o.d ?? 1.62) * D - creep(o.push ?? 0.035, t));
           return [A[0] + Math.sin(y) * r, A[1] + (o.up ?? -0.02) + up, A[2] + Math.cos(y) * r, A[0], A[1] - (o.low ?? 0.085), A[2]];
         },
       },
@@ -1911,7 +1913,7 @@ class Film {
             y = Math.atan2(dz, -dx) + (o.ang || 0) + da + (s < 0 ? PI : 0),
             r =
               Math.max(((o.d ?? 2.5) + hyp(dx, dz) * 0.55) * D, (hyp(dx, dz) / 2 + 0.55) / (Math.tan(((o.fov || 33) * PI) / 360) * 1.72)) -
-              (o.push ?? 0.03) * t;
+              creep(o.push ?? 0.03, t);
           return [
             mx + Math.sin(y) * r,
             (o.y ?? 1.42) + Math.min(a.b.y, b.b.y) + up,
@@ -1927,7 +1929,7 @@ class Film {
   }
   /* anywhere, moving from one place to another: p, l = [x, y, z], p2, l2 the same at the end of d seconds */
   wide(p, l, o = {}) {
-    if (l && l.type && l.S) {
+    /* o.lamp: [from, to, strength] = light for a picture without a face in it */ if (l && l.type && l.S) {
       const v = l;
       l = () => [v.x, v.y0 + 1, v.z];
     }
@@ -1936,6 +1938,7 @@ class Film {
       d = o.d || 6;
     return {
       name: o.name || 'wide',
+      lamp: o.lamp,
       fov: o.fov || 45,
       fov2: o.fov2,
       d,
@@ -2391,6 +2394,17 @@ CINE.replay = function (names) {
     v,
     cars: [at(v), at(t)].filter(Boolean),
     was: { hp: PL.hp, st: PL.st, w: PL.weapon, money: PL.money, tax: t, heat: WANTED.heat },
+    sky: {
+      h: DAY.h,
+      run: DAY.run,
+      auto: WX.auto,
+      target: WX.target,
+      rain: WX.rain,
+      sky: WX.sky,
+      t: WX.t,
+      over: DAY.over,
+      wet: GU.uWet.value,
+    },
     /* stands in for a mission, so no raid, race or fare begins meanwhile */ job: { title: '' },
   };
   for (const c of this.reel.cars) c[0].keep = true;
@@ -2438,6 +2452,14 @@ CINE.reelStep = function () {
   if (R.v && VEHS.includes(R.v)) enterVehicle(R.v);
   Object.assign(PL, { hp: R.was.hp, st: R.was.st, weapon: R.was.w, money: R.was.money });
   WANTED.heat = R.was.heat;
+  {
+    const k = R.sky;
+    Object.assign(WX, { auto: k.auto, target: k.target, rain: k.rain, sky: k.sky, t: k.t });
+    WX.cover = DAY.over = k.over;
+    GU.uWet.value = k.wet;
+    DAY.run = k.run;
+    setHour(k.h);
+  }
   UI.weapon();
   this.fade = 1;
   this.want = 0;
@@ -2549,7 +2571,7 @@ CINE.peek = function (P) {
           toneMapped: false,
           vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }',
           fragmentShader:
-            'precision highp float; varying vec2 vU; uniform highp sampler2D tD; uniform float uN,uF; void main(){ float z=uN*uF/(uF-texture2D(tD,vU).x*(uF-uN)),k=clamp(z/64.,0.,.9999)*255.; gl_FragColor=vec4(floor(k)/255.,fract(k),0.,1.); }',
+            'precision highp float; varying vec2 vU; uniform highp sampler2D tD; uniform float uN,uF; void main(){ float z=uN*uF/max(uF-clamp(texture2D(tD,vU).x,0.,1.)*(uF-uN),1e-4),k=clamp(z/64.,0.,.9999)*255.; gl_FragColor=vec4(floor(k)/255.,fract(k),0.,1.); }',
         }),
       );
       q.frustumCulled = false;
@@ -2645,8 +2667,18 @@ CINE.develop = function () {
 CINE.light = function () {
   /* the headlamp of the car you drive is free during a film: it becomes the lamp beside the camera */ if (!headSpot || !headSpot.visible)
     return false;
-  const s = this.shot,
-    a = s && (s.a || (s.foc && this.S && this.S.focus));
+  const s = this.shot;
+  if (s && s.lamp) {
+    const [p, q, k = 2] = s.lamp;
+    this.lit = true;
+    headSpot.position.set(...p);
+    headSpot.target.position.set(...q);
+    headSpot.angle = 1.0;
+    headSpot.color.setRGB(1, 0.84, 0.6);
+    headSpot.intensity = (Math.pow(Math.max(0.2, Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2])), 1.55) * k) / Math.max(0.6, TODCUR.exp);
+    return true;
+  }
+  const a = s && (s.a || (s.foc && this.S && this.S.focus));
   if (!a || !a.eyeS) return false;
   this.lit = true;
   const e = a.eyeS(),
@@ -2687,8 +2719,8 @@ class FocusPass {
       depthWrite: false,
       toneMapped: false,
       vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=vec4(position.xy,0.,1.); }',
-      fragmentShader: `precision highp float; varying vec2 vU; uniform sampler2D tC,tD; uniform vec2 uM; uniform float uN,uF,uZ,uK; float lz(vec2 u){ return uN*uF/(uF-texture2D(tD,u).x*(uF-uN)); } float coc(float z){ return clamp((z-uZ)/z*uK,-1.,1.); }
-void main(){ vec3 c=texture2D(tC,vU).rgb; float z=lz(vU),k=abs(coc(z)),w=1.; vec3 s=c; float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; for(int i=0;i<26;i++){ float q=sqrt((float(i)+.5)/26.),a=float(i)*2.39996+n; vec2 u=vU+vec2(cos(a),sin(a))*q*uM; float zi=lz(u),ki=abs(coc(zi)); float R=zi>z-.05?min(ki,k):ki; float t=smoothstep(q-.10,q+.05,R); s+=min(texture2D(tC,u).rgb,vec3(9.))*t; w+=t; } gl_FragColor=vec4(s/w,1.); }`,
+      fragmentShader: `precision highp float; varying vec2 vU; uniform sampler2D tC; uniform highp sampler2D tD; uniform vec2 uM; uniform float uN,uF,uZ,uK; float lz(vec2 u){ return uN*uF/max(uF-clamp(texture2D(tD,u).x,0.,1.)*(uF-uN),1e-4); } float coc(float z){ return clamp((z-uZ)/max(z,1e-3)*uK,-1.,1.); }
+void main(){ vec3 c=min(max(texture2D(tC,vU).rgb,vec3(0.)),vec3(3e4)); float z=lz(vU),k=abs(coc(z)),w=1.; vec3 s=c; float n=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; for(int i=0;i<26;i++){ float q=sqrt((float(i)+.5)/26.),a=float(i)*2.39996+n; vec2 u=vU+vec2(cos(a),sin(a))*q*uM; float zi=lz(u),ki=abs(coc(zi)); float R=zi>z-.05?min(ki,k):ki; float t=smoothstep(q-.10,q+.05,R); s+=min(max(texture2D(tC,u).rgb,vec3(0.)),vec3(9.))*t; w+=t; } gl_FragColor=vec4(s/w,1.); }`,
     });
     this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.m);
     this.q.frustumCulled = false;

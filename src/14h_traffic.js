@@ -25,6 +25,12 @@ const TR = {
   roadN: 0,
   towed: 0,
   ghosts: 0,
+  grip: 1,
+  big: new Uint16Array(MAP.edges.length * 2),
+  nart: {},
+  nres: {},
+  shut: new Map(),
+  onStop: null,
   slots: null,
   near: [],
   streets: [],
@@ -51,6 +57,7 @@ gridVehicles = function () {
   H.fill(-1);
   for (const de of TR.used) {
     TR.cnt[de] = 0;
+    TR.big[de] = 0;
     TR.q[de] = 0;
     TR.tail[de] = 1e9;
   }
@@ -66,6 +73,7 @@ gridVehicles = function () {
     if (v.ai === 'lane' && v.e) {
       const de = v.e.i * 2 + (v.d > 0 ? 0 : 1);
       if (TR.cnt[de]++ === 0) TR.used.push(de);
+      if (v.S.hw > 0.5) TR.big[de]++;
       if (v.e.len - v.s < 46 && v.bk < 0) TR.q[de]++;
       const b = v.s - v.S.hl;
       if (b < TR.tail[de]) {
@@ -153,7 +161,13 @@ function findJunctions() {
     k.z /= n;
     let sp = 0;
     for (const a of k.A) for (const b of k.A) sp = Math.max(sp, fold(a.h - b.h));
-    if (sp < 0.6 || k.w < 5 || k.A.filter(a => a.e.cls < 2).length < 2 || k.A.some(a => hyp(a.x - k.x, a.z - k.z) > 34)) continue;
+    if (
+      sp < 0.6 ||
+      k.w < 5 ||
+      k.A.filter(a => a.e.cls < 2).length < 2 ||
+      k.A.some(a => hyp(a.x - k.x, a.z - k.z) > 50 /* the one at Churchgate is 88 metres across */)
+    )
+      continue;
     L.push(k);
   }
   L.sort((a, b) => b.w - a.w);
@@ -238,7 +252,7 @@ function findJunctions() {
   for (const e of E) {
     const a = CL.of[e.a],
       b = CL.of[e.b];
-    if (a === b && e.a !== e.b && e.len < (a >= 1e6 ? 26 : 15)) CL.inn[e.i] = 1;
+    if (a === b && e.a !== e.b && e.len < (a >= 1e6 ? 45 : 15)) CL.inn[e.i] = 1;
     else for (const c of [a, b]) CL.ext.set(c, (CL.ext.get(c) || 0) + 1);
   }
 }
@@ -387,7 +401,24 @@ const hy2 = (a, b) => Math.sqrt(a * a + b * b),
   LG = new Array(MAP.edges.length);
 let esGrid = null,
   esL = null,
-  pvGrid = null;
+  pvGrid = null,
+  rdGrid = null;
+/* once the street plan stands (11d, 11e): measure those streets again that got something in their way */
+function roadThings() {
+  if (TR.rasta || typeof RASTA === 'undefined' || !RASTA.done) return;
+  TR.rasta = true;
+  rdGrid = new Grid(16);
+  const again = new Set();
+  RASTA.list.forEach((p, i) => {
+    if (!(p.y < CURB * 0.5)) return;
+    rdGrid.addBox(p.x, p.z, p.x, p.z, i);
+    const q = nearestEdge(p.x, p.z, 14, e => e.cls !== 5);
+    if (q) again.add(q.e.i);
+  });
+  for (const i of again) LG[i] = undefined;
+  CURVES.clear();
+  TR.works = again.size;
+}
 function edgeSamples() {
   esGrid = new Grid(16);
   esL = [];
@@ -495,6 +526,24 @@ function laneGeo(e) {
               const k = la > 0 ? 0 : 1;
               lim[k] = Math.min(lim[k], Math.max(1.2, D - s * T.hl - c * T.hw - 0.12));
             }
+          if (rdGrid) {
+            const rl = rdGrid.cell(ci + a, cj + b);
+            if (rl)
+              for (const q of rl) {
+                const p = RASTA.list[q],
+                  ex = p.x - o.x,
+                  ez = p.z - o.z,
+                  al = Math.abs(ex * o.dx + ez * o.dz),
+                  la = ex * o.dz - ez * o.dx,
+                  D = Math.abs(la),
+                  c = Math.abs(Math.sin(p.yaw) * o.dx + Math.cos(p.yaw) * o.dz),
+                  s = Math.sqrt(Math.max(0, 1 - c * c));
+                if (D > hw + 1 || al > c * p.hd + s * p.hw + 4.2) continue;
+                const k = la > 0 ? 0 : 1,
+                  f = D - c * p.hw - s * p.hd - 0.22;
+                if (f > 1.1) lim[k] = Math.min(lim[k], f);
+              }
+          }
         }
     }
     L[i] = Math.max(0.8, lim[0]);
@@ -522,6 +571,19 @@ function laneGeo(e) {
     one = Math.max(1, Math.min(N, Math.round((ml + mr) / 2.9 - 0.22)));
   return (LG[e.i] = { n, L, R, k: n / e.len, flat, nl: e.cls === 6 ? [2, 2] : e.two ? [ml > 5 ? N : 1, mr > 5 ? N : 1] : [one, one] });
 }
+/* a two-way lane where two cars cannot pass each other: whoever wants in looks first whether somebody comes the other way */
+const narrowAt = e => {
+  const g = LG[e.i] || laneGeo(e);
+  if (g.nar === undefined) {
+    g.nar = false;
+    if (e.two && e.len < 260) {
+      let n = 0;
+      for (let i = 0; i <= g.n; i++) if (g.L[i] + g.R[i] < 4.1) n++;
+      g.nar = n > 0;
+    }
+  }
+  return g.nar;
+};
 /* room to the left and to the right of the middle line, seen in the direction of travel */
 function widthAt(e, d, s) {
   const g = LG[e.i] || laneGeo(e),
@@ -662,28 +724,56 @@ const turnOf = (e, d, n) => {
 const _ra = {},
   _rb = {},
   BEND = { bus: 12, truck: 12, tempo: 8, bike: 6, scooter: 5.5, auto: 5.2, cycle: 4, handcart: 4 };
-function planCurve(v) {
-  const e = v.e,
-    n = v.nx,
-    c = v.cv || (v.cv = {});
-  c.e = e;
-  c.d = v.d;
-  c.n = n;
-  c.ok = false;
-  c.across = false;
-  v.cu = -1;
-  if (!n) return;
-  const fl = driverOf(v).filt,
-    now = clamp(v.s, 0, e.len),
-    bd = boundsAt(v, e.len, fl),
-    lo = bd.lo,
-    hi = bd.hi,
-    o1 = (c.o1 = clamp(v.tOff + (LG[e.i] ? drift(v, now, e.len - now) : 0), lo, hi));
+/* the bend a vehicle of this wheelbase and lock drives without effort */
+const bendR = v => {
+  const K = v.Kd || driverOf(v);
+  return K.br || (K.br = clamp(3 + (1.15 * K.L) / Math.tan(K.lock), 4.4, 13));
+};
+/* do his corners stay on the road all the way round? Counts those that would stand on the pavement */
+function curbCost(c, S, u0 = 0.06, u1 = 0.97) {
+  const m = 0.1 + Math.max(0, S.hl - 2) * 0.05,
+    w = S.hw + m,
+    h = S.hl - 0.1,
+    n = S.hl > 3 ? 9 : 7;
+  let bad = 0;
+  for (let i = 0; i <= n; i++) {
+    const u = lerp(u0, u1, i / n),
+      q = 1 - u,
+      dx = q * q * (c.x1 - c.x0) + 2 * q * u * (c.x2 - c.x1) + u * u * (c.x3 - c.x2),
+      dz = q * q * (c.z1 - c.z0) + 2 * q * u * (c.z2 - c.z1) + u * u * (c.z3 - c.z2),
+      l = hy2(dx, dz) || 1,
+      sx = dx / l,
+      cz = dz / l;
+    bezAt(c, u, _cbq);
+    const x = _cbq.x,
+      z = _cbq.z;
+    if (blockAt(x + cz * w + sx * h, z - sx * w + cz * h) >= 0) bad++;
+    if (blockAt(x - cz * w + sx * h, z + sx * w + cz * h) >= 0) bad++;
+    if (blockAt(x + cz * w - sx * h, z - sx * w - cz * h) >= 0) bad++;
+    if (blockAt(x - cz * w - sx * h, z + sx * w - cz * h) >= 0) bad++;
+  }
+  return bad;
+}
+const _cbq = {},
+  CURVES = new Map(),
+  SHIFTS = [
+    [0.5, 0, 1],
+    [0, 0.7, 1],
+    [0.5, 0.7, 1],
+    [0, 0, 0.75],
+    [0.6, 0.7, 0.75],
+    [1, 1.2, 1],
+    [1, 1.2, 0.72],
+    [0, 0, 1.3],
+    [0.6, 1.4, 1.2],
+    [1.6, 1.4, 1],
+    [1.6, 2.2, 0.8],
+    [2.4, 2.4, 1],
+    [2.4, 3.2, 0.8],
+  ];
+function layCurve(v, c, e, n, o1, o2, R) {
   laneAt(e, v.d, e.len, o1, _ra);
-  const o2 = landOn(v, e, v.d, o1, n, v.ts);
   laneAt(n.e, n.d, 0, o2, _rb);
-  c.o2 = o2;
-  c.k2 = landK;
   const ax = _ra.x,
     az = _ra.z,
     ux = _ra.dx,
@@ -701,7 +791,9 @@ function planCurve(v) {
   if (Math.abs(cr) > 0.13 && dot > -0.985) {
     a = ((bx - ax) * wz - (bz - az) * wx) / cr;
     b = ((bx - ax) * uz - (bz - az) * ux) / cr;
-    t = clamp((BEND[v.type] || 6.8) * Math.tan(Math.acos(clamp(dot, -0.95, 1)) / 2), 1.6, 13);
+    const th = Math.acos(clamp(dot, -0.95, 1));
+    t = clamp(R * Math.tan(th / 2), 1.6, 13);
+    h = clamp((1.36 * Math.tan(th / 4)) / Math.tan(th / 2), 0.3, 0.667);
   }
   if (t === undefined || a < -Math.min(15, e.len * 0.6) || a > 15 || b < -15 || b > Math.min(15, n.e.len * 0.6)) {
     /* nearly straight, or a loop: a plain S between the two lanes */ a = b = 0;
@@ -728,10 +820,86 @@ function planCurve(v) {
   c.az = az;
   c.bx = bx;
   c.bz = bz;
-  c.ok = true;
   c.dot = dot;
+  c.o1 = o1;
+  c.o2 = o2;
+  c.R = h ? c.L / Math.max(0.2, Math.acos(clamp(dot, -0.98, 0.98))) : 99;
+}
+function planCurve(v) {
+  const e = v.e,
+    n = v.nx,
+    c = v.cv || (v.cv = {});
+  c.e = e;
+  c.d = v.d;
+  c.n = n;
+  c.ok = false;
+  c.across = false;
+  v.cu = -1;
+  if (!n) return;
+  const S = v.S,
+    fl = driverOf(v).filt,
+    now = clamp(v.s, 0, e.len),
+    bd = boundsAt(v, e.len, fl),
+    lo = bd.lo,
+    hi = bd.hi,
+    o1 = clamp(v.tOff + (LG[e.i] ? drift(v, now, e.len - now) : 0), lo, hi),
+    o2 = landOn(v, e, v.d, o1, n, v.ts),
+    R = bendR(v);
+  c.k2 = landK;
+  c.o0 = o1;
+  layCurve(v, c, e, n, o1, o2, R);
+  c.ok = true;
+  /* the same corner for the same size of vehicle has the same answer */ const key =
+    ((dirId(e, v.d) * 16384 + dirId(n.e, n.d)) * 12 + Math.min(11, Math.round(S.hl * 2))) * 40 + clamp(Math.round(o1 * 1.5) + 20, 0, 39);
+  let k = CURVES.get(key);
+  if (k === undefined) {
+    k = -1;
+    let b = curbCost(c, S);
+    if (b) {
+      const w = widthAt(n.e, n.d, Math.min(8, n.e.len * 0.5)),
+        big = S.hl > 2.7,
+        l2 = n.e.two ? (big ? -1.6 : S.hw * 0.3) : -w.r + S.hw + 0.12,
+        h2 = w.l - S.hw - 0.12,
+        l1 = big && e.two ? lo - 1.6 : lo,
+        sg = v.ts === 2 ? 1 : -1;
+      for (let i = 0; i < SHIFTS.length * 2 && b; i++) {
+        const q = SHIFTS[i % SHIFTS.length],
+          g = i < SHIFTS.length ? sg : -sg,
+          p1 = clamp(o1 + g * q[0], l1, Math.max(l1, hi)),
+          p2 = clamp(o2 + g * q[1], l2, Math.max(l2, h2));
+        if (i >= SHIFTS.length && v.ts) break;
+        layCurve(v, c, e, n, p1, p2, R * q[2]);
+        const x = curbCost(c, S);
+        if (x < b) {
+          b = x;
+          k = i;
+        }
+      }
+    }
+    CURVES.set(key, k);
+    layCurve(v, c, e, n, o1, o2, R);
+    c.ok = true;
+  }
+  if (k >= 0) {
+    const w = widthAt(n.e, n.d, Math.min(8, n.e.len * 0.5)),
+      big = S.hl > 2.7,
+      l2 = n.e.two ? (big ? -1.6 : S.hw * 0.3) : -w.r + S.hw + 0.12,
+      h2 = w.l - S.hw - 0.12,
+      l1 = big && e.two ? lo - 1.6 : lo,
+      sg = (v.ts === 2 ? 1 : -1) * (k < SHIFTS.length ? 1 : -1),
+      q = SHIFTS[k % SHIFTS.length];
+    layCurve(v, c, e, n, clamp(o1 + sg * q[0], l1, Math.max(l1, hi)), clamp(o2 + sg * q[1], l2, Math.max(l2, h2)), R * q[2]);
+  }
 }
 /* a crossing of several nodes: one sweeping line from his lane to the street he leaves by, if nothing built stands in it */
+const ACR = [
+  [0, 0, 1],
+  [0, 0, 1.25],
+  [0.5, 0.7, 1],
+  [0.5, 0.7, 1.25],
+  [1.1, 1.4, 1.1],
+  [0, 0, 0.75],
+];
 function planAcross(v, n) {
   const e = v.e,
     c = v.cv || (v.cv = {}),
@@ -747,32 +915,58 @@ function planAcross(v, n) {
     ts = dot0 < 0.84 ? (cr < 0 ? 1 : 2) : 0;
   if (gap < 4) return false;
   const bd = boundsAt(v, e.len, fl),
-    o1 = clamp(v.tOff + (LG[e.i] ? drift(v, clamp(v.s, 0, e.len), e.len - clamp(v.s, 0, e.len)) : 0), bd.lo, bd.hi),
-    o2 = landOn(v, e, v.d, o1, n, ts),
+    oa = clamp(v.tOff + (LG[e.i] ? drift(v, clamp(v.s, 0, e.len), e.len - clamp(v.s, 0, e.len)) : 0), bd.lo, bd.hi),
+    ob = landOn(v, e, v.d, oa, n, ts),
     k2 = landK,
     s0 = e.len - Math.min(1.5, e.len * 0.1),
-    s1 = Math.min(3, n.e.len * 0.2);
-  laneAt(e, v.d, s0, o1, _ra);
-  laneAt(n.e, n.d, s1, o2, _rb);
-  const x0 = _ra.x,
-    z0 = _ra.z,
-    x3 = _rb.x,
-    z3 = _rb.z,
-    ux = _ra.dx,
-    uz = _ra.dz,
-    wx = _rb.dx,
-    wz = _rb.dz,
-    D = hy2(x3 - x0, z3 - z0),
-    dot = ux * wx + uz * wz,
-    g = D * (dot > 0.85 ? 0.34 : dot > -0.1 ? 0.4 : 0.55);
-  c.x0 = x0;
-  c.z0 = z0;
-  c.x1 = x0 + ux * g;
-  c.z1 = z0 + uz * g;
-  c.x2 = x3 - wx * g;
-  c.z2 = z3 - wz * g;
-  c.x3 = x3;
-  c.z3 = z3;
+    s1 = Math.min(3, n.e.len * 0.2),
+    W2 = widthAt(n.e, n.d, Math.min(8, n.e.len * 0.5)),
+    l2 = n.e.two ? S.hw * 0.3 : -W2.r + S.hw + 0.12,
+    h2 = W2.l - S.hw - 0.12;
+  let o1 = oa,
+    o2 = ob,
+    x0,
+    z0,
+    x3,
+    z3,
+    ux,
+    uz,
+    wx,
+    wz,
+    D,
+    dot,
+    g,
+    ok_ = false;
+  for (let q = 0; q < 6 && !ok_; q++) {
+    const V_ = ACR[q],
+      sg = ts === 2 ? 1 : -1;
+    o1 = clamp(oa + sg * V_[0], bd.lo, Math.max(bd.lo, bd.hi));
+    o2 = clamp(ob + sg * V_[1], l2, Math.max(l2, h2));
+    laneAt(e, v.d, s0, o1, _ra);
+    laneAt(n.e, n.d, s1, o2, _rb);
+    x0 = _ra.x;
+    z0 = _ra.z;
+    x3 = _rb.x;
+    z3 = _rb.z;
+    ux = _ra.dx;
+    uz = _ra.dz;
+    wx = _rb.dx;
+    wz = _rb.dz;
+    D = hy2(x3 - x0, z3 - z0);
+    dot = ux * wx + uz * wz;
+    g = D * (dot > 0.85 ? 0.34 : dot > -0.1 ? 0.4 : 0.55) * V_[2];
+    c.x0 = x0;
+    c.z0 = z0;
+    c.x1 = x0 + ux * g;
+    c.z1 = z0 + uz * g;
+    c.x2 = x3 - wx * g;
+    c.z2 = z3 - wz * g;
+    c.x3 = x3;
+    c.z3 = z3;
+    ok_ = !curbCost(c, S);
+  }
+  if (!ok_) return false;
+  c.o0 = oa;
   let L = 0,
     px = x0,
     pz = z0;
@@ -950,6 +1144,75 @@ function waysClash(p, q) {
     }
   return false;
 }
+/* does somebody stand in his way across, who is not about to leave? His own box is moved along the whole way. Whoever waits at another line with his nose too far out is asked to back up a little */
+let wbQ = null;
+function wayBlocked(v, w) {
+  wbQ = null;
+  const X = w.X,
+    Z = w.Z,
+    S = v.S,
+    n = X.length;
+  for (let i = 1; i < n && !wbQ; i++) {
+    const j = Math.min(i + 1, n - 1),
+      k = j - 1,
+      dx = X[j] - X[k],
+      dz = Z[j] - Z[k],
+      l = hy2(dx, dz) || 1,
+      s = dx / l,
+      c = dz / l,
+      x = X[i],
+      z = Z[i];
+    vehiclesNear(x, z, S.hl + 6.5, q => {
+      if (
+        wbQ ||
+        q === v ||
+        q.gone ||
+        q === PL.on ||
+        Math.abs(q.v || 0) > 0.5 ||
+        (q.ai === 'lane' && (q.bk >= 0 || (q.e === v.e && q.d === v.d) || (q.e === w.ex && q.d === w.xd))) ||
+        Math.abs((q.y0 || 0) - v.y0) > 2.6
+      )
+        return;
+      if (obbObb(x, z, c, s, S.hw + 0.1, S.hl * 0.8, q.x, q.z, Math.cos(q.yaw), Math.sin(q.yaw), q.S.hw, q.S.hl)) wbQ = q;
+    });
+  }
+  return wbQ;
+}
+/* how far may his bumper go before it stands in the way of somebody who has a booking? Below zero: it does already */
+function drvClear_(v) {
+  const B = SIG.node.get(v.jn);
+  if (!B || !B.on.length) return 1e9;
+  const s = Math.sin(v.yaw),
+    c = Math.cos(v.yaw),
+    S = v.S;
+  let a = 1e9;
+  for (const r of B.on) {
+    const q = r.v,
+      T = q.S;
+    if (q === v || (r.e === v.e && r.d === v.d)) continue;
+    for (let j = Math.max(0, r.at - 1); j < r.X.length; j++) {
+      const ex = r.X[j] - v.x,
+        ez = r.Z[j] - v.z,
+        f = ex * s + ez * c;
+      if (f < -S.hl || f > 14) continue;
+      const l = Math.abs(ex * c - ez * s),
+        k = Math.min(j + 1, r.X.length - 1),
+        tx = r.X[k] - r.X[k - 1] || 0,
+        tz = r.Z[k] - r.Z[k - 1] || 0,
+        tl = hy2(tx, tz) || 1,
+        al = Math.abs(tx * s + tz * c) / tl,
+        ac = Math.sqrt(Math.max(0, 1 - al * al));
+      if (l > S.hw + T.hw * al + 1.1 * ac + 0.25) continue;
+      a = Math.min(a, f - S.hl - T.hw * ac - 1.1 * al - 0.35);
+    }
+  }
+  return a;
+}
+function unbook(v) {
+  const B = SIG.node.get(v.bj);
+  if (B) for (let i = B.on.length - 1; i >= 0; i--) if (B.on[i].v === v) B.on.splice(i, 1);
+  v.bk = -1;
+}
 function bookWay(v, key) {
   let B = SIG.node.get(key);
   if (!B) SIG.node.set(key, (B = { on: [], wait: [] }));
@@ -969,11 +1232,15 @@ function bookWay(v, key) {
       q.gone ||
       now - q.lt > 0.6 /* taken off the road out of sight */ ||
       q.ai !== 'lane' ||
-      (q.v < 0.5 && now - r.t > (q.e === r.e && q.s < q.stopS + 1 && q.cu < 0.08 ? 4 : 16)) ||
+      (q.v < 0.5 &&
+        q.e === r.e &&
+        q.s < q.stopS + 1 &&
+        q.cu * q.cv.L < 1.2 &&
+        now - r.t > 4) /* whoever stands in the middle of it keeps his place, however long it lasts */ ||
       (q.e !== r.e && !CL.inn[q.e.i] && (q.e !== r.ex || q.s > q.S.hl + 1.5)) ||
       (q.e === r.ex && q.d === r.xd && q.s > q.S.hl + 1.5)
     ) {
-      if (q.bk >= 0 && q.e === r.e && q.s < q.stopS + 1 && q.cu < 0.08) q.bk = -1;
+      if (q.bk >= 0 && q.e === r.e && q.s < q.stopS + 1 && q.cu * q.cv.L < 1.2) q.bk = -1;
       /* booked but never set off: he may ask again. Whoever has begun his turn goes through with it */ L.splice(i, 1);
     }
   }
@@ -996,7 +1263,7 @@ function bookWay(v, key) {
     room = TR.tail[de];
   for (const r of L) {
     if (r.ex === me.ex && r.xd === me.xd) room -= r.v.S.hl * 2 + 0.9;
-    if (ok && waysClash(me, r)) ok = false;
+    if (ok && !(r.v.v < 0.3 && (r.v.lead === v || r.v.nb === v || r.v.yq === v)) && waysClash(me, r)) ok = false;
   }
   if (ok && room < v.S.hl * 2 + 0.6 && TR.tailV[de] < 1.6) {
     ok = false;
@@ -1011,9 +1278,29 @@ function bookWay(v, key) {
       }
     }
   }
+  if (ok && w.ex.two && v.S.hw > 0.5 && narrowAt(w.ex) && !(v.siren > 0)) {
+    /* the lane beyond has room for one direction at a time */ const op = dirId(w.ex, -w.xd),
+      mine = TR.big[de],
+      theirs = TR.big[op] + (TR.nres[op] > now ? 1 : 0);
+    if (theirs > 0 && now - me.t0 < 30) {
+      ok = false;
+      v.full = (v.full || 0) + (v.sEv || 0.1);
+      if (v.full > 6 && !v.keep && !v.goal) {
+        v.full = 0;
+        const o = nextLane(v.e, v.d);
+        if (o && o.e !== v.nx.e) {
+          v.nx = o;
+          v.rt = null;
+          return false;
+        }
+      }
+    } else if (mine > 0 && now - (TR.nart[w.ex.i] || 0) > 14 && Wt.some(r => r.ex === w.ex && r.xd === -w.xd && r.v !== v)) ok = false;
+    else if (!mine) TR.nart[w.ex.i] = now;
+  }
   if (ok && !(v.siren > 0))
     for (const r of Wt)
-      if (
+      if (r.v.lead === v || r.v.nb === v) continue;
+      else if (
         r.v.siren > 0
           ? waysClash(me, r) /* an ambulance goes first */
           : !(v.ctl && r.v.ctl && !sigState(r.v.ctl.J, r.v.ctl.ph)) /* who has red has no claim */ &&
@@ -1034,7 +1321,22 @@ function bookWay(v, key) {
         ok = false;
         break;
       }
+  if (ok && !(v.siren > 0) && now - me.t0 < 45) {
+    const q = wayBlocked(v, w);
+    if (q && !(q.ai !== 'lane' && now - me.t0 > 8)) {
+      ok = false;
+      if (q.ai === 'lane' && !q.man && q.line && !(q.back_ > now)) {
+        q.back_ = now + 3;
+        q.line = false;
+        if (q.state === 'Waiting') {
+          vState(q, 'Obstructed');
+          q.stT = now - 0.3;
+        }
+      }
+    }
+  }
   if (ok) {
+    if (w.ex.two && v.S.hw > 0.5 && narrowAt(w.ex)) TR.nres[de] = now + 5;
     L.push(me);
     v.bk = now;
     v.bj = key;
@@ -1046,24 +1348,45 @@ function bookWay(v, key) {
   return false;
 }
 /* what comes after this lane: straight on and big roads first, never into a closed street, seldom into a jammed one */
+/* v's errand, while somebody asks for him */ let nlJob = null;
+const nextFor = (v, e, d, hx, hz) => {
+  nlJob = v.job && v.job.D ? v.job : null;
+  const r = nextLane(e, d, rng, hx, hz);
+  nlJob = null;
+  return r;
+};
 nextLane = function (e, d, R = rng, hx, hz) {
   const n = d > 0 ? e.b : e.a,
-    L = OUT[n];
+    L = OUT[n],
+    J = nlJob;
   edgeAt(e, d > 0 ? e.len : 0, _ra);
   const dx = _ra.dx * d,
     dz = _ra.dz * d;
   let tot = 0,
     best = null,
-    bw = -1;
-  const c = [];
-  for (const q of L) {
+    bw = -1,
+    m = 1e9;
+  const c = [],
+    T = J && [];
+  if (J)
+    for (const q of L) {
+      const t = q.e.len / LSP[q.e.cls] + J.D[q.d > 0 ? q.e.b : q.e.a];
+      T.push(t);
+      if (t < m && !TR.closed.has(q.e.i) && !(q.e === e && L.length > 1)) m = t;
+    }
+  for (let i = 0; i < L.length; i++) {
+    const q = L[i];
     if ((q.e === e && L.length > 1) || (q.e.name && MAP.names[q.e.name] === 'x') || TR.closed.has(q.e.i)) continue;
     edgeAt(q.e, q.d > 0 ? 0 : q.e.len, _rb);
     const dot = dx * _rb.dx * q.d + dz * _rb.dz * q.d,
       full = (TR.cnt[dirId(q.e, q.d)] * 7) / (q.e.len * nLanes(q.e) + 8),
       w =
-        Math.max(0.03, 0.35 + dot) *
-        [3.2, 2.6, 1.6, 0.55, 0.12, 1.1, 0.75][q.e.cls] *
+        (dot < -0.55 ? 0.004 : J && m < 5e8 ? 1 : Math.max(0.03, 0.35 + dot)) *
+        (TR.shut.size && TR.shut.has(q.e.i) ? 0.02 : 1) *
+        (J && m < 5e8
+          ? /* the way that brings him nearer; a little longer is all right, more so if that one is full */ Math.exp((m - T[i]) / 7) *
+            (q.e.cls === 4 ? 0.5 : 1)
+          : [3.2, 2.6, 1.6, 0.55, 0.12, 1.1, 0.75][q.e.cls]) *
         (full > 0.5 ? Math.max(0.06, 1.6 - full * 1.3) : 1) *
         (hx !== undefined && !CL.inn[q.e.i] && hx * _rb.dx * q.d + hz * _rb.dz * q.d < -0.35 ? 0.06 : 1) *
         (DEG[q.d > 0 ? q.e.b : q.e.a] < 2 ? 0.1 : 1);
@@ -1141,6 +1464,8 @@ class VehObj {
     this.id = 0;
     this.type = '';
     this.ai = 'parked';
+    this.state = 'Parked';
+    this.why = '';
     this.red = this.line = false;
     this.stopE =
       this.S =
@@ -1160,6 +1485,10 @@ class VehObj {
       this.wy =
       this.ctl =
       this.nqL =
+      this.nL =
+      this.tX =
+      this.man =
+      this.job =
       this.pe =
       this.pn =
       this.paint =
@@ -1263,6 +1592,14 @@ class VehObj {
       this.flash =
       this.rage =
       this.haz =
+      this.stT =
+      this.tries =
+      this.back_ =
+      this.brk =
+      this.wn =
+      this.ob0 =
+      this.obx =
+      this.obz =
       this.shove =
         0.5;
     this.x =
@@ -1361,6 +1698,14 @@ class VehObj {
       this.flash =
       this.rage =
       this.haz =
+      this.stT =
+      this.tries =
+      this.back_ =
+      this.brk =
+      this.wn =
+      this.ob0 =
+      this.obx =
+      this.obz =
       this.shove =
         0;
     this.fit = -1;
@@ -1373,6 +1718,7 @@ newVeh = (old =>
     const a = old(type, x, z, yaw, o),
       v = new VehObj();
     for (const k in a) v[k] = a[k];
+    if (v.ai !== 'parked') v.state = 'Driving';
     if (v.S) {
       hxOf(v);
       driverOf(v);
@@ -1533,6 +1879,74 @@ function nearLanes(px, pz, now) {
       }
   }
 }
+/* room for a vehicle of this size: nobody and nothing inside its box, m metres to spare ahead and behind, no wheel on a pavement, no wall, lamp or person there */
+function clearSpot(S, x, z, yaw, m, kerb) {
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw);
+  let ok = true;
+  vehiclesNear(x, z, S.hl + 9 + m, q => {
+    if (ok && !q.gone && obbObb(x, z, c, s, S.hw + 0.25, S.hl + m, q.x, q.z, Math.cos(q.yaw), Math.sin(q.yaw), q.S.hw, q.S.hl)) ok = false;
+  });
+  /* those set down in this very step are not in the grid yet */ for (let i = Math.max(0, VEHS.length - 45); ok && i < VEHS.length; i++) {
+    const q = VEHS[i];
+    if (
+      Math.abs(q.x - x) < 16 &&
+      Math.abs(q.z - z) < 16 &&
+      obbObb(x, z, c, s, S.hw + 0.25, S.hl + m, q.x, q.z, Math.cos(q.yaw), Math.sin(q.yaw), q.S.hw, q.S.hl)
+    )
+      ok = false;
+  }
+  if (!ok) return false;
+  for (let i = 0; i < TR.roadN; i++) {
+    const o = TR.road[i],
+      X = o.x - x,
+      Z = o.z - z;
+    if (Math.abs(X * s + Z * c) < S.hl + o.r + 0.6 && Math.abs(X * c - Z * s) < S.hw + o.r + 0.3) return false;
+  }
+  if (kerb) {
+    for (const [a, b] of [
+      [1, 1],
+      [-1, 1],
+      [1, -1],
+      [-1, -1],
+      [0, 0],
+    ]) {
+      const w = (S.hw - 0.05) * a,
+        h = (S.hl - 0.1) * b;
+      if (blockAt(x + c * w + s * h, z - s * w + c * h) >= 0) return false;
+    }
+    if (typeof circleSolid === 'function')
+      for (const t of [-0.6, 0, 0.6]) {
+        const X = x + s * S.hl * t,
+          Z = z + c * S.hl * t;
+        for (const k of solidsNear(X, Z, S.hw)) if (circleSolid(X, Z, S.hw * 0.9, k)) return false;
+      }
+  }
+  return true;
+}
+/* parked cars come and go with your distance as well: not on top of somebody who happens to wait there */
+if (typeof streamParked === 'function')
+  streamParked = (old =>
+    function (px, pz) {
+      const n = VEHS.length;
+      old(px, pz);
+      for (let i = VEHS.length - 1; i >= n; i--) {
+        const v = VEHS[i];
+        if (v.ai !== 'parked') continue;
+        const c = Math.cos(v.yaw),
+          s = Math.sin(v.yaw);
+        let bad = false;
+        for (let j = 0; j < VEHS.length && !bad; j++) {
+          const q = VEHS[j];
+          if (q === v || q.gone || Math.abs(q.x - v.x) > 13 || Math.abs(q.z - v.z) > 13) continue;
+          if (obbObb(v.x, v.z, c, s, v.S.hw + 0.1, v.S.hl + 0.15, q.x, q.z, Math.cos(q.yaw), Math.sin(q.yaw), q.S.hw, q.S.hl)) bad = true;
+        }
+        if (bad) {
+          if (v.park) v.park.live = false;
+          VEHS.splice(i, 1);
+        }
+      }
+    })(streamParked);
 spawnTraffic = function (px, pz, minD, maxD, view) {
   nearLanes(px, pz);
   if (!TR.near.length) return false;
@@ -1554,16 +1968,7 @@ spawnTraffic = function (px, pz, minD, maxD, view) {
   mixE = e;
   const type = pickType(e.cls);
   mixE = null;
-  const hl = VEH[type].hl;
-  let ok = true;
-  vehiclesNear(o.x, o.z, 13, v => {
-    if (hyp(v.x - o.x, v.z - o.z) < 3.2 + hl + v.S.hl) ok = false;
-  });
-  for (let i = Math.max(0, VEHS.length - 45); ok && i < VEHS.length; i++) {
-    const v = VEHS[i];
-    if (hyp(v.x - o.x, v.z - o.z) < 3.2 + hl + v.S.hl) ok = false;
-  }
-  if (!ok || (e.cls < 5 && blockAt(o.x, o.z) >= 0)) return false;
+  if (!clearSpot(VEH[type], o.x, o.z, Math.atan2(o.dx, o.dz), 1.4, e.cls < 5)) return false;
   const v = putOnLane(type, e, d, k, s);
   VEHS.push(v);
   liveOf[type] = (liveOf[type] || 0) + 1;
@@ -1678,12 +2083,14 @@ function alongWay(x, z) {
     }
   }
 }
+const _swL = { q: null, x: 0, z: 0, f: 0, l: 0, lf: 0, hl: 0, w: 0, v: 0, on: false, g: 0, sn: 0, soft: false };
 const NEAR_ = [];
 let nbN = 0,
   nbV = null,
   nbA = 0,
   nbFine = false;
-const nbSlot = () => NEAR_[nbN] || (NEAR_[nbN] = { q: null, f: 0, l: 0, lf: 0, hl: 0, w: 0, v: 0, on: false, g: 0, sn: 0, soft: false });
+const nbSlot = () =>
+  NEAR_[nbN] || (NEAR_[nbN] = { q: null, x: 0, z: 0, f: 0, l: 0, lf: 0, hl: 0, w: 0, v: 0, on: false, g: 0, sn: 0, soft: false, mv: 0 });
 function nbSee(q) {
   const v = nbV;
   if (q === v || q.gone) return;
@@ -1691,6 +2098,10 @@ function nbSee(q) {
     ez = q.z - v.z,
     R = nbA + q.S.hl;
   if (ex * ex + ez * ez > R * R || Math.abs((q.y0 || 0) - (v.y0 || 0)) > 2.6) return;
+  {
+    const r = v.S.hl + q.S.hl + 2.6 + (v.v + Math.abs(q.v || 0)) * 0.2;
+    if (ex * ex + ez * ez < r * r && v.nC < 12) v.nL[v.nC++] = q;
+  }
   alongWay(q.x, q.z);
   const f = atF,
     l = atL;
@@ -1708,7 +2119,7 @@ function nbSee(q) {
   o.f = f;
   o.l = l;
   o.hl = a * q.S.hl + s * q.S.hw;
-  o.w = s * q.S.hl * 0.92 + a * q.S.hw;
+  o.w = s * q.S.hl * 0.92 + a * q.S.hw + (q.wrecked ? 0.4 : 0);
   o.v = (q.vx || 0) * ux + (q.vz || 0) * uz;
   o.on = c < -0.5;
   o.sn = s;
@@ -1720,16 +2131,26 @@ function nbSee(q) {
     o.lf = atL;
   }
 }
-function nbThing(x, z, r, hl, soft) {
+function nbThing(x, z, r, hl, soft, px, pz) {
   const v = nbV,
     ex = x - v.x,
-    ez = z - v.z;
-  if (ex * ex + ez * ez > nbA * nbA) return;
+    ez = z - v.z,
+    d2 = ex * ex + ez * ez;
+  if (d2 > nbA * nbA) return;
+  if (nbFine && !soft && v.tC < 6 && d2 < (v.S.hl + r + 3.2) ** 2) {
+    const T = v.tX,
+      i = v.tC++ * 3;
+    T[i] = x;
+    T[i + 1] = z;
+    T[i + 2] = Math.min(r, 0.8);
+  }
   alongWay(x, z);
   if (atF < -3 || atL > 8 || atL < -8) return;
   const o = nbSlot();
   nbN++;
   o.q = null;
+  o.x = x;
+  o.z = z;
   o.f = atF;
   o.l = o.lf = atL;
   o.hl = hl;
@@ -1739,6 +2160,19 @@ function nbThing(x, z, r, hl, soft) {
   o.sn = 0;
   o.g = atF - v.S.hl - hl;
   o.soft = !!soft;
+  o.mv = px || pz ? 1 : 0;
+  /* somebody crosses: where will he be when I get there? If his way leads over mine before that, he counts as standing in the middle of it */ if (
+    (px || pz) &&
+    o.g > 0
+  ) {
+    const t = Math.min(3.2, o.g / Math.max(v.v, 2.5) + 0.5),
+      l2 = atL + (px * UZ[atI] - pz * UX[atI]) * t,
+      w = v.S.hw + r + 0.35;
+    if (Math.abs(atL) > w && (Math.abs(l2) < w || atL * l2 < 0)) o.l = o.lf = clamp(l2, -w * 0.5, w * 0.5);
+    else if (Math.abs(atL) <= w && Math.abs(l2) > w + 0.3 && o.g > 7) {
+      /* he will have gone */ o.l = o.lf = l2;
+    }
+  }
 }
 /* two ways that cross: who gets there first goes first; big roads and those going straight on have a small advantage. Both drivers come to the same answer. Returns how far I may still go */
 const _Q = new Float32Array(4),
@@ -1867,7 +2301,7 @@ function planTurn(v) {
   }
   let q = v.rt.length ? v.rt[v.rt.length - 1] : n;
   while (CL.inn[q.e.i] && v.rt.length < 5) {
-    const w = nextLane(q.e, q.d, rng, hx, hz);
+    const w = nextFor(v, q.e, q.d, hx, hz);
     if (!w) break;
     v.rt.push(w);
     q = w;
@@ -1895,6 +2329,11 @@ function planTurn(v) {
     v.stopS = e.len - stopLine(e, v.d);
   }
   if (!(q !== n && !CL.inn[e.i] && !CL.inn[q.e.i] && planAcross(v, q))) planCurve(v);
+  if (n.e === e) {
+    v.tv = 2;
+    v.cv.ok = false;
+  } else if (v.cv.ok && !v.cv.across && v.cv.R < 40)
+    v.tv = Math.min(v.tv, clamp(Math.sqrt(2.5 * v.cv.R * TR.grip) * (v.S.hl > 3 ? 0.8 : 1), 1.8, 11));
 }
 /* caught in the wrong lane by the queue: then he goes where his lane goes */
 function fitLane(v) {
@@ -1958,11 +2397,11 @@ function sense(v, cd) {
   const S = v.S,
     K = v.Kd,
     e = v.e,
-    far = cd > 135;
+    far = cd > RAIL_FROM;
   if (v.pe !== e || v.pd !== v.d || v.pn !== v.nx) {
     if (v.pe === e) v.rt = null;
     planTurn(v);
-  } else if (v.cu < 0 && v.cv.ok && v.s < v.cv.s0 - 3 && Math.abs(v.tOff + drift(v, v.s, e.len - v.s) - v.cv.o1) > 0.4) {
+  } else if (v.cu < 0 && v.cv.ok && v.s < v.cv.s0 - 3 && Math.abs(v.tOff + drift(v, v.s, e.len - v.s) - v.cv.o0) > 0.4) {
     if (!(v.cv.across && planAcross(v, v.cv.n))) planCurve(v);
   }
   const sp = v.v,
@@ -1982,29 +2421,37 @@ function sense(v, cd) {
   if (v.tv < 99) want = Math.min(want, Math.sqrt(v.tv * v.tv + 2 * 2.5 * Math.max(0, rem - 3.5)));
   if (inBend && v.cv.dot < 0.94) want = Math.min(want, v.tv + 0.6);
   v.want0 = want;
+  if (v.nx && v.nx.e === e && !far) {
+    /* a dead end */ const q = rem - S.hl - 0.8;
+    if (q < 1.2 && sp < 0.5 && !v.man) return backTurn(v);
+  }
   /* ---- lights and crossings ---- */ if (v.bk < 0 && v.nx && TR.closed.has(v.nx.e.i)) {
-    const o = nextLane(e, v.d);
+    const o = nextFor(v, e, v.d);
     if (o && o.e !== v.nx.e) {
       v.nx = o;
       v.rt = null;
       planTurn(v);
     }
   }
-  v.dst = 1e9;
+  v.dst = v.nx && v.nx.e === e && !far ? Math.max(0, rem - S.hl - 0.8) : 1e9;
   v.red = v.line = false;
   /* he waits where his turn begins if that is before the line, or he would stand across the oncoming lane; whoever is half round goes on */ const nose =
-    v.cv.ok && v.bk < 0 ? (v.cu > 0.12 ? -9 : Math.min(v.stopS - v.s - S.hl, v.cv.s0 + 0.6 - v.s)) : v.stopS - v.s - S.hl;
+    v.cv.ok && v.bk < 0 ? (v.cu * v.cv.L > 1.5 ? -9 : Math.min(v.stopS - v.s - S.hl, v.cv.s0 + 0.6 - v.s)) : v.stopS - v.s - S.hl;
+  if (v.bk >= 0 && v.ctl && v.cu < 0 && !(v.siren > 0) && sigState(v.ctl.J, v.ctl.ph) === 0) {
+    const m = v.stopS - v.s - S.hl;
+    if (m > 0.2 && m > ((sp * sp) / (2 * K.b * TR.grip)) * 0.8) unbook(v);
+  }
   if (nose < 24 && nose > 2 && v.fit !== e.i && v.bk < 0 && v.jn >= 0 && !v.goal && v.nx) {
     v.fit = e.i;
     if (v.tt) fitLane(v);
   }
   const cr = K.filt ? 1.9 : 0;
   if (nose > -5 - cr && v.nx && v.bk < 0) {
-    const brake = (sp * sp) / (2 * K.b) + sp * 0.25;
+    const brake = (sp * sp) / (2 * K.b * TR.grip) + sp * 0.25;
     let stop = false;
     if (v.ctl) {
       const st = sigState(v.ctl.J, v.ctl.ph);
-      const left = v.siren > 0 /* on a call: carefully through */ || (v.tt === 1 && v.ts === 1 && (st === 0 || st === 1) && !e.two);
+      const left = v.siren > 0; /* on a call: carefully through */
       if (left && nose < 9) want = Math.min(want, 3.6);
       if (!left && (st === 0 || (st === 1 && nose > brake * 0.75)) && nose > -2.4 - cr) {
         stop = v.red = nose < 45;
@@ -2020,21 +2467,34 @@ function sense(v, cd) {
         v.lead.e === e &&
         v.lead.d === v.d &&
         v.lead.bk < 0 &&
+        v.lead.s > v.s + 0.8 &&
         v.gap < nose + 2) /* those in front first */ ||
         !bookWay(v, v.jn))
     )
       stop = true;
     v.line = stop || v.red;
-    if (v.line) v.dst = Math.max(0, nose + (v.red ? v.creep || 0 : 0));
+    if (v.line) {
+      v.dst = Math.max(0, nose + (v.red ? v.creep || 0 : 0));
+      if (!v.red && v.jn >= 0 && !far && nose < 9) {
+        const a = drvClear_(v);
+        if (a < nose) v.dst = Math.max(0, Math.min(v.dst, a));
+        if (a < -0.2 && sp < 0.3 && !(v.back_ > TR.t)) v.back_ = TR.t + 2;
+      }
+    }
   }
   /* ---- everything round him ---- */ const bend = myWay(v, nbA, fx, fz);
-  vehiclesNear(v.x + fx * nbA * 0.45, v.z + fz * nbA * 0.45, nbA * 0.55 + 4, nbSee);
+  v.nC = v.tC = 0;
+  if (!v.nL) {
+    v.nL = new Array(12).fill(null);
+    v.tX = new Float32Array(18);
+  }
+  vehiclesNear(v.x + fx * nbA * 0.32, v.z + fz * nbA * 0.32, nbA * 0.68 + 4 + S.hl * 0.5, nbSee);
   if (!far) {
     for (let i = 0; i < TR.roadN; i++) {
       const o = TR.road[i];
-      nbThing(o.x, o.z, o.r, o.hl, false);
+      nbThing(o.x, o.z, o.r, o.hl, false, o.vx || 0, o.vz || 0);
     }
-    if (!PL.on && !PL.dead && Math.abs(PL.y - v.y0) < 2) nbThing(PL.x, PL.z, 0.42, 0.35, false);
+    if (!PL.on && !PL.dead && Math.abs(PL.y - v.y0) < 2) nbThing(PL.x, PL.z, 0.42, 0.35, false, PL.vx || 0, PL.vz || 0);
   }
   if (cd < 90)
     for (const q of [4, 9.5]) {
@@ -2133,6 +2593,25 @@ function sense(v, cd) {
       if (d < v.dst) v.dst = d;
       if (o.sn > 0.5 && al > need * 0.8 && o.g > 0) continue;
     }
+    if (
+      !far &&
+      q &&
+      q.ai === 'lane' &&
+      (inBend || bend || q.cu >= 0 || Math.abs(o.lf - o.l) > 0.3) &&
+      !o.on &&
+      o.g < 12 &&
+      o.f > -(S.hl + o.hl)
+    ) {
+      const w = meetAhead(v, q);
+      if (w < want) {
+        want = w;
+        if (w === 0) v.dst = Math.min(v.dst, Math.max(0, mtD - 0.6));
+      }
+    }
+    if (o.g < 2 + sp * 0.9 && o.g > -o.hl * 2 - S.hl * 2) {
+      /* past somebody with little room: slowly */ const sg = Math.abs(o.l - (still ? 0 : reachTo(v, o.g, v.tOff, rl, rr))) - o.w - S.hw;
+      if (sg > -0.05 && sg < 0.9) want = Math.min(want, Math.max(0, o.v) + 2.4 + 8 * Math.max(0, sg));
+    }
     if (o.f < -0.6 || o.g < -o.hl * 2 - S.hl) continue;
     const m = still ? 0 : reachTo(v, o.g, v.tOff, rl, rr),
       hit = o.f >= 0.3 && o.g >= -o.hl - 1 && (Math.abs(o.l - m) < need || (o.g < 2.2 && al < need - mg * 0.7));
@@ -2153,6 +2632,19 @@ function sense(v, cd) {
       gap = g;
       gv = o.on ? Math.min(0, o.v) : o.v;
       lead = o;
+    }
+  }
+  if (!far && nbN) {
+    const D = sweepWay(v, 2.5 + sp * 0.5 + (sp * sp) / (2 * K.b * TR.grip), still ? 0 : v.tOff - v.off);
+    if (D < gap) {
+      const q = swQ.q,
+        al_ = q ? (q.vx || 0) * fx + (q.vz || 0) * fz : 0,
+        sd = q ? Math.abs((q.vx || 0) * fz - (q.vz || 0) * fx) : 0;
+      /* somebody who crosses far ahead will be gone by then */ if (!(sd > 1.5 && D > 5)) {
+        gap = D;
+        gv = al_ < -0.5 ? Math.max(-3, al_) : al_;
+        lead = swQ;
+      }
     }
   }
   v.oMax = v.off + rl;
@@ -2245,29 +2737,29 @@ function sense(v, cd) {
     sp < 1.5 &&
     Math.cos(lead.q.yaw - v.yaw) > 0.6
   ) {
-    if (!v.red && lead.q.red && gap < 7) v.red = true;
-    else if (!v.line && lead.q.line && gap < 5) v.line = true;
-  }
-  /* nose to flank and nobody moves: back off a little if there is room behind */ if (
-    ((v.stuck > 4.5 && v.nb) || (v.line && v.nb && v.nb.nb === v && v.nb.bk >= 0 && v.bk < 0)) &&
-    !(v.rev > 0) &&
-    v.revT < TR.t
-  ) {
-    let back = true;
-    for (let i = 0; i < nbN; i++) {
-      const o = NEAR_[i];
-      if (!o.soft && o.f < 0 && o.f > -(S.hl + o.hl + 2) && Math.abs(o.l) < S.hw + o.w + 0.1) back = false;
+    const q = lead.q;
+    if (v.red || v.line) v.wn = 0;
+    else if (q.wn < 36) {
+      if (q.red && gap < 7) {
+        v.red = true;
+        v.wn = q.wn + 1;
+      } else if (q.line && gap < 5) {
+        v.line = true;
+        v.wn = q.wn + 1;
+      }
     }
-    if (back && PS[0] - 1.5 + v.s > 0) {
-      v.rev = 1 + v.nerve;
-      v.revT = TR.t + 6;
-    }
-  }
+  } else v.wn = 0;
   v.gap = gap;
   v.gv = gv;
   v.lead = lead ? lead.q || 1 : null;
   if (v.want0 > 5 && softHit(S)) want = Math.min(want, 4.6);
   v.want = want;
+  if (sp > 3 && v.ob0 > 0 && Math.abs(v.x - v.obx) + Math.abs(v.z - v.obz) > 7) {
+    v.tries = 0;
+    v.ob0 = 0;
+  }
+  drvState_(v, lead, gap, gv, want, inBend);
+  if (v.state === 'Obstructed') freeHim(v, lead, cd);
 }
 const softAhead = S => {
     for (let i = 0; i < nbN; i++) {
@@ -2285,9 +2777,175 @@ const softAhead = S => {
   };
 
 /* ---------- and drives: every step ---------- */
+const RAIL_FROM = 170; /* metres: beyond that a simplified path is enough */
 const _da = {},
   _db = {};
-/* the bumper is about to be inside somebody: no further */
+/* nobody drives into anybody: every step is tried before it is taken. Would his box, a hand's breadth larger, be inside a vehicle or a person there? A step that leads out of a touch is always free */
+const TOUCH_ = 0.07;
+function poseHit(v, x, z, yaw, m, tol) {
+  const S = v.S,
+    c = Math.cos(yaw),
+    s = Math.sin(yaw),
+    hw = S.hw + m,
+    hl = S.hl + m;
+  for (let i = 0; i < v.nC; i++) {
+    const q = v.nL[i],
+      T = q.S,
+      dx = q.x - x,
+      dz = q.z - z,
+      r = hl + T.hl + 0.8;
+    if (q.gone || dx * dx + dz * dz > r * r) continue;
+    const qc = Math.cos(q.yaw),
+      qs = Math.sin(q.yaw);
+    if (!obbObb(x, z, c, s, hw, hl, q.x, q.z, qc, qs, T.hw, T.hl)) continue;
+    const d = _hit.d;
+    if (obbObb(v.x, v.z, Math.cos(v.yaw), Math.sin(v.yaw), hw, hl, q.x, q.z, qc, qs, T.hw, T.hl) && _hit.d >= d - tol) continue;
+    return q;
+  }
+  for (let i = 0; i < v.tC; i++) {
+    const T = v.tX,
+      X = T[i * 3] - x,
+      Z = T[i * 3 + 1] - z,
+      r = T[i * 3 + 2],
+      f = Math.max(0, Math.abs(X * s + Z * c) - hl),
+      l = Math.max(0, Math.abs(X * c - Z * s) - hw);
+    if (f * f + l * l > r * r) continue;
+    const X0 = T[i * 3] - v.x,
+      Z0 = T[i * 3 + 1] - v.z;
+    if (X * X + Z * Z > X0 * X0 + Z0 * Z0) continue;
+    return 1;
+  }
+  return null;
+}
+/* how far can his whole body follow the way before it would touch somebody? The first pose that does not fit, found in steps */
+const SWP = [0.5, 1.1, 1.9, 3, 4.4, 6.2, 8.6, 11.8, 15.5, 20, 25];
+let swQ = null;
+function poseSee(v, x, z, yaw, m, tol) {
+  const S = v.S,
+    c = Math.cos(yaw),
+    s = Math.sin(yaw),
+    hw = S.hw + m,
+    hl = S.hl + m;
+  for (let i = 0; i < nbN; i++) {
+    const o = NEAR_[i],
+      q = o.q;
+    if (o.soft) continue;
+    if (!q) {
+      const X = o.x - x,
+        Z = o.z - z,
+        f = Math.max(0, Math.abs(X * s + Z * c) - hl),
+        l = Math.max(0, Math.abs(X * c - Z * s) - hw);
+      if (f * f + l * l > o.w * o.w) continue;
+      const X0 = o.x - v.x,
+        Z0 = o.z - v.z;
+      if (X * X + Z * Z > X0 * X0 + Z0 * Z0) continue;
+      return o;
+    }
+    const T = q.S,
+      dx = q.x - x,
+      dz = q.z - z,
+      r = hl + T.hl + 0.8;
+    if (dx * dx + dz * dz > r * r) continue;
+    const qc = Math.cos(q.yaw),
+      qs = Math.sin(q.yaw);
+    if (!obbObb(x, z, c, s, hw, hl, q.x, q.z, qc, qs, T.hw, T.hl)) continue;
+    const d = _hit.d;
+    if (obbObb(v.x, v.z, Math.cos(v.yaw), Math.sin(v.yaw), hw, hl, q.x, q.z, qc, qs, T.hw, T.hl) && _hit.d >= d - tol) continue;
+    return o;
+  }
+  return null;
+}
+let swSh = 0,
+  swR = 0.3;
+const swAt = (v, d) => {
+  let i = 1;
+  while (i < WN_ - 2 && PS[i + 1] < d) i++;
+  const t = d - PS[i],
+    m = swSh ? clamp(swSh, -swR * d, swR * d) : 0,
+    ux = UX[i],
+    uz = UZ[i];
+  return poseSee(v, PX[i] + ux * t + uz * m, PZ[i] + uz * t - ux * m, Math.atan2(ux, uz), 0.1, 0.03);
+};
+function sweepWay(v, reach, sh) {
+  swQ = null;
+  swSh = sh;
+  swR = Math.min(0.36, (v.Kd.lat * 0.75) / Math.max(1, v.v));
+  let a = 0;
+  for (let k = 0; k < 11 && a < reach; k++) {
+    const q = swAt(v, SWP[k]);
+    if (q) {
+      swQ = q;
+      const b = (a + SWP[k]) / 2;
+      return swAt(v, b) ? a : b;
+    }
+    a = SWP[k];
+  }
+  return 1e9;
+}
+/* two who come together at a narrow angle, round the same bend or out of two lanes into one: where will both be in the next three seconds? Whoever has the later booking, or else whoever is behind, makes room. Returns the speed at which he may go on */
+const FT = [0.35, 0.7, 1.1, 1.6, 2.2, 2.9];
+let mtD = 1e9;
+function meetAhead(v, q) {
+  mtD = 1e9;
+  const P = q.P,
+    n = q.Pn || 0;
+  if (!P || n < 2 || q.ai !== 'lane') return 1e9;
+  const S = v.S,
+    T = q.S,
+    sv = Math.max(v.v, 1.6),
+    sq = Math.max(0, q.v),
+    s0 = T.hl + q.odo - q.Po;
+  for (let k = 0; k < 6; k++) {
+    const t = FT[k],
+      dm = sv * t;
+    if (dm > PS[WN_ - 1]) return 1e9;
+    let i = 1;
+    while (i < WN_ - 2 && PS[i + 1] < dm) i++;
+    const tm = dm - PS[i],
+      mx = PX[i] + UX[i] * tm,
+      mz = PZ[i] + UZ[i] * tm;
+    let r = s0 + sq * t,
+      j = 0,
+      dx = 0,
+      dz = 0,
+      L = 1;
+    for (; j < n - 1; j++) {
+      dx = P[j * 2 + 2] - P[j * 2];
+      dz = P[j * 2 + 3] - P[j * 2 + 1];
+      L = Math.sqrt(dx * dx + dz * dz) || 1e-6;
+      if (r <= L || j === n - 2) break;
+      r -= L;
+    }
+    dx /= L;
+    dz /= L;
+    const qx = P[j * 2] + dx * r,
+      qz = P[j * 2 + 1] + dz * r,
+      ex = qx - mx,
+      ez = qz - mz,
+      rr = S.hl + T.hl + 0.9;
+    if (ex * ex + ez * ez > rr * rr) continue;
+    if (!obbObb(mx, mz, UZ[i], UX[i], S.hw + 0.12, S.hl + 0.2, qx, qz, dz, dx, T.hw, T.hl)) continue;
+    if (
+      k === 0 &&
+      obbObb(v.x, v.z, Math.cos(v.yaw), Math.sin(v.yaw), S.hw + 0.12, S.hl + 0.2, q.x, q.z, Math.cos(q.yaw), Math.sin(q.yaw), T.hw, T.hl)
+    )
+      return 1e9;
+    /* who goes first? */ let he;
+    if (v.bk >= 0 && q.bk >= 0 && v.bj === q.bj && v.e !== q.e) he = q.bk < v.bk || (q.bk === v.bk && q.id < v.id);
+    else if (v.bk >= 0 !== q.bk >= 0 && v.e !== q.e) he = q.bk >= 0;
+    else {
+      const ux = Math.sin(v.yaw) + Math.sin(q.yaw),
+        uz = Math.cos(v.yaw) + Math.cos(q.yaw),
+        f = (q.x - v.x) * ux + (q.z - v.z) * uz + (T.hl - S.hl) * 1.2;
+      he = Math.abs(f) < 0.3 ? q.id < v.id : f > 0;
+    }
+    if (!he) return 1e9;
+    mtD = dm;
+    return sq < 0.8 ? 0 : sq * (t > 2 ? 0.92 : t > 1.2 ? 0.78 : 0.5);
+  }
+  return 1e9;
+}
+/* (the old, simpler look at the front bumper, still used for vehicles far off) */
 function noseIn(v, nx, nz) {
   const S = v.S,
     hx = v.x + nx * (S.hl + 0.14),
@@ -2326,7 +2984,7 @@ laneAI = function (v, dt) {
     cx = v.x - camera.position.x,
     cz = v.z - camera.position.z,
     cd = Math.sqrt(cx * cx + cz * cz);
-  if (!(TR.t - v.lt < 0.4)) {
+  if (!(TR.t - v.lt < 0.4) || v.aOff === undefined) {
     /* new on the road, or somebody else had the wheel until now */ v.pe = null;
     v.cu = -1;
     v.tx = v.want = v.bk = -1;
@@ -2335,30 +2993,68 @@ laneAI = function (v, dt) {
     v.bo = v.bt = v.rev = v.stuck = v.rT = 0;
     v.oMax = 99;
     v.oMin = -99;
+    v.man = null;
+    v.tries = 0;
+    if (v.state === 'Parked') vState(v, 'Driving');
   }
   v.lt = TR.t;
+  if (v.man) {
+    if (cd > RAIL_FROM + 4) v.man = null;
+    else {
+      v.sT -= dt;
+      if (v.sT <= 0) {
+        v.sT = 0.12;
+        sense(v, cd);
+      }
+      if (v.man) {
+        manStep(v, dt);
+        lampsHorn(v, K, dt, cd);
+        deckHeight(v, dt);
+        v.y = v.y0;
+        if (cd < 65) {
+          rideRoad(v, X, dt);
+          bodyMotion(v, 0, 0, dt);
+        }
+        return;
+      }
+    }
+  }
   v.sT -= dt;
   if (v.sT <= 0 || v.want < 0) {
     v.sEv = v.sT0 || 0.1;
-    v.sT0 = v.sT = cd < 55 ? 0.085 : cd < 135 ? 0.13 : 0.24;
+    v.sT0 = v.sT = cd < 55 ? 0.085 : cd < 135 ? 0.13 : cd < RAIL_FROM ? 0.17 : 0.24;
     sense(v, cd);
   } else {
     v.gap -= (v.v - v.gv) * dt;
     v.dst -= v.v * dt;
   }
-  /* ---- foot ---- */ let want = v.want;
+  /* ---- foot ---- */ let want = v.want,
+    nd = 0;
+  const v0_ = v.v;
   if (v.gap < 1e8) {
     /* a car's length and a bit at a crawl, half a second and more at speed; inside that he falls back to the other's pace */ const gv =
         v.gv,
-      g0 = K.g0 * (v.stuck > 4 ? 0.45 : 1),
-      hd = Math.max(gv, v.v * 0.5) * K.T,
-      g = v.gap - g0;
+      fix = v.lead === 1 || (v.lead && v.lead.ai !== 'lane'),
+      g0 = fix ? K.g0 + (K.filt ? 0.4 : 1.2) : K.g0 * (v.stuck > 4 ? 0.45 : 1),
+      hd = Math.max(gv, v.v * 0.5) * K.T * (1.35 - 0.35 * TR.grip),
+      g = v.gap - g0,
+      cl = v.v - Math.max(-3, gv);
+    if (cl > 0) nd = (cl * cl) / (2 * Math.max(0.25, v.gap - 0.2));
     want = Math.min(
       want,
-      g <= 0 ? 0 : g < hd ? Math.max(0, gv) * (g / hd) + g * 0.25 : Math.sqrt(Math.max(0, gv * Math.abs(gv)) + 2 * K.b * 0.85 * (g - hd)),
+      g < hd
+        ? gv > 1.2
+          ? Math.max(0, gv + (g - hd) * 0.5)
+          : g <= 0
+            ? 0
+            : Math.max(0, gv) * (g / Math.max(hd, 0.1)) + g * 0.25
+        : Math.sqrt(Math.max(0, gv * Math.abs(gv)) + 2 * K.b * TR.grip * 0.85 * (g - hd)),
     );
   }
-  if (v.dst < 1e8) want = Math.min(want, v.dst < 0.25 ? 0 : Math.sqrt(2 * K.b * 0.8 * v.dst));
+  if (v.dst < 1e8) {
+    nd = Math.max(nd, (v.v * v.v) / (2 * Math.max(0.2, v.dst)));
+    want = Math.min(want, v.dst < 0.25 ? 0 : Math.sqrt(2 * K.b * TR.grip * 0.8 * v.dst));
+  }
   const held = v.hold_ > 0;
   if (held) {
     want = 0;
@@ -2375,21 +3071,15 @@ laneAI = function (v, dt) {
   if (v.stuck > 9 && !held) {
     /* a jam that will not loosen: squeeze past, and if nobody can see, be somewhere else */ if (
       v.stuck > 15 &&
-      (cd > 95 || (cd > 30 && !inView(v))) &&
+      ((cd > 38 && !inView(v)) || (cd > RAIL_FROM && (cd > 225 || !TR.seen(v.x, v.z)))) &&
       !v.keep
     ) {
       v.gone = 1;
       TR.towed++;
       return;
     }
-    if (v.stuck > 14 && (v.nb || v.gap < 1.5)) {
-      v.stuck = 6;
-      v.gh = 2.6;
-      TR.ghosts++;
-    }
   }
-  if (v.gh > 0) want = Math.max(want, 1.8);
-  let ac = want > v.v ? Math.min(K.a, (want - v.v) * 2.2) : Math.max(-8.5, (want - v.v) * 3.8);
+  let ac = want > v.v ? Math.min(K.a, (want - v.v) * 2.2) : Math.max(-Math.max(3.1, Math.min(8.5, nd * 1.25 + 0.6)), (want - v.v) * 3.8);
   if (v.v < 0.05 && want < 0.15) ac = 0;
   v.v = Math.max(0, v.v + ac * dt);
   v.ac = (v.ac || 0) + (ac - (v.ac || 0)) * Math.min(1, 9 * dt);
@@ -2399,8 +3089,12 @@ laneAI = function (v, dt) {
   let na = v.aOff + clamp(v.tOff - v.aOff, -lr, lr);
   if (na > v.oMax) na = Math.max(v.aOff - (v.aOff - lr * 0.5 > v.oMin ? lr * 0.5 : 0), Math.min(na, v.oMax));
   else if (na < v.oMin) na = Math.min(v.aOff + (v.aOff + lr * 0.5 < v.oMax ? lr * 0.5 : 0), Math.max(na, v.oMin));
-  if (cd > 135 && !v.keep) {
-    /* far away he runs on rails */ v.aOff = v.off = na;
+  if (cd > RAIL_FROM && !v.keep) {
+    /* far away he runs on rails, but not into anybody either */ const s0 = v.s,
+      u0 = v.cu,
+      a0 = v.aOff,
+      o0 = v.odo;
+    v.aOff = v.off = na;
     const st = v.v * dt;
     v.odo += st;
     v.nb = null;
@@ -2419,6 +3113,9 @@ laneAI = function (v, dt) {
       turnInto(v, c, true);
       v.rT = 0;
     }
+    let X,
+      Z,
+      Y = v.yaw;
     if (v.rT <= 0) {
       v.rT = v.cu >= 0 ? 0.1 : 0.22;
       wayAt(v, 0, _da);
@@ -2426,19 +3123,35 @@ laneAI = function (v, dt) {
       const dx = _db.x - _da.x,
         dz = _db.z - _da.z,
         l = Math.sqrt(dx * dx + dz * dz) || 1;
-      v.x = _da.x;
-      v.z = _da.z;
+      X = _da.x;
+      Z = _da.z;
       v.dx_ = dx / l;
       v.dz_ = dz / l;
-      v.yaw = Math.atan2(dx, dz);
+      Y = Math.atan2(dx, dz);
       v.lT = 0;
+    } else {
+      X = v.x + v.dx_ * st;
+      Z = v.z + v.dz_ * st;
     }
-    v.vx = v.dx_ * v.v;
-    v.vz = v.dz_ * v.v;
-    v.x += v.vx * dt;
-    v.z += v.vz * dt;
+    if (v.nC && st > 0 && poseHit(v, X, Z, Y, TOUCH_, 1e-5)) {
+      if (v.e === c.e || v.cu >= 0 || u0 < 0) {
+        v.s = s0;
+        v.cu = u0;
+        v.aOff = v.off = a0;
+        v.odo = o0;
+      }
+      v.v = 0;
+      v.rT = 0.1;
+      v.vx = v.vz = 0;
+    } else {
+      v.x = X;
+      v.z = Z;
+      v.yaw = Y;
+      v.vx = v.dx_ * v.v;
+      v.vz = v.dz_ * v.v;
+      v.spin += st / K.wr;
+    }
     v.w = v.steer = v.pitch = v.roll = 0;
-    v.spin += st / K.wr;
     lampsHorn(v, K, dt, cd);
     deckHeight(v, dt);
     v.y = v.y0;
@@ -2448,7 +3161,7 @@ laneAI = function (v, dt) {
   v.aOff = na;
   if (Math.abs(v.aOff - v.off) > 1.2) v.aOff = v.off + 1.2 * Math.sign(v.aOff - v.off);
   const bend = v.cu >= 0,
-    look = (bend ? 1.9 : 2.6) + v.v * (bend ? 0.3 : 0.52) + K.hl * (bend ? 0.55 : 0.75);
+    look = (bend ? 1.25 : 2.6) + v.v * (bend ? 0.22 : 0.52) + K.hl * (bend ? 0.38 : 0.75);
   v.lT = (v.lT || 0) - dt;
   if (v.lT <= 0) {
     v.lT = cd < 70 ? 0 : 0.06;
@@ -2459,14 +3172,6 @@ laneAI = function (v, dt) {
   let nx = Math.sin(v.yaw),
     nz = Math.cos(v.yaw);
   v.nb = null;
-  if (v.gh > 0) v.gh -= dt;
-  else if (cd < 110 && v.nq) {
-    const q = noseIn(v, nx, nz);
-    if (q) {
-      v.nb = q;
-      v.v = Math.min(v.v, Math.max(0, (q.vx || 0) * nx + (q.vz || 0) * nz));
-    }
-  }
   let mv = v.v;
   if (v.rev > 0) {
     v.rev -= dt;
@@ -2481,17 +3186,74 @@ laneAI = function (v, dt) {
     st = clamp(Math.atan2(2 * wb * Math.sin(da), Math.max(2, Math.sqrt(dx * dx + dz * dz))), -K.lock, K.lock);
   v.steer += (st - v.steer) * Math.min(1, (v.v < 2 ? 5 : 9) * dt);
   const w = (mv * Math.tan(v.steer)) / wb;
-  v.yaw += w * dt;
+  let yw = v.yaw + w * dt;
   if ((da > 2 || da < -2) && v.v < 2.2) {
-    /* turning round in a dead end */ v.yaw += Math.sign(da) * dt * 0.8;
+    /* turning round in a dead end */ yw += Math.sign(da) * dt * 0.8;
     v.v = Math.min(v.v, 1.6);
   }
-  if (w) {
-    nx = Math.sin(v.yaw);
-    nz = Math.cos(v.yaw);
+  if (yw !== v.yaw) {
+    nx = Math.sin(yw);
+    nz = Math.cos(yw);
   }
-  v.x += nx * mv * dt;
-  v.z += nz * mv * dt;
+  let xn = v.x + nx * mv * dt,
+    zn = v.z + nz * mv * dt;
+  if (mv > 0.9 && (v.nC || v.tC)) {
+    let d = (mv * mv) / 15 + 0.06,
+      q = poseHit(v, xn + nx * d, zn + nz * d, yw, TOUCH_ + 0.02, 1e-3);
+    if (q && q !== 1) {
+      const a = Math.max(0, (q.vx || 0) * nx + (q.vz || 0) * nz),
+        c = Math.max(0, mv - a);
+      if (a > 0.4) {
+        d = (c * c) / 15 + 0.06;
+        q = poseHit(v, xn + nx * d, zn + nz * d, yw, TOUCH_ + 0.02, 1e-3);
+      }
+    }
+    if (q) {
+      v.v = Math.min(v.v, Math.max(0, v0_ - 8.5 * dt));
+      v.brake = 1;
+    }
+  }
+  if ((v.nC || v.tC) && (mv || w)) {
+    const q = poseHit(v, xn, zn, yw, TOUCH_, 1e-5);
+    let sd_ = false;
+    if (q && q !== 1 && mv > 0.4) {
+      const ex = q.x - v.x,
+        ez = q.z - v.z,
+        C = Math.cos(v.yaw),
+        Q = Math.sin(v.yaw),
+        l = ex * C - ez * Q,
+        y2 = v.yaw - Math.sign(l) * Math.min(0.9 * dt, 0.03);
+      if (Math.abs(l) > (v.S.hw + q.S.hw) * 0.75) {
+        const X = v.x + Math.sin(y2) * mv * dt,
+          Z = v.z + Math.cos(y2) * mv * dt;
+        if (!poseHit(v, X, Z, y2, TOUCH_ * 0.5, 1e-4)) {
+          sd_ = true;
+          yw = y2;
+          xn = X;
+          zn = Z;
+          nx = Math.sin(y2);
+          nz = Math.cos(y2);
+          v.tOff = v.off - Math.sign(l) * 0.12;
+          v.aOff = v.off;
+          v.tT = 0.8;
+        }
+      }
+    }
+    if (q && !sd_) {
+      if (TR.onStop) TR.onStop(v, q);
+      if (q !== 1) v.nb = q;
+      const a = q === 1 ? 0 : Math.max(0, (q.vx || 0) * nx + (q.vz || 0) * nz);
+      v.v = Math.min(v.v, a);
+      mv = 0;
+      yw = v.yaw;
+      xn = v.x;
+      zn = v.z;
+      if (v.rev > 0) v.rev = 0;
+    }
+  }
+  v.yaw = yw;
+  v.x = xn;
+  v.z = zn;
   v.vx = nx * mv;
   v.vz = nz * mv;
   v.w = 0;
@@ -2579,7 +3341,7 @@ function deckHeight(v, dt) {
 }
 /* where next? Somebody who is after you (v.rage, see 14o) takes the street that leads your way */
 function onward(v) {
-  if (!(v.rage > 0)) return nextLane(v.e, v.d);
+  if (!(v.rage > 0)) return nextFor(v, v.e, v.d);
   let b = -9,
     r = null;
   const n = v.d > 0 ? v.e.b : v.e.a;
@@ -2668,18 +3430,22 @@ function hornTemper(v, K, dt) {
 /* ---------- once a second or so: the hour, the weather, how many ---------- */
 function trafficTick(dt) {
   TR.t += dt;
+  if (!TR.rasta) roadThings();
   sigStep(dt);
   TR.tick -= dt;
   const R = TR.road,
-    ob = i => R[i] || (R[i] = { x: 0, z: 0, r: 0, hl: 0 });
+    ob = i => R[i] || (R[i] = { x: 0, z: 0, r: 0, hl: 0, vx: 0, vz: 0 });
   let n = 0;
   for (const p of PEDS)
     if (p.st !== 'sit' && (p.cross || !p.onWalk) && !p.inV && Math.abs(p.x - camera.position.x) + Math.abs(p.z - camera.position.z) < 280) {
-      const o = ob(n++);
+      const o = ob(n++),
+        w = p.st === 'walk' || p.st === 'run' ? Math.min(3, p.sp || 0) : 0;
       o.x = p.x;
       o.z = p.z;
       o.r = p.st === 'down' ? 0.7 : 0.36;
       o.hl = 0.4;
+      o.vx = Math.sin(p.yaw) * w;
+      o.vz = Math.cos(p.yaw) * w;
     }
   for (const a of ANM.fixed)
     if (a.road) {
@@ -2688,6 +3454,7 @@ function trafficTick(dt) {
       o.z = a.z;
       o.r = 0.62;
       o.hl = 1.15;
+      o.vx = o.vz = 0;
     }
   for (const a of TR.extra) {
     const o = ob(n++);
@@ -2695,7 +3462,33 @@ function trafficTick(dt) {
     o.z = a.z;
     o.r = a.r;
     o.hl = a.hl;
+    o.vx = o.vz = 0;
   }
+  /* a police roadblock: every barrier, and the spikes in the gap. Nobody but you would drive over those */ if (
+    typeof LAWGEAR !== 'undefined' &&
+    LAWGEAR.rb
+  )
+    for (const B of LAWGEAR.rb) {
+      if (Math.abs(B.x - camera.position.x) + Math.abs(B.z - camera.position.z) > 330) continue;
+      for (const b of B.bars)
+        if (b.on && !b.dyn) {
+          const o = ob(n++);
+          o.x = b.x;
+          o.z = b.z;
+          o.r = 0.95;
+          o.hl = 0.3;
+          o.vx = o.vz = 0;
+        }
+      if (B.sp && B.sp.on)
+        for (const u of [-0.95, 0.95]) {
+          const o = ob(n++);
+          o.x = B.sp.x + B.sp.c * u;
+          o.z = B.sp.z - B.sp.s * u;
+          o.r = 0.85;
+          o.hl = 0.3;
+          o.vx = o.vz = 0;
+        }
+    }
   TR.roadN = n;
   if (TR.tick <= 0) {
     TR.tick = 0.8;
@@ -2710,6 +3503,11 @@ function trafficWant() {
     rain = WX.rain;
   TR.hour = DAY.h;
   TR.pace = 1 - 0.16 * rain;
+  {
+    const w = GU.uWet ? sat(GU.uWet.value) : rain;
+    TR.grip = 1 - 0.28 * Math.max(w, rain);
+  }
+  for (const [k, t] of TR.shut) if (t < TR.t) TR.shut.delete(k);
   TR.dens = flowAt(TR.hour) * [0.45, 0.72, 1, 1.22][lv] * (1 + 0.12 * rain);
   for (const k in liveOf) liveOf[k] = 0;
   let w = 0,

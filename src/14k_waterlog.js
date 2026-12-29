@@ -11,7 +11,7 @@ function floodBuild() {
     vp: 'attribute float aLow; uniform float uFl; varying float vDp;',
     vb: 'vDp=uFl*aLow-.012; transformed.y=max(vDp,-.3)+.006;',
     fp: GLSL_WET + 'varying float vDp;',
-    map: 'if(vDp<.002) discard; vec2 gp=vWPos.xz; float silt=texture2D(uNoise,gp/19.+uTime*.0016).g*.55+texture2D(uNoise,gp/5.3-uTime*.003).r*.45; diffuseColor.rgb=mix(vec3(.105,.082,.052),vec3(.058,.047,.032),smoothstep(.02,.24,vDp))*(.75+.5*silt); /* scum and litter lines gather at the edge */ float ed=smoothstep(.030,.010,vDp)*smoothstep(.45,.62,silt); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.18,.14),ed*.6); diffuseColor.a=smoothstep(.002,.05,vDp)*.94;',
+    map: 'if(vDp<.002) discard; vec2 gp=vWPos.xz; float silt=texture2D(uNoise,gp/19.+uTime*.0016).g*.55+texture2D(uNoise,gp/5.3-uTime*.003).r*.45; diffuseColor.rgb=mix(vec3(.105,.082,.052),vec3(.058,.047,.032),smoothstep(.02,.24,vDp))*(.75+.5*silt); /* scum and litter lines gather at the edge */ float ed=(1.-smoothstep(.010,.030,vDp))*smoothstep(.45,.62,silt); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.20,.18,.14),ed*.6); diffuseColor.a=smoothstep(.002,.05,vDp)*.94;',
     rough: 'roughnessFactor=.07+.25*ed;',
     norm: 'float fd=1./(1.+length(vViewPosition)*.02); vec2 wv=((texture2D(uWaterN,gp/2.9+uTime*vec2(.021,.014)).xy+texture2D(uWaterN,gp/1.6-uTime*vec2(.018,.026)).xy)-1.)*.085*fd; if(uRain>.01&&fd>.3) wv+=ripples(gp)*.17*uRain; vec3 Nw=normalize(vec3(wv.x,1.,wv.y)); normal=normalize((viewMatrix*vec4(Nw,0.)).xyz);',
     env: 'float mk=uReflOn; if(mk>.01){ vec3 pr=mirror(mirrorUV(vWPos,Nw,.07),.09); radiance=mix(radiance,pr*1.1,mk); }',
