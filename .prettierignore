@@ -1,0 +1,10 @@
+# written by scripts or kept as a table by hand
+src/03a_fonts.js
+src/12d_craftdata.js
+src/00b_raildata.js
+src/config.js
+src/index.tpl.html
+build/
+map/
+*.json
+*.md

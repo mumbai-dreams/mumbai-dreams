@@ -1,0 +1,10 @@
+* text=auto eol=lf
+build/people.json -diff linguist-generated
+build/veh.json -diff linguist-generated
+build/animals.json -diff linguist-generated
+build/posters.html -diff linguist-generated
+build/fonts.css -diff linguist-generated
+build/three.bundle.js -diff linguist-vendored
+src/12d_craftdata.js -diff linguist-generated
+src/03a_fonts.js -diff linguist-generated
+map/*.json -diff linguist-generated

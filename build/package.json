@@ -1,0 +1,21 @@
+{
+  "name": "mumbai-dreams-tools",
+  "private": true,
+  "license": "MIT",
+  "description": "Tools that build and test Mumbai Dreams",
+  "scripts": {
+    "build": "python3 build.py ../index.html",
+    "check": "bash chk.sh",
+    "test": "cd .. && LITE=1 ONLY=m1,m2,foot,police,save node build/sim.js build/reg.js"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/khand": "^6.0.0",
+    "@fontsource/yatra-one": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  },
+  "optionalDependencies": {
+    "playwright": "^1.50.0"
+  }
+}
