@@ -1,0 +1,37 @@
+name: Idea
+description: Something new for the game, small or big.
+labels: ['idea']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Short answers are enough. Please have a look at [what fits into the game](https://github.com/mumbai-dreams/mumbai-dreams/blob/main/CONTRIBUTING.md#what-fits-into-the-game) first: own work only, no real brands or people, no community shown as criminal.
+  - type: textarea
+    id: player
+    attributes:
+      label: What does the player see or do?
+      placeholder: A knife grinder with his bicycle comes through the lanes in the morning. You can hear him from far off and have a knife sharpened for ten rupees.
+    validations:
+      required: true
+  - type: textarea
+    id: smallest
+    attributes:
+      label: What is the smallest version that is already worth having?
+      placeholder: The man, the bicycle and his call. No sparks yet, nothing to buy.
+    validations:
+      required: true
+  - type: textarea
+    id: real
+    attributes:
+      label: What is it like in the real city?
+      description: Where can one see it? Your own photos are welcome (please none with recognizable faces).
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who builds it?
+      options:
+        - I do
+        - I do, if somebody helps me with a part
+        - I can give advice and test, but not build it
+    validations:
+      required: true

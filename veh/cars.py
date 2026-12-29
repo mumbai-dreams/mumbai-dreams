@@ -698,17 +698,20 @@ def car(p):
 
 
 def garl(md, x, y, z, r, i):
-    """one marigold of a garland"""
-    md.add(
-        lathe(
-            [(0, -r), (r * 0.85, -r * 0.55), (r, r * 0.2), (r * 0.5, r * 0.8), (0, r * 0.7)],
-            6,
-            T(x, y, z) @ rot('Y', i * 1.7) @ rot('X', i * 0.9),
-            uv=strip('mariO' if i % 3 else 'mariY', 0.05),
-        ),
-        Mat((1, 1, 1), 0.85, t='trim', g=0),
-        60,
+    """one marigold of a garland: a ruffled ball, seen from half a metre away through the windscreen"""
+    q = lathe(
+        [(0, -r * 0.94), (r * 0.66, -r * 0.78), (r * 1.02, -r * 0.10), (r * 0.84, r * 0.48), (r * 0.40, r * 0.82), (0, r * 0.70)],
+        10,
+        None,
+        uv=strip('mariO' if i % 3 else 'mariY', 0.05),
     )
+    for v in q.verts:
+        a = math.atan2(v.co.y, v.co.x)
+        if v.co.x**2 + v.co.y**2 > 1e-9:
+            k = 1 + 0.075 * math.cos(a * 5 + (1.6 if v.co.z > 0 else 0))
+            v.co.x *= k
+            v.co.y *= k
+    md.add(xf(q, T(x, y, z) @ rot('Y', i * 1.7) @ rot('X', i * 0.9)), Mat((1, 1, 1), 0.85, t='trim', g=0), 180)
 
 
 PIC = Mat((1, 1, 1), 0.35, t='dash', k=3, g=0)

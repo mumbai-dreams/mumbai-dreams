@@ -1,0 +1,18 @@
+[
+  { "name": "good first issue", "color": "7057ff", "description": "Small, clear and complete. A good way in" },
+  { "name": "help wanted", "color": "008672", "description": "We would love somebody to take this" },
+  { "name": "no programming", "color": "f9a825", "description": "Needs eyes, ears, a language or a neighbourhood, but no code" },
+  { "name": "fault", "color": "d73a4a", "description": "Something is broken" },
+  { "name": "idea", "color": "a2eeef", "description": "Something new for the game" },
+  { "name": "code", "color": "1d76db", "description": "JavaScript, shaders or Python" },
+  { "name": "3d", "color": "b85c00", "description": "Models and buildings" },
+  { "name": "art", "color": "e99695", "description": "Textures, signs, colours, posters" },
+  { "name": "animation", "color": "c2e0c6", "description": "How people, animals and things move" },
+  { "name": "sound", "color": "5319e7", "description": "Sounds, voices, music" },
+  { "name": "story", "color": "fbca04", "description": "Talk, missions, scenes" },
+  { "name": "translation", "color": "0e8a16", "description": "Hindi, Marathi and every other language" },
+  { "name": "map", "color": "006b75", "description": "Streets, places, neighbourhoods" },
+  { "name": "testing", "color": "bfd4f2", "description": "Trying the game and telling what happens" },
+  { "name": "speed", "color": "d4c5f9", "description": "Faster pictures, faster loading, less memory" },
+  { "name": "documentation", "color": "0075ca", "description": "Texts about the project" }
+]

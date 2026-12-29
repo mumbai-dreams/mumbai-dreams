@@ -36,6 +36,8 @@ TX = [
     'beads',
     'crack',
     'decalC',
+    'decalD',
+    'decalE',
 ]  # layers of the game's vehicle texture array, drawn in src/04c_vehicle_tex.js
 
 
@@ -106,6 +108,7 @@ class Model:
         s.parts = []
         s.glass = []
         s.grime = None
+        s.lin = None
         s.cur = 0  # cur: loose part being built, 1/2 bumpers 3 bonnet 4 boot 5/6 mirrors 7 roof sign 8/9 plates 11 hubcap 12/13 front doors
 
     def add(
@@ -151,6 +154,14 @@ def box(x0, y0, z0, x1, y1, z1, b=0.01, seg=2, taper=None):
             clamp_overlap=True,
         )
     return bm
+
+
+def pod(s, xa, xb, ya, yb, za, zb, r=0.04):
+    """the box over a wheel as one sees it from inside a bus. No wall towards the street and no bottom, or it would hide the wheel"""
+    b = box(min(s * xa, s * xb), ya, za, max(s * xa, s * xb), yb, zb, r, 1)
+    b.normal_update()
+    bmesh.ops.delete(b, geom=[f for f in b.faces if f.normal.x * s > 0.3 or f.normal.y < -0.3], context='FACES')
+    return b
 
 
 def strip(name, l=0.1, n=1):  # one band of the trim layer: repeats every l metres along the shape, n times across it
@@ -477,6 +488,29 @@ def take(bm, faces, delete=True):
     return o
 
 
+def join(L):
+    """several pieces of skin sewn together again, normals kept: the lining of a wall needs the panels that were cut out for lettering and stripes"""
+    o = new()
+    lo = o.verts.layers.float_vector.new('N')
+    for bm in L:
+        l = bm.verts.layers.float_vector.get('N')
+        mp = {}
+        for f in bm.faces:
+            vs = []
+            for v in f.verts:
+                if v not in mp:
+                    w = o.verts.new(v.co)
+                    w[lo] = v[l] if l else v.normal
+                    mp[v] = w
+                vs.append(mp[v])
+            try:
+                o.faces.new(vs)
+            except ValueError:
+                pass
+    bmesh.ops.remove_doubles(o, verts=o.verts[:], dist=0.0006)
+    return o
+
+
 def push(bm, d):
     l = bm.verts.layers.float_vector['N']
     for v in bm.verts:
@@ -501,20 +535,30 @@ def gapline(md, bm, poly, ax, sel, w=0.0055, d=0.007):
     md.add(push(take(bm, ring), -d), GAP, 180, 'N')
 
 
-def window(md, bm, poly, ax, sel, frame=TRIM, fw=0.016, depth=0.012, glass='g_side', r=0.03, flip=0):
+def window(md, bm, poly, ax, sel, frame=TRIM, fw=0.016, depth=0.012, glass='g_side', r=0.03, flip=0, flush=0):
     P = rnd(poly, r) if r else poly
     f = carve(bm, P, ax, sel)
     g = take(bm, f)
     q = take(g, [x for x in g.faces], False)
+    if md.lin is not None:
+        take(md.lin, carve(md.lin, P, ax, sel))
     # rubber or chrome surround: the ring between the opening and its inset, raised a touch
     ins = carve(g, rnd(inset(poly, fw), max(0.006, r - fw)) if r else inset(poly, fw), ax, lambda f: True)
     s = set(ins)
     ring = take(g, [x for x in g.faces if x not in s], False)
-    push(ring, 0.004)
-    rim(ring, 0.018)
-    md.add(ring, frame, 50, None)
+    if md.lin is not None:
+        k_ = take(ring, ring.faces[:], False)
+        push(k_, -0.036)
+        bmesh.ops.reverse_faces(k_, faces=k_.faces[:])
+        md.add(k_, frame, 50, None)
+    if flush:
+        pass  # glued in: no frame outside
+    else:
+        push(ring, 0.004)
+        rim(ring, 0.018 if md.lin is None else 0.040)
+        md.add(ring, frame, 50, None)
     if glass:
-        gl = take(g, [x for x in ins if x.is_valid], False)
+        gl = take(g, [x for x in (g.faces if flush else ins) if x.is_valid], False)
         push(gl, -depth)
         md.add(gl, GLASS, 180, 'N', paneuv(poly, ax, glass, flip))
     return q
@@ -594,6 +638,15 @@ def face(md, name, M_, w, h, mat):
     md.add(quad(M_, w, h), mat, 180, None, planuv(name, M_.translation, r, u, w, h))
 
 
+CUTS = {}  # skin -> (skin, panels cut out of it for lettering and stripes): its lining must not have holes there
+
+
+def cut_(bm, q):
+    if q.faces:
+        CUTS.setdefault(id(bm), (bm, []))[1].append(take(q, q.faces[:], False))
+    return q
+
+
 def decal(md, bm, name, ax, s, c, w, h, mat, sel, lift=0, round_=False, tilt=0):
     """hand-painted lettering cut into the skin itself, so it lies exactly on the panel. c = centre in the plane seen along ax"""
     P = (
@@ -605,6 +658,7 @@ def decal(md, bm, name, ax, s, c, w, h, mat, sel, lift=0, round_=False, tilt=0):
     if not q.faces:
         print('decal missed', name)
         return
+    cut_(bm, q)
     if lift:
         push(q, lift)
     o = {'x': (0, c[1], c[0]), 'z': (c[0], c[1], 0)}[ax]
@@ -723,6 +777,8 @@ def out(md, ao=True, name=''):
                     h += c * 0.55 * min(1, -d.y * 1.6) * max(0, 1 - p.y / 0.95)  # the road darkens the underside
             a[k] = 1 - h / w
         A = np.clip(a[inv], 0.04, 1).astype(np.float32)
+        mn = np.array([getattr(m, 'amin', 0.0) for m in MT], np.float32)
+        A = np.maximum(A, mn)  # amin: lit by a lamp of its own, or seen when a door opens
     G = np.zeros((len(P), 2), np.float32)
     if md.grime is not None:
         mu, ru = md.grime(P.astype(np.float64), N.astype(np.float64))
@@ -742,15 +798,47 @@ def out(md, ao=True, name=''):
     )  # gq: pane number, from 1
 
 
+def thinner(bm, ratio):
+    me = bpy.data.meshes.new('t')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('t', me)
+    bpy.context.scene.collection.objects.link(o)
+    s = o.modifiers.new('d', 'DECIMATE')
+    s.decimate_type = 'COLLAPSE'
+    s.ratio = ratio
+    m2 = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    b = bmesh.new()
+    b.from_mesh(m2)
+    bpy.data.objects.remove(o)
+    return b
+
+
 def lining(bm, d, mat, md, thin=0):
     """inner skin, so open shells look solid from inside. thin: merge faces that differ by less than so many degrees"""
     if not bm.faces:
         return
+    if id(bm) in CUTS:
+        bm = join([bm] + CUTS[id(bm)][1])
     c = take(bm, bm.faces[:], False)
-    if thin:
+    if thin:  # merging flat parts loses walls that have windows in them: then thin the mesh by collapsing edges instead
         c.normal_update()
+        a0 = sum(f.calc_area() for f in c.faces)
         bmesh.ops.dissolve_limit(c, angle_limit=math.radians(thin), verts=c.verts[:], edges=c.edges[:], use_dissolve_boundaries=False)
         bmesh.ops.triangulate(c, faces=c.faces[:])
+        a1 = sum(f.calc_area() for f in c.faces)
+        if a1 < 0.985 * a0:
+            n0 = len(c.faces)
+            c.free()
+            c = take(bm, bm.faces[:], False)
+            bmesh.ops.triangulate(c, faces=c.faces[:])
+            n1 = len(c.faces)
+            c = thinner(c, max(0.12, min(0.5, 700 / n1)))
+            print(
+                'lining: walls were lost by merging (%.0f%% left), collapsed instead: %d -> %d triangles'
+                % (a1 / a0 * 100, n1, len(c.faces)),
+                flush=True,
+            )
     push(c, -d)
     l = c.verts.layers.float_vector['N']
     for v in c.verts:

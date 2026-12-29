@@ -1,0 +1,64 @@
+name: Something is broken
+description: The game stops, looks wrong, stutters, or does something silly.
+labels: ['fault']
+body:
+  - type: markdown
+    attributes:
+      value: Thank you. A picture and the steps help most. English, हिन्दी or मराठी, as you like.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: I got off the bus at Churchgate and fell through the road.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: What did you do just before? Does it happen every time?
+      placeholder: |
+        1. New game, walked to the bus stop at ...
+        2. Got on the red double-decker ...
+        3. Pressed F at the next stop
+    validations:
+      required: true
+  - type: textarea
+    id: picture
+    attributes:
+      label: Picture or short video
+      description: Drag the file into this box. If a red bar shows in the game, please copy its text too.
+  - type: input
+    id: computer
+    attributes:
+      label: Your computer
+      description: System, processor, graphics card, screen size
+      placeholder: Windows 11, i5, GTX 1650, 1920 x 1080
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 143
+    validations:
+      required: true
+  - type: dropdown
+    id: quality
+    attributes:
+      label: Quality level (Settings, Graphics, Preset)
+      options: [I don't know, Low, Medium, High, Ultra]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Which version?
+      description: The date of your download, or the first letters of the last commit
+      placeholder: 29 December 2026
+  - type: textarea
+    id: console
+    attributes:
+      label: Red lines from the console
+      description: If the page stays black or stops while loading, press F12, open "Console" and copy the red lines.
+      render: text

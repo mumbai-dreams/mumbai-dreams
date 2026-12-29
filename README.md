@@ -6,6 +6,8 @@
 
 Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in the browser, needs no installation and no internet, and everybody may help to build it.
 
+<!-- when the page works: **[Play now in your browser](https://mumbai-dreams.github.io/mumbai-dreams/)** (Chrome or Edge on a computer with a graphics card) -->
+
 [What you can do](#what-you-can-do-in-the-city-today) · [Play and build](#play-and-build-it-in-three-commands) · [What is weak](#what-is-good-and-what-is-still-weak) · [**Join in**](#lets-make-a-game-together-for-india) · [First tasks](docs/FIRST_TASKS.md) · [Contributing](CONTRIBUTING.md)
 
 ## What you can do in the city today
@@ -16,7 +18,7 @@ Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in th
 - **Play** a story in missions, side jobs such as the tiffin round or ambulance duty, street races, and win back six corners of the city from six invented crews.
 - **Watch** a whole day go by in less than an hour: rush hour, sunset over the Sea Link, monsoon rain, flooded lanes, lamps at night. In English, Hindi and Marathi.
 
-The story: Arjun Rathod, a mechanic, comes home to Mumbai after five years. He finds a garage in debt and his father's ledger.
+**The story:** Arjun Rathod, a mechanic, comes home to Mumbai after five years and finds a garage in debt and his father's ledger. This story is being built right now. What you can play today is an earlier version, in which Arjun drives a taxi and stands up to the crews.
 
 | | |
 |---|---|

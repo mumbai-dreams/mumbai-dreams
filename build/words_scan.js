@@ -1,8 +1,8 @@
 /* words_scan.js [files…] : every piece of text in the source that a player might read and that the dictionary does not know yet. Templates are shown with {expression}. Development only.
-   node build/words_scan.js 18d_wares.js 18e_panel.js      ALL=1 shows the known ones too */
+   node --expose-internals build/words_scan.js 18d_wares.js 18e_panel.js      ALL=1 shows the known ones too */
 const fs = require('fs'),
   path = require('path'),
-  acorn = require('/opt/node-tools/node_modules/acorn'),
+  acorn = require('internal/deps/acorn/acorn/dist/acorn'), // comes with Node, hence --expose-internals
   S = path.join(__dirname, '../src');
 const dict = new Set(),
   pats = [];

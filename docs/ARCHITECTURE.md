@@ -1,0 +1,103 @@
+# How the game fits together
+
+One page to find your way. Every file in `src/` begins with a comment that says what it does and which of its names other files may use: read that first.
+
+## One script, in name order
+
+`build/build.py` joins all files `src/NN_name.js` in name order into one script and puts it into `src/index.tpl.html`, together with Three.js, the map, the models and the fonts. The result is one HTML file. With `SPLIT=1` the models lie beside the page in `assets/`; the version on GitHub Pages is built that way.
+
+So all files share one scope. Functions can be used before the file that holds them, `const` and `let` cannot: code that runs while the script is read may only use what stands in earlier files. Put everything else into `HOOK.load`.
+
+| Files | What is in them | Good starting points |
+|---|---|---|
+| `00` | helpers, the unpacked map (`MAP`), the places to plug in (`HOOK`), big data (`asset`) | `00_core.js` |
+| `01` to `03` | pictures painted by code: walls, cloth, goods, fonts, signs, names and boards of the shops | `01_textures.js`, `03b_trades.js` |
+| `04`, `05` | the renderer: shared shader code (`patch`), sea, wet ground, mirror, light, hours of the day, clouds | `04_render.js`, `05c_daycycle.js` |
+| `06` to `08` | the builder for all solid things (`GB`), roads, blocks, houses, which shop is where, lamps | `06_builder.js`, `07_city.js` |
+| `09` | landmarks, stations, one invented tower | `09_landmarks.js` |
+| `10`, `11` | what is built only near the player: balconies, washing, shop fronts, shop rooms, stalls, roofs, trees, street furniture | `10c_stream.js`, `11d_streetplan.js` |
+| `12` | vehicles: measures, materials, damage; helicopters and boats | `12_vehicles.js` |
+| `13` | people: bodies, movement, clothes, who carries what; festival models | `13b_humans.js`, `13d_roles.js` |
+| `14` | what moves by itself: traffic, crowds, what people notice and remember, animals, boats, trains, metro, festivals | `14h_traffic.js`, `14c_crowd.js` |
+| `15` | the player: walking, climbing, swimming, fighting, doors, rides, camera, controller | `15e_moves.js`, `15b_pad.js` |
+| `16` | rain, water, smoke, fire, going under the ground | `16g_water.js` |
+| `17` | sound: the mixer, the workshop that computes every sound, engines, radio, the city around you | `17_audio.js`, `17c_places.js` |
+| `18` | play: missions and scenes, money, shops, jobs, garage, home, food, clothes | `18_game.js`, `18g_shops.js` |
+| `19` | screens and words: money and map on the screen, phone, talk, police, settings, saved games, translations | `19_hud.js`, `19p_words.js` |
+| `20` | loading (`boot`) and the main loop (`frame`) | `20_main.js` |
+
+The numbers are only an order, not a wall: police and talk stand in `19` because they need nearly everything before them.
+
+## One picture
+
+```mermaid
+flowchart TD
+  L["loop: time since the last picture, at most 0.1 s"] --> F["frame(dt)"]
+  F --> IN["pollPad, readInput: controller, keys, mouse"]
+  IN --> S
+  subgraph S["simulate, in steps of at most 0.034 s"]
+    direction TB
+    P["the player drives or walks"] --> V["vehicles: laneAI, chaseAI ..."]
+    V --> M["people: pedAI, or a brain of their own"]
+    M --> G["police, corners, fares, race, story"]
+    G --> A["what the E key offers: findAction, HOOK.act"]
+    A --> H["HOOK.sim"]
+  end
+  S --> C["updateCamera"]
+  C --> W["round the player: populate, streamDetail, updateScatter"]
+  W --> D["drawWorld: vehicles, people, animals, things, HOOK.draw"]
+  D --> X["weather, sea, smoke, birds, boats, trains"]
+  X --> T["sound, UI.tick"]
+  T --> R
+  subgraph R["renderFrame"]
+    direction TB
+    R1["clouds, roof map for the rain"] --> R2["mirror picture for puddles, light round the player"]
+    R2 --> R3["the city with its shadows"]
+    R3 --> R4["dark corners (High, Ultra), glow of the lamps, film look"]
+  end
+  R --> Q["autoQuality: too slow? smaller picture first, then a lower preset"]
+```
+
+In the pause menu and on the map only the menu runs, the city stands still.
+
+## The important objects
+
+| Name | What it is |
+|---|---|
+| `PL` | the player: `x`, `y`, `z`, `yaw`, `hp` (health), `st` (stamina), `money`, `on` (the vehicle he sits in, or null) |
+| `CAM`, `IN`, `KEY`, `MOUSE` | camera, input of this picture, raw keys, mouse |
+| `VEHS`, `newVeh(type, x, z, yaw, options)` | all vehicles near the player |
+| `PEDS`, `newPerson(random, kind, x, y, z, yaw)` | all people near the player |
+| `MAP`, `LMK`, `PLACES` | the map, the landmarks, the names of the quarters |
+| `GAME`, `STORY`, `WANTED` | state of the game, the missions, the police |
+| `UI` | `UI.toast`, `UI.hint`, `UI.banner`, `UI.setRoute` |
+| `SND` | all sounds: `SND.coins()`, `SND.shot(name, options)`, `SND.announce(...)` |
+| `Q` | quality: `Q.level` 0 Low, 1 Medium, 2 High, 3 Ultra |
+| `DAY`, `WX`, `WIND` | hour, weather, wind |
+| `MAT`, `GU` | shared materials, values all shaders read |
+
+Only what is near the player exists. Vehicles, people and details are made when he comes closer and given back when he leaves. Nothing may be counted on to be there three streets away.
+
+## Rules that keep it fast and alive
+
+- **No work for the whole city in every picture.** Search the neighbourhood (`gridVehicles`, `Grid`), or spread the work over many pictures.
+- **Many things, one draw call.** Things of the same kind are drawn as instances, a finished street cell is one mesh.
+- **Loading blocks everybody.** Keep `HOOK.load` short. Settings, Graphics shows what every step of loading took.
+- **Chance comes from `rng()`** when it changes the play, and from `fxr()` when it only changes the looks. Then `?seed=7` behind the address repeats a run.
+- **Shaders:** some graphics cards turn one broken number into a black city. No `pow` of a value that can be negative, no `normalize` of a vector that can be zero, no division by something that can be zero, no `smoothstep` with equal edges.
+- **Saved games:** add your data under `HOOK.save.yourName = { get, set }`. `set` must bear old and missing data. Forget everything of the old game when another one is loaded: `(HOOK.reset = HOOK.reset || []).push(() => { ... })`.
+
+## Handy while you work
+
+Open the console of the browser (`F12`) in the running game:
+
+```js
+game.state                     // where the player is, money, mission, traffic
+setHour(19.2)                  // evening
+PL.x = 905; PL.z = 1385;       // to the Gateway of India (on foot)
+newItem('coco', PL.x, 2, PL.z) // a coconut falls from the sky
+```
+
+Behind the address: `?seed=7` repeats the same evening, `?scene=figures` puts all kinds of people, vehicles and animals side by side, `?render=cheap` draws without shadows, reflections and glow.
+
+Deeper knowledge about single parts (what makes rain look wet, how a lane is found between parked cars, why a face looks dead) is in the guides under `.claude/skills/`.

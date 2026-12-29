@@ -102,8 +102,17 @@ def core(md, st, k=0.93, d=0.012):
     loft2(md, [(z * 0.985, yb + d, yt - d, a * k, b * k, c * k) for z, yb, yt, a, b, c in st], DARK.but(g=0), 1)
 
 
+def thick(md, q, d, mat):
+    """the cut edges of a door leaf: a border as deep as the leaf is thick"""
+    e = take(q, q.faces[:], False)
+    old = e.faces[:]
+    rim(e, d)
+    bmesh.ops.delete(e, geom=[f for f in old if f.is_valid], context='FACES_ONLY')
+    md.add(e, mat, 30, None)
+
+
 def band(md, bm, ax, sel, x0, x1, y0, y1, mat):
-    q = take(bm, carve(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], ax, sel))
+    q = cut_(bm, take(bm, carve(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], ax, sel)))
     if q.faces:
         md.add(q, mat, 180, 'N')
 
@@ -600,6 +609,8 @@ def dbox(kind=0):
 
 
 FROST = Mat('#dfe7e8', 0.38, t='plain', g=0.5)
+WALL = Mat('#cfd3d2', 0.7, t='panel', g=0)
+WALL.amin = 0.45
 
 
 def ambulance():
@@ -634,7 +645,6 @@ def ambulance():
     B = keepN(dens(subd(B, 1), 0.16, 2))
     px, pz = probe(B)
     S = lambda s: side(s, 0.5)
-    D_ = {}
     window(md, B, [(-0.80, 1.275), (0.80, 1.275), (0.745, 1.90), (-0.745, 1.90)], 'z', front(1.3), TRIM, 0.024, glass='g_car')
     for s in (1, -1):
         window(md, B, [(1.90, 1.265), (1.62, 1.84), (0.92, 1.84), (0.92, 1.265)], 'x', S(s), TRIM, 0.020)
@@ -665,6 +675,10 @@ def ambulance():
             q = window(md, B, P, 'x', S(s), TRIM, 0.022, glass=None)
             push(q, -0.010)
             md.add(q, FROST, 180, 'N')
+            g = take(q, q.faces[:], False)
+            push(g, -0.014)
+            bmesh.ops.reverse_faces(g, faces=g.faces[:])
+            md.add(g, FROST.but(amin=0.55), 180, None)
         decal(md, B, 'amb_side', 'x', s, (-0.92, 1.005), 2.60, 0.406, PAINT, S(s))
         band(md, B, 'x', S(s), -2.50, 2.50, 0.655, 0.775, OR)
         band(md, B, 'x', S(s), -2.50, 2.50, 0.790, 0.812, NV)
@@ -718,14 +732,60 @@ def ambulance():
             ),
             TRIM,
         )
-        # rear doors
-        P = [(s * 0.012, 0.50), (s * 0.80, 0.50), (s * 0.80, 2.03), (s * 0.012, 2.03)]
-        gapline(md, B, P, 'z', rear(-2.0))
-        q = window(
-            md, B, [(s * 0.12, 1.30), (s * 0.70, 1.30), (s * 0.70, 1.84), (s * 0.12, 1.84)], 'z', rear(-2.0), TRIM, 0.022, glass=None
+        # rear doors: two leaves hung on their outer edges
+        R2 = rear(-2.0)
+        K = lambda x0, x1: [(x0, 0.5058), (x1, 0.5058), (x1, 2.0242), (x0, 2.0242)]
+        if s > 0:
+            gapline(md, B, [(-0.80, 0.50), (0.80, 0.50), (0.80, 2.03), (-0.80, 2.03)], 'z', R2)
+            take(B, carve(B, K(-0.0016, 0.0016), 'z', R2))
+            md.add(
+                tube(
+                    rnd3(
+                        [(x, y, pz(x, y, -1) + 0.010) for x, y in ((-0.803, 0.505), (0.803, 0.505), (0.803, 2.032), (-0.803, 2.032))], 0.03
+                    ),
+                    0.013,
+                    8,
+                    True,
+                ),
+                TRIM,
+            )  # the seal round the opening
+        q = take(B, carve(B, K(s * 0.0016, s * 0.7942), 'z', R2))
+        md.cur = 15
+        g = window(md, q, [(s * 0.12, 1.30), (s * 0.70, 1.30), (s * 0.70, 1.84), (s * 0.12, 1.84)], 'z', R2, TRIM, 0.022, glass=None)
+        push(g, -0.010)
+        md.add(g, FROST, 180, 'N')
+        g = take(g, g.faces[:], False)
+        push(g, -0.012)
+        bmesh.ops.reverse_faces(g, faces=g.faces[:])
+        md.add(g, FROST, 180, None)
+        lining(q, 0.030, WALL, md)
+        thick(md, q, 0.030, TRIM)
+        decal(md, q, 'amb_rear', 'z', -1, (0, 1.115), 1.02, 0.255, PAINT, R2)
+        band(md, q, 'z', R2, -0.76, 0.76, 0.655, 0.775, OR)
+        md.add(q, PAINT, 180, 'N')
+        if s > 0:
+            x = 0.055
+            md.add(
+                tube(
+                    spline(
+                        [
+                            (x, 0.98, pz(x, 0.98, -1) - 0.002),
+                            (x, 1.00, pz(x, 1.0, -1) - 0.030),
+                            (x, 1.12, pz(x, 1.12, -1) - 0.030),
+                            (x, 1.14, pz(x, 1.14, -1) - 0.002),
+                        ],
+                        4,
+                    ),
+                    0.009,
+                    8,
+                ),
+                TRIM,
+            )
+        md.add(
+            box(s * 0.40 - 0.22, 0.95, pz(s * 0.4, 1.0, -1) + 0.030, s * 0.40 + 0.22, 1.01, pz(s * 0.4, 1.0, -1) + 0.055, 0.008, 1),
+            Mat('#e8c020', 0.5, g=0),
         )
-        push(q, -0.010)
-        md.add(q, FROST, 180, 'N')
+        md.cur = 0
         for y in (0.72, 1.15, 1.95):
             md.add(
                 tube([(s * 0.835, y - 0.035, pz(s * 0.80, y, -1) - 0.012), (s * 0.835, y + 0.035, pz(s * 0.80, y, -1) - 0.012)], 0.011, 8),
@@ -766,11 +826,8 @@ def ambulance():
         y = 0.745 + i * 0.055
         md.add(tube([(x, y, pz(x, y, 1) - 0.010) for x in [-0.47 + 0.094 * k for k in range(11)]], 0.0115, 8), CHR if i == 1 else TRIM)
     decal(md, B, 'amb_front', 'z', 1, (0, 1.035), 0.96, 0.144, PAINT, front(1.6))
-    decal(md, B, 'nm_van', 'z', -1, (-0.55, 1.235), 0.24, 0.030, PAINT, rear(-2.0))
-    decal(md, B, 'amb_rear', 'z', -1, (0, 1.115), 1.02, 0.255, PAINT, rear(-2.0))
     decal(md, B, 'amb_side', 'z', -1, (0, 2.150), 1.30, 0.203, PAINT, rear(-2.0))
-    band(md, B, 'z', rear(-2.0), -0.76, 0.76, 0.655, 0.775, OR)
-    lining(B, 0.014, Mat('#cfd3d2', 0.7, g=0), md, 12)
+    lining(B, 0.014, WALL, md, 12)
     md.add(B, PAINT, 180, 'N')
     for s, n in ((1, 1), (-1, 2)):
         b = Model()
@@ -836,6 +893,73 @@ def ambulance():
         seat(md, x, 0.66, 1.02, 0.52, VINYLB.but(t='rexine'), h=0.66, back=0.10)
     md.add(box(-0.90, 0.50, 0.56, 0.90, 2.26, 0.60, 0), Mat('#cfd3d2', 0.6, t='panel', g=0))
     face(md, 'd_photo', T(-0.30, 1.20, 1.655) @ AX['-z'], 0.0001, 0.0001, PIC) if 0 else None
+    # the patients' room: seen when the rear doors stand open
+    WH = Mat('#e6e9e8', 0.45, t='panel', g=0)
+    GR = Mat('#7f8a8c', 0.55, t='rubber', g=0)
+    BLU = Mat('#2f6f9a', 0.55, t='rexine', g=0)
+    ST = STEEL.but(g=0)
+    n0 = len(md.parts)
+    md.add(box(-0.90, 0.50, -2.46, 0.90, 0.535, 0.54, 0), GR)
+    md.add(box(-0.86, 2.20, -2.40, 0.86, 2.225, 0.52, 0), WH)
+    [md.add(box(s * 0.57, 0.53, RZ - 0.45, s * 0.91, 0.79, RZ + 0.45, 0.03, 2), WH) for s in (1, -1)]
+    [
+        md.add(box(x - 0.05, 2.188, -1.9, x + 0.05, 2.202, 0.2, 0.004, 1), Mat('#fff4e0', 0.3, 0, 0, 8, t='plain', g=0))
+        for x in (-0.30, 0.30)
+    ]
+    md.add(box(-0.86, 0.535, -1.55, -0.50, 0.86, 0.30, 0.02, 1), WH)
+    md.add(box(-0.86, 0.86, -1.55, -0.48, 0.945, 0.30, 0.03, 2), BLU)
+    md.add(box(-0.87, 1.00, -1.50, -0.80, 1.40, 0.25, 0.03, 2), BLU)
+    md.add(box(-0.88, 1.52, -1.7, -0.60, 2.02, 0.35, 0.015, 1), WH)
+    [md.add(box(-0.602, 1.56, z, -0.596, 1.98, z + 0.60, 0.006, 1), Mat('#c9d6da', 0.2, g=0)) for z in (-1.62, -0.96, -0.30)]
+    # stretcher on its folding frame: mattress, sheet, pillow, two belts, a red blanket
+    X = 0.22
+    [md.add(tube([(X + a * 0.25, 0.70, -2.05), (X + a * 0.25, 0.70, -0.12)], 0.016, 8), ST) for a in (1, -1)]
+    [md.add(tube([(X - 0.25, 0.70, z), (X + 0.25, 0.70, z)], 0.014, 6), ST) for z in (-2.05, -1.1, -0.12)]
+    for z in (-1.85, -0.40):
+        [md.add(tube([(X + a * 0.24, 0.70, z), (X + a * 0.20, 0.585, z + 0.10)], 0.012, 6), ST) for a in (1, -1)]
+        [
+            md.add(
+                lathe(
+                    [(0, -0.014), (0.046, -0.014), (0.050, 0), (0.046, 0.014), (0, 0.014)], 14, T(X + a * 0.20, 0.585, z + 0.10) @ AX['x']
+                ),
+                RUB,
+            )
+            for a in (1, -1)
+        ]
+    md.add(box(X - 0.27, 0.71, -2.02, X + 0.27, 0.80, -0.70, 0.03, 2), BLU)
+    md.add(xf(box(-0.27, -0.045, 0, 0.27, 0.045, 0.62, 0.03, 2), T(X, 0.765, -0.72) @ rot('X', -0.42)), BLU)
+    md.add(box(X - 0.275, 0.785, -2.03, X + 0.275, 0.812, -0.95, 0.010, 1), Mat('#f2f2ee', 0.9, t='cloth', g=0))
+    md.add(
+        xf(box(-0.18, -0.04, -0.10, 0.18, 0.05, 0.13, 0.04, 3), T(X, 0.985, -0.40) @ rot('X', -0.42)), Mat('#f6f6f2', 0.9, t='cloth', g=0)
+    )
+    md.add(box(X - 0.285, 0.795, -2.04, X + 0.285, 0.835, -1.55, 0.018, 2), Mat('#b3261c', 0.95, t='cloth', g=0))
+    [
+        md.add(box(X - 0.283, 0.806, z - 0.025, X + 0.283, 0.842, z + 0.025, 0.004, 1), Mat('#1a1c20', 0.8, t='trim', g=0))
+        for z in (-1.42, -1.0)
+    ]
+    # oxygen, first-aid box, drip on its hook
+    for x in (0.70, 0.84):
+        md.add(
+            lathe(
+                [(0, 0), (0.066, 0.004), (0.070, 0.03), (0.070, 0.62), (0.050, 0.70), (0.022, 0.73), (0.022, 0.77), (0, 0.775)],
+                16,
+                T(x, 0.535, 0.38) @ AX['y'],
+            ),
+            Mat('#1c1d20', 0.35, 0.2, g=0),
+        )
+        md.add(lathe([(0.071, 0.50), (0.0715, 0.60), (0.062, 0.665)], 16, T(x, 0.535, 0.38) @ AX['y']), Mat('#f0f0ec', 0.4, g=0))
+        md.add(tube([(x, 1.31, 0.38), (x, 1.36, 0.38), (x - 0.05, 1.38, 0.38)], 0.012, 8), Mat('#a9853a', 0.35, 0.9, g=0))
+    md.add(box(0.72, 1.30, -0.90, 0.87, 1.62, -0.50, 0.02, 2), WH)
+    md.add(box(0.712, 1.40, -0.72, 0.722, 1.52, -0.68, 0), Mat('#c42132', 0.4, g=0))
+    md.add(box(0.712, 1.44, -0.76, 0.722, 1.48, -0.64, 0), Mat('#c42132', 0.4, g=0))
+    md.add(tube([(0.42, 2.19, -1.2), (0.42, 2.10, -1.2), (0.45, 2.085, -1.2)], 0.006, 6), ST)
+    md.add(box(0.385, 1.80, -1.225, 0.475, 2.06, -1.175, 0.020, 2), Mat('#d6e6ea', 0.12, g=0))
+    md.add(
+        tube(spline([(0.43, 1.80, -1.2), (0.42, 1.45, -1.15), (0.36, 1.10, -0.95), (X + 0.18, 0.90, -0.80)], 4), 0.0035, 5),
+        Mat('#e6eef0', 0.2, g=0),
+    )
+    md.parts[n0:] = [(q[0], q[1].but(amin=0.42) if isinstance(q[1], Mat) else q[1]) + q[2:] for q in md.parts[n0:]]
+    md.hinge[15] = [0.80, 0.50, round(pz(0.80, 1.0, -1), 3)]
     zf, zb = max(pz(x, 0.48, 1) for x in (-0.2, 0, 0.2)) + 0.0, min(pz(x, 0.47, -1) for x in (-0.2, 0, 0.2))
     md.S = [[0, 0.48, 2.6695, 1, 0.250, 0.056], [0, 0.47, -2.6895, -1, 0.250, 0.056]]
     md.head = [0.70, 0.82, round(pz(0.70, 0.82, 1) + 0.02, 3)]
@@ -1347,7 +1471,8 @@ def gbody():
     md.add(q, PAINT)
     [md.add(box(-W - 0.01, y - 0.035, z1 - 0.01, W + 0.01, y + 0.035, z1 + 0.018, 0.006, 1), YL) for y in (1.55, 2.05, 2.52)]
     md.add(tube([(-W + 0.02, 2.60, z0 + 0.04), (W - 0.02, 2.60, z0 + 0.04)], 0.017, 8), STEEL.but(c='#4a4e52'))
-    # tailboard
+    # tailboard, hung on its lower edge
+    md.cur = 4
     q = box(-W + 0.01, FY - 0.02, z0 - 0.045, W - 0.01, 2.03, z0, 0.006, 1)
     [dens(q, 0.16, 0) for _ in range(5)]
     [dens(q, 0.16, 1) for _ in range(3)]
@@ -1376,6 +1501,7 @@ def gbody():
             for x in (0.35, 0.95)
         ]
         tassel(md, s * 1.10, 1.10, z0 - 0.05, 0.30, 0.012)
+    md.cur = 0
     return md
 
 

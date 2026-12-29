@@ -1,0 +1,12 @@
+# Names that build/chk.sh always lists and that are fine. The check on GitHub fails when another one appears.
+# Does your code use something the browser brings along? Add its name here, one a line.
+FontFace
+Node
+Path2D
+SpeechSynthesisUtterance
+URL
+Worker
+# asked for only if they exist (typeof)
+hpCap
+hpPrint
+playerBodies

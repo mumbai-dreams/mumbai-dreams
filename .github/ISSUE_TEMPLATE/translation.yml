@@ -1,0 +1,38 @@
+name: Translation
+description: A word or sentence is wrong, clumsy, too long or missing in some language. Or you want to bring a new language.
+labels: ['translation']
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [हिन्दी (Hindi), मराठी (Marathi), English, another language]
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What does the game say now, and where?
+      description: One line each. A picture of the screen is fine too.
+      placeholder: Main menu, "सेटिंग"
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: What should it say?
+      placeholder: सेटिंग्स
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: Wrong word, wrong gender, too formal, nobody in Mumbai says that ...
+  - type: checkboxes
+    id: native
+    attributes:
+      label: About you
+      options:
+        - label: I grew up with this language, or use it every day
+        - label: I can check more texts in it if somebody sends them to me

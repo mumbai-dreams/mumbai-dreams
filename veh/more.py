@@ -300,10 +300,10 @@ def bus():
     bm = grid(rows, close=True)
     capbm(bm, lambda h: h > 4.3)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
-    [dens(bm, 0.34, 2) for _ in range(2)]
-    dens(bm, 0.34, 1)
-    dens(bm, 0.30, 1)
-    dens(bm, 0.34, 0)
+    md.lin = keepN(bm.copy())
+    [dens(bm, 0.52, 2) for _ in range(2)]
+    dens(bm, 0.50, 1)
+    dens(bm, 0.52, 0)
     B = keepN(bm)
     px, pz = probe(B)
     md.hinge = {}
@@ -319,7 +319,7 @@ def bus():
                 b = max(b, -4.42)
                 if not up and s > 0 and b < -3.3:
                     continue
-                window(md, B, [(a, y0), (a, y1), (b, y1), (b, y0)], 'x', S(s), AL, 0.020, 0.012, 'g_win', r=0.06)
+                window(md, B, [(a, y0), (a, y1), (b, y1), (b, y0)], 'x', S(s), AL, 0.020, 0.012, 'g_win', r=0.045)
                 ym = y0 + (y1 - y0) * 0.66
                 md.add(tube([(s * (W - 0.012), ym, a - 0.02), (s * (W - 0.012), ym, b + 0.02)], 0.010, 6), AL)
         for a, b in ((-1.05, -0.035), (0.035, 1.05)):
@@ -330,6 +330,7 @@ def bus():
     # open platform door at the rear, folding door by the driver
     D = [(-3.42, 0.52), (-3.42, 2.20), (-4.36, 2.20), (-4.36, 0.52)]
     take(B, carve(B, rnd(D, 0.07), 'x', S(1)))
+    take(md.lin, carve(md.lin, rnd(D, 0.07), 'x', S(1)))
     md.add(tube([(W + 0.002, y, z) for z, y in rnd(D, 0.07)], 0.018, 8, True), AL)
     F = [(4.38, 0.52), (4.38, 2.20), (3.56, 2.20), (3.56, 0.52)]
     gapline(md, B, F, 'x', S(1), 0.012, 0.012)
@@ -480,7 +481,8 @@ def bus():
     decal(md, B, 'stick2', 'z', -1, (0.86, 1.22), 0.18, 0.18, RED, rear(-4))
     # paint by height
     C = [(Y[i][0], Y[i + 1][0], Y[i][3]) for i in range(len(Y) - 1)]
-    lining(B, 0.03, Mat('#d8d0ba', 0.6, t='steel', g=0), md)
+    md.lin is None or bmesh.ops.delete(md.lin, geom=[f for f in md.lin.faces if max(v.co.y for v in f.verts) < 0.60], context='FACES')
+    lining(md.lin, 0.03, Mat('#d8d0ba', 0.6, t='steel', g=0), md)
     for m in (RED, CREAM, DARK):
         f = [x for x in B.faces if next((c[2] for c in C if c[0] - 1e-4 <= x.calc_center_median().y <= c[1] + 1e-4), CREAM) is m]
         if f:
@@ -514,11 +516,7 @@ def bus():
             (W - 0.05, 3.38, LL - 0.1),
         )
     ]
-    [
-        md.add(box(s * 0.83, 0.60, zw - 0.63, s * 1.19, 1.16, zw + 0.63, 0.05, 2), VINYLB.but(c='#3a3d42'))
-        for s in (1, -1)
-        for zw in (2.75, -2.75)
-    ]
+    [md.add(pod(s, 0.83, 1.19, 0.60, 1.16, zw - 0.63, zw + 0.63, 0.05), VINYLB.but(c='#3a3d42')) for s in (1, -1) for zw in (2.75, -2.75)]
     md.add(box(-W + 0.05, 2.28, -LL + 0.1, W - 0.05, 2.34, LL - 0.1, 0), FLOOR.but(g=0))
     [md.add(box(-0.30, yy, -4.2, 0.30, yy + 0.004, 4.0, 0), CARPET.but(c='#3a3632')) for yy in (0.62, 2.34)]
     md.add(box(-W + 0.05, 2.262, -LL + 0.1, W - 0.05, 2.279, LL - 0.1, 0), CREAM.but(t='panel', p=0, g=0))
@@ -1219,7 +1217,7 @@ def wheel(r, w, kind):
     md = Model()
     h = w / 2
     m = AX['x']
-    TY = Mat('#1c1c1d', 0.86, t='tyreB' if kind in ('bus', 'auto', 'bike') else 'tyreA')
+    TY = Mat('#1c1c1d', 0.86, t='tyreB' if kind in ('bus', 'auto', 'bike', 'cycle') else 'tyreA')
     nu = max(2, round(2 * PI * r / 0.62))
     BD = ALU.but(g=1)
 
@@ -1305,6 +1303,66 @@ def wheel(r, w, kind):
                 m,
             ),
             Mat('#85898c', 0.35, 0.7),
+        )
+        return md
+    if kind == 'cycle':
+        P = [(r * 0.908, -h * 0.58), (r * 0.938, -h * 0.95), (r * 0.965, -h), (r * 0.985, -h * 0.74), (r * 0.997, -h * 0.30), (r, 0)]
+        P += [(a, -b) for a, b in P[-2::-1]]
+        md.add(lathe(P, 40, m, uv=tuv(P, 3)), TY, 50)
+        RI = CHR.but(c='#b9bcbd', r=0.24, w=0.6)
+        md.add(
+            lathe(
+                [
+                    (r * 0.905, -h * 0.58),
+                    (r * 0.934, -h * 0.80),
+                    (r * 0.926, -h * 0.52),
+                    (r * 0.890, -h * 0.34),
+                    (r * 0.884, h * 0.34),
+                    (r * 0.926, h * 0.52),
+                    (r * 0.934, h * 0.80),
+                    (r * 0.905, h * 0.58),
+                    (r * 0.872, h * 0.30),
+                    (r * 0.872, -h * 0.30),
+                    (r * 0.905, -h * 0.58),
+                ],
+                40,
+                m,
+            ),
+            RI,
+            50,
+        )
+        for i in range(32):
+            a = i / 32 * 2 * PI
+            k = 1 if i % 2 else -1
+            b = a + (0.55 if (i // 2) % 2 else -0.55)
+            md.add(
+                tube(
+                    [(k * 0.027, math.sin(b) * 0.021, math.cos(b) * 0.021), (0, math.sin(a) * r * 0.882, math.cos(a) * r * 0.882)],
+                    0.0016,
+                    3,
+                ),
+                CHR.but(c='#c6c9ca'),
+            )
+        md.add(
+            lathe(
+                [
+                    (0, -0.050),
+                    (0.008, -0.050),
+                    (0.010, -0.036),
+                    (0.022, -0.031),
+                    (0.022, -0.025),
+                    (0.013, -0.020),
+                    (0.013, 0.020),
+                    (0.022, 0.025),
+                    (0.022, 0.031),
+                    (0.010, 0.036),
+                    (0.008, 0.050),
+                    (0, 0.050),
+                ],
+                16,
+                m,
+            ),
+            STEEL,
         )
         return md
     if kind == 'cart':  # twelve turned spokes in a wooden felloe, an iron hoop with a strip of old tyre round it

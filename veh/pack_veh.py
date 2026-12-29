@@ -3,7 +3,7 @@
 import sys, time, json, zlib, base64
 
 sys.path.insert(0, 'veh')
-from fleet import *
+from buses import *
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 
@@ -204,7 +204,7 @@ if __name__ == '__main__':
     F = {
         'taxi': (taxi, 4600),
         'auto': (auto, 4200),
-        'bus': (bus, 9000),
+        'bus': (bus, 6500, 0.12),
         'hatch': (lambda: modern(HATCH), 4200),
         'sedan': (lambda: modern(SEDAN), 4200),
         'suv': (lambda: modern(SUV), 4200),
@@ -223,6 +223,30 @@ if __name__ == '__main__':
         'handcart': (cart, 700),
         '+sacks': (lambda: cartload(0), 620),
         '+bales': (lambda: cartload(1), 420),
+        'trike': (trike, 3600),
+        '+gas': (lambda: trikeload(0), 700),
+        '+veg': (lambda: trikeload(1), 700),
+        'cycle': (cycle, 1100),
+        '+crank': (crank, 60),
+        '+cstand': (cstand, 40),
+        '+milk': (lambda: cycleload(0), 240),
+        '+dabba': (lambda: cycleload(1), 520),
+        'bus1': (bus1, 4200, 0.14),
+        'mini': (mini, 4200),
+        '+jars': (lambda: miniload(0), 700),
+        '+cartons': (lambda: miniload(1), 600),
+        '+pkit': (pkit, 520),
+        '+gload': (gload, 900),
+        'stbus': (lambda: country('state'), 2300, 0.17),
+        'scbus': (lambda: country('school'), 2100, 0.17),
+        'edd': (lambda: ebus('edd'), 2500, 0.17),
+        'emidi': (lambda: ebus('emidi'), 1900, 0.17),
+        'slbus': (lambda: coach('slbus'), 2300, 0.17),
+        'apbus': (lambda: coach('apbus'), 2100, 0.17),
+        'tour': (tour, 2400, 0.17),
+        'ttvan': (ttvan, 1900, 0.12),
+        '+bseat': (bseat, 150, 0.09),
+        '+srack': (srack, 420),
     }  # a plus in front: something carried, drawn in the space of the vehicle under it
     WH = {
         'chrome': (0.295, 0.15),
@@ -233,6 +257,7 @@ if __name__ == '__main__':
         'bike': (0.30, 0.085),
         'lux': (0.345, 0.235),
         'cart': (0.42, 0.055),
+        'cycle': (0.345, 0.036),
     }
     H = {'items': {}, 'wheels': {}}
     blob = b''
@@ -269,17 +294,17 @@ if __name__ == '__main__':
         print(' ', n, round(time.time() - t, 1), 's', flush=True)
         return r
 
-    def model(n, f, t):
+    def model(n, f, t, d=0.05):
         a = f()
         r = out(a, True, n)
         return (
             r,
             {k: getattr(a, k) for k in ('S', 'head', 'tail', 'side', 'drv', 'wheelS', 'hinge') if hasattr(a, k)},
-            out(lod(f(), t), True, n + ' far'),
+            out(lod(f(), t, d), True, n + ' far'),
         )
 
-    for n, (f, t) in F.items():
-        r, at, r1 = cached(n, lambda: model(n, f, t))
+    for n, q in F.items():
+        r, at, r1 = cached(n, lambda: model(n, *q))
         put(H['items'], n, r)
         H['items'][n].update(at)
         put(H['items'], n, r1, step=0.0005)
@@ -293,8 +318,9 @@ if __name__ == '__main__':
     H['tex'] = TX
     H['at'] = {k: list(v) for k, v in AT.items()}
     H['trim'] = TRIMS
-    z = zlib.compressobj(9, zlib.DEFLATED, -15)
-    c = z.compress(blob) + z.flush()
+    from squeeze import deflate
+
+    c = deflate(blob)
     H['bin'] = base64.b64encode(c).decode()
     js = json.dumps(H, separators=(',', ':'))
     open(os.environ.get('VEH_OUT', 'build/veh.json'), 'w').write(js)

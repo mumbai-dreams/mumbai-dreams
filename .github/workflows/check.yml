@@ -1,0 +1,93 @@
+# Builds the game and plays a short part of it. Needs no npm, no browser and no graphics card.
+# The same commands work on your computer: see CONTRIBUTING.md
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '30 20 * * *' # 2 in the morning in India: the whole game
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash # stops at the first fault, also inside a pipe
+
+jobs:
+  light:
+    name: build and light game
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Build the page
+        run: python3 build/build.py index.html
+
+      - name: Syntax
+        run: |
+          bash build/chk.sh > names.txt
+          if ! node --check build/_all.js 2> fault.txt; then
+            cat fault.txt
+            line=$(grep -o '_all.js:[0-9]*' fault.txt | head -1 | cut -d: -f2)
+            awk -v l="$line" '$1 <= l { n = $1; f = $2 } END { printf "::error file=%s,line=%d::Syntax fault or a name declared twice\n", f, l - n + 1 }' build/_map.txt
+            exit 1
+          fi
+
+      - name: Names
+        run: |
+          cat names.txt
+          new=$(awk '{ print $1 }' names.txt | grep -v -x -F -f build/known_names.txt || true)
+          for n in $new; do
+            echo "::error::'$n' is used, but declared nowhere: $(grep "^$n " names.txt | head -1)"
+          done
+          test -z "$new"
+
+      - name: Light game
+        env:
+          LITE: 1
+          ONLY: m1,foot,police,save
+          SEED: 1
+        run: |
+          node build/sim.js build/reg.js | tee play.txt
+          { echo '### Light game'; echo '```'; grep -E '^(PASS|FAIL|SUMMARY)' play.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q '^SUMMARY' play.txt
+          if grep -q -E '^(FAIL|PAGEERR|REJECT|BOOT ERROR|never got ready)' play.txt; then echo '::error::The simulated player could not finish. Look for the lines with FAIL above.'; exit 1; fi
+
+  whole:
+    name: whole game
+    if: github.repository == 'mumbai-dreams/mumbai-dreams' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Play it with every house, shop, vehicle and passer-by
+        env:
+          ONLY: m1,m2,foot,police,save
+          SEED: 1
+        run: |
+          node --max-old-space-size=3000 build/sim.js build/reg.js | tee play.txt
+          { echo '### Whole game'; echo '```'; grep -E '^(PASS|FAIL|SUMMARY)' play.txt || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -q '^SUMMARY' play.txt
+          if grep -q -E '^(FAIL|PAGEERR|REJECT|BOOT ERROR|never got ready)' play.txt; then echo '::error::The simulated player could not finish. Look for the lines with FAIL above.'; exit 1; fi

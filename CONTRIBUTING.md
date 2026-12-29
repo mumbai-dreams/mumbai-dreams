@@ -6,7 +6,7 @@ Not a programmer? Go to [first tasks](docs/FIRST_TASKS.md) and look for "no prog
 
 ## Set up
 
-You need Git, Python 3.9 or newer, and Chrome or Edge. For the tests also Node 20 or newer.
+You need Git, Python 3.9 or newer, and Chrome or Edge. For the tests also Node 22 or newer.
 
 ```bash
 git clone https://github.com/YOUR-NAME/mumbai-dreams.git     # your fork
@@ -51,7 +51,7 @@ Three checks, from fast to slow. All run without a browser and without a graphic
 
 `ONLY=` picks tests by name: `m1` to `m6`, `raid`, `fare`, `race`, `lap`, `cars`, `foot`, `police`, `save`, `sea`, `pad`. Without it all of them run. Every line should say `PASS`.
 
-The quick check always lists a few names that are fine: `FontFace`, `Path2D`, `URL`, `Worker`, `SpeechSynthesisUtterance` and `Node` belong to the browser, `hpPrint`, `hpCap` and `playerBodies` are asked for only if they exist. Any other name is a mistake.
+The quick check always lists a few names that are fine: `FontFace`, `Path2D`, `URL`, `Worker`, `SpeechSynthesisUtterance` and `Node` belong to the browser, `hpPrint`, `hpCap` and `playerBodies` are asked for only if they exist. They stand in `build/known_names.txt`. Any other name is a mistake, or something new from the browser: then add it to that file.
 
 Your own test is a small file: `module.exports = async ({ ev }) => { console.log(await ev(() => PL.money)); }` prints the player's money. `ev(...)` runs inside the game, `step(2)` in there lets two seconds pass.
 
