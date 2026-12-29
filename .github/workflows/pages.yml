@@ -38,6 +38,7 @@ jobs:
           SPLIT=1 python3 build/build.py site/index.html
           cp LICENSE THIRD_PARTY.md site/
           cp -r LICENSES site/
+          cp docs/pictures/mumbai-dreams.jpg site/preview.jpg # the picture of a shared link
           ls -l site site/assets
 
       - name: Is GitHub Pages switched on?
