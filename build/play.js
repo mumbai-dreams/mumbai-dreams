@@ -23,8 +23,11 @@ const fs = require('fs');
     if (errs++ < 14) console.log('PAGEERR', e.stack.slice(0, 900));
   });
   await p.addInitScript(`window.FORCEQ=${q || 1}`);
-  await p.goto('file://' + __dirname + '/play.html' + (process.env.SEED ? '?seed=' + process.env.SEED : ''));
-  await p.waitForFunction(() => window.READY || document.getElementById('err').classList.contains('on'), null, { timeout: 240000 });
+  await p.goto('file://' + __dirname + '/play.html' + (process.env.SEED ? '?seed=' + process.env.SEED : ''), {
+    timeout: 600000,
+    waitUntil: 'commit',
+  });
+  await p.waitForFunction(() => window.READY || document.getElementById('err')?.classList.contains('on'), null, { timeout: 1500000 });
   const er = await p.evaluate(() => document.getElementById('err').textContent);
   if (er) console.log('ERR', er);
   await p.evaluate(() => {
@@ -43,7 +46,7 @@ const fs = require('fs');
         frame(1 / 60);
         renderer.getContext().finish();
       });
-      await p.screenshot({ path: `shots/${n}.png`, timeout: 120000 });
+      await p.screenshot({ path: `shots/${n}.png`, timeout: 400000 });
     },
     p,
   };

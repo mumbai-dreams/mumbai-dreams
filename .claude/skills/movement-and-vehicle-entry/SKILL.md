@@ -1,73 +1,71 @@
 ---
 name: movement-and-vehicle-entry
-description: "Use when people in a third-person game walk, jump, climb, fight or get into cars, buses and on motorcycles, or when they pop, slide or walk through each other."
+description: "Use when people in a third-person game stand, walk, run, turn, stop, jump, climb, fight or get into vehicles, or when they slide, pop, move like dolls or walk through each other."
 ---
 
 # Movement and vehicle entry
 
-Nobody forgives a man who is suddenly inside a car, or whose arm goes through somebody's chest.
+Nobody forgives a man who skates or is suddenly inside a car.
+
+## Standing, walking, running
+
+- One movement for every speed: walk 1.4 m/s, jog 3.3, sprint 6.1. Mix the two captured clips next to the wanted speed at the same point of the step, by step length and step time.
+- Keep the uneven forward travel of the hips. Without it planted feet slide 5 to 12 cm. Goal: under 2 cm a step.
+- Setting off and stopping are clips of their own whose travel drives the speed. A push from the back foot reaches 2.6 m/s in a tenth of a second. A stop takes 0.5 from a jog, 0.9 from a sprint with two braking steps.
+- The stopping clip can begin at any point of the step, or the keys feel slow.
+- Turning back at speed: brake, plant a foot, turn over it low, push off.
+- Never cross-fade. The new movement starts at once; the old place and speed of every joint are carried over and die away in 0.2 to 0.3 seconds.
+- Lean 2 to 4 degrees walking into a bend, 10 to 14 sprinting. Chest and head go ahead of the hips.
+- After a stop the hips move over the feet; he does not shuffle.
+- Stairs: shorter steps, a quarter slower; the foot rises along the flight.
+- Everybody else: the same captures, with his own arm swing, bent back, sway, and weight on one leg.
+- Standing: long captures cut at calm moments, never the same piece twice running, a small habit every 6 to 14 seconds, visible breath.
+- Hands a sixth closed, two fifths when jogging, four fifths in a sprint; both a little different.
 
 ## Getting in and out
 
 - Six beats: walk to the door, hand on the handle, door out, one foot in and sit, second foot, door shut. Car 1.4 to 1.9 seconds, rickshaw 1.2, motorcycle 1.6, bus 2.6. A third faster when chased.
 - "He is driving" begins when the motion ends. Then every interruption is harmless.
-- Keep positions in the vehicle's own frame; it may roll meanwhile.
-- One plan serves driver, passenger, officer and player: forwards is in, backwards is out.
-- No room beside a door: take the other side.
-- Scripts and tests keep an instant way in; only the keys use the motion.
+- One plan serves everybody, in the vehicle's own frame: forwards is in, backwards is out. No room beside a door: the other side.
+- Scripts keep an instant way in.
 
 ## Solid people
 
 - Circles of 27 cm radius, at most four rounds of pushing apart, walls inside the same rounds.
 - Under 4 m/s a bump turns a shoulder, up to 5 he stumbles, above that somebody falls.
-- Whoever walks along a stored line needs the line moved too, or he snaps back.
-- Somebody lies in the way: lift the feet over him.
 
-## Walking, jumping, climbing
+## Jumping, climbing
 
-- A foot that carries weight stays put. A standing body moves its feet in steps of 0.12 to 0.25 seconds.
-- Jog 3 to 3.5 m/s, sprint 6. Above 3.7 m/s a turn back plants a foot first.
 - Jump 1.0 to 1.1 m, vault up to 1.3 m, climb up to 2.75 m, no harm under 3.2 m of fall.
-- Rolling over: find the lowest joint in every frame and set it on the ground.
 
 ## Fighting
 
 - A light blow lands after 0.11 to 0.2 seconds, a heavy one after 0.36. Give each blow its own distance (uppercut 0.75 m, straight 0.94, kick 1.1) and step exactly that far.
-- Opponents wind up for 0.3 to 0.46 seconds. Two may attack, never within 0.4 seconds of each other. The rest circle at 2.7 m.
-- Hit feeling: a very short stop, a dull sound, a camera nudge of 5 to 10 cm, a flinch away from the blow. Hands follow the shoulders, or he looks like a sleepwalker.
+- Opponents wind up for 0.3 to 0.46 seconds. Two may attack, 0.4 seconds apart. The rest circle at 2.7 m.
+- Hit feeling: a very short stop, a dull sound, a camera nudge of 5 to 10 cm, a flinch.
 - A guard raised less than 0.24 seconds before the blow turns it aside.
-- Ten seconds without a pause empty the breath; blows then lose half their force.
-- Knees buckle in a fall. Beaten men kneel with raised hands, or lie and limp away later. Missions count them at once; somebody only knocked over is not beaten.
 
 ## Camera on foot
 
-- Push a ball of 22 cm from his head to the camera place: in at once, out after a fifth of a second. Look a fifth of a second ahead along his walk and the turn of the view.
-- Look where the mouse points, not at the man. Less than 35 cm at one shoulder: change sides. Hide him only when his head is nearer than 45 cm.
-- In a fight swing about 24 degrees to the side, or his back hides the opponent. "Forward" then means towards the opponent.
-
-## Order of work
-
-Solid bodies, one car, all vehicles, officers and passengers, feet, jumping, fighting, camera.
+- Push a ball of 22 cm from his head to the camera place: in at once, out after a fifth of a second.
+- Hide him only when his head is nearer than 45 cm.
 
 ## Faults and causes
 
 | fault | cause |
 |---|---|
+| feet slide | hips pinned, or legs not matched to the ground speed |
+| a flash of another pose | two parts disagree for a few frames whether he walks or stands |
 | appears beside the car | placed at the door, not in the seat |
-| invisible while getting in | the camera takes the vehicle for a wall |
-| floats while rolling | the clip underneath already crouches |
 | flung over the roofs | limit the upward speed by the car's speed |
-| a test finds nothing | its helper has the name of a game constant |
 
 ## Check list
 
+- [ ] Strips of ten pictures a second, from behind and from the side
+- [ ] Slide of each planted foot, largest jump in joint speed
 - [ ] Every vehicle type, both sides, with and without a driver
-- [ ] No step over 34 cm in one frame
-- [ ] Hit him and walk away half way in
 - [ ] A bazaar of 130 people: nobody closer than 44 cm
-- [ ] Camera in the narrowest lanes, eight directions: never in a wall
-- [ ] Strips of nine pictures of every motion
 
 ## In the Mumbai Dreams project
 
-In `src/`: `13e_body.js` solid bodies, poses, feet; `15e_moves.js` walking and climbing; `15f_fight.js`; `15g_doors.js`; `15h_rides.js` buses and taxis; `15i_runover.js` accidents; `15k_footcam.js`. In `build/`: `mini.js` draws moves in seconds (`s81_fight.js`, `s86_looks.js`, `s87_fight.js`, `s89_view.js`), `street.sh` with `s90_street.js` tries the camera in real lanes.
+In `src/`: `13c_motion.js` clips and carrying over, `13ca_move.js` the player's gait, `13cb_stand.js`, `13cc_loose.js` shirt, hair and chain, `13cd_crowd.js` other people, `13ce_gesture.js`; `13e_body.js` solid bodies, poses, feet; `15e_moves.js`, `15f_fight.js`, `15g_doors.js`, `15h_rides.js`, `15k_footcam.js`. Clips: `people/mo_pack.py` writes `build/pack/motion.txt`.

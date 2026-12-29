@@ -43,6 +43,7 @@
       k = RUP;
     RLOW = k;
     PL.y += k;
+    if (PL.yv != null) PL.yv += k; /* the soft height the foot camera follows */
     CAM.p.y += k;
     CAM.look.y += k;
     try {
@@ -50,6 +51,7 @@
     } finally {
       RLOW = 0;
       PL.y -= k;
+      if (PL.yv != null) PL.yv -= k;
       CAM.p.y -= k;
       CAM.look.y -= k;
     }

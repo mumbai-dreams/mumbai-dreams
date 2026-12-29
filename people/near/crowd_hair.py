@@ -33,11 +33,11 @@ SETS = dict(
     f08=dict(of=['h_f08', 'h_fx4'], hair=dict(kind='long', L=300, vol=5.0, n=1300, part=-14, locks=170, curl=6.0, k=9)),
     fmed=dict(
         of=['h_fmed', 'h_fx1', 'h_fx2', 'h_fx5', 'h_fx6'],
-        hair=dict(kind='tied', vol=3.0, n=1500, part=0, locks=260, curl=1.0, k=8, at=(0, -0.018, -0.112), knot='none'),
+        hair=dict(kind='tied', fly=0.02, vol=2.2, n=1500, part=0, locks=260, curl=0.35, k=8, at=(0, -0.018, -0.112), knot='none'),
     ),
     fmedn=dict(
         of=['h_fmedn', 'h_fx2n', 'h_fx6n'],
-        hair=dict(kind='tied', vol=2.2, n=700, part=0, locks=200, curl=0.8, k=7, at=(0, -0.018, -0.108), knot='none'),
+        hair=dict(kind='tied', fly=0.02, vol=1.8, n=700, part=0, locks=200, curl=0.3, k=7, at=(0, -0.018, -0.108), knot='none'),
     ),
 )
 D = json.load(open(ROOT + 'build/people.json'))
@@ -228,6 +228,7 @@ def build(name, st):
         cap = r0[:, 1] > (1.647 if f else 1.712)
         ln = np.linalg.norm(np.diff(s['P'], axis=1), axis=2).sum(1)
         free &= (ln > 0.003) & ~face
+        free &= ~((r0[:, 2] < C[2] - 0.196) & (st['hair']['kind'] == 'tied'))
         free &= ~((np.abs(r0[:, 0]) < 0.066) & (r0[:, 2] > 0.035) & ('bare' in st))
         ao = s['ao'] * (np.linspace(0.55, 1.0, k)[None] if s is S else 1.0)
         O.append(

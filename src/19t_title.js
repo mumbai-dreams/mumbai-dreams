@@ -1458,6 +1458,7 @@ TM.leave = go => {
 {
   const f = startGame;
   startGame = function (c) {
+    /* started past the title, as checks do: its evening and its letters must not stay behind */ if (!TM.on && !GAME.on && TM.wx) TM.stop();
     if (GAME.on || !TM.on || TM.going) return f(c);
     let r;
     TM.leave(() => {

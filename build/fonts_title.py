@@ -1,5 +1,5 @@
 """python3 build/fonts_title.py : the lettering of the title, cut down to the letters it needs, added at the end of build/fonts.css (run it after build/fonts.py; running it twice does no harm).
-Barlow Condensed 500 600 700 and Teko 600 700 (Devanagari) from build/fonts_title/, all under the SIL Open Font License 1.1. Anton is already in the game (src/03a_fonts.js)
+Barlow Condensed 500 600 700 and Teko 600 700 (Devanagari) from build/fonts_title/, all under the SIL Open Font License 1.1. Anton for the two words of the name alone: the loading screen needs it from the first moment (all its letters come later with src/03a_fonts.js)
 """
 
 import base64, subprocess, os, glob, re
@@ -12,11 +12,12 @@ dev = ''.join(sorted({c for c in src if '\u0900' <= c <= '\u097f'} | set('०१
 lat = ''.join(chr(i) for i in range(32, 127)) + '·–—−’‘“”•…é×©\u00a0'
 L = 'U+0020-02FF,U+2000-20B8,U+20BA-20FF'
 jobs = (
-    [('Barlow Condensed', w, f'barlow-condensed-latin-{w}-normal.woff2', lat, L) for w in (500, 600, 700)]
+    [('Anton', 400, 'anton-latin-400-normal.woff2', 'MUMBAI DREAMS', 'U+0020,U+0041-0042,U+0044-0045,U+0049,U+004D,U+0052-0053,U+0055')]
+    + [('Barlow Condensed', w, f'barlow-condensed-latin-{w}-normal.woff2', lat, L) for w in (500, 600, 700)]
     + [('Barlow Condensed', w, f'teko-devanagari-{max(600, w)}-normal.woff2', '₹', 'U+20B9') for w in (600, 700)]
     + [('Teko', w, f'teko-devanagari-{w}-normal.woff2', dev, 'U+0900-097F,U+200C-200D') for w in (600, 700)]
 )
-css = '/* title */ /* Barlow Condensed (c) The Barlow Project Authors, Teko (c) The Teko Project Authors, SIL Open Font License 1.1 */\n'
+css = '/* title */ /* Anton (c) The Anton Project Authors, Barlow Condensed (c) The Barlow Project Authors, Teko (c) The Teko Project Authors, SIL Open Font License 1.1 */\n'
 tot = 0
 for fam, w, f, txt, ur in jobs:
     o = os.path.join(D, 'tmp_t.woff2')

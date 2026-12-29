@@ -44,6 +44,20 @@ HL = dict(
         (0.326, 0.302),
         (0.322, 0.320),
     ),
+    low=line(
+        (0.500, 0.146),
+        (0.465, 0.147),
+        (0.430, 0.150),
+        (0.402, 0.157),
+        (0.380, 0.169),
+        (0.364, 0.188),
+        (0.353, 0.210),
+        (0.345, 0.233),
+        (0.340, 0.255),
+        (0.334, 0.277),
+        (0.328, 0.300),
+        (0.323, 0.312),
+    ),
     back=line(
         (0.500, 0.112),
         (0.470, 0.108),
@@ -147,7 +161,11 @@ def body(sp):
     f = sp.get('sex', 'm') == 'f'
     C, R = EYE['f' if f else 'm']
     M, U, inner = HH.head(
-        sp['bones'], 0, BASE='Medical_Female_01' if f else HH.BASE, skull=None if f else 'Male_Adult_14', lids=sp.get('lids', 0.8)
+        sp['bones'],
+        sp.get('sculpt', 0),
+        BASE='Medical_Female_01' if f else HH.BASE,
+        skull=None if f else 'Male_Adult_14',
+        lids=sp.get('lids', 0.8),
     )
     tune(M, U, inner, sp.get('tune'), C, f)
     A = loop(loop(M, 0.6))
@@ -260,10 +278,10 @@ def scalp(sk, sp, C, R):
 
         def flow(p, t):
             q = p - c
-            near = np.exp(-(((p[:, 0] - part) / 0.016) ** 2)) * sm(0.050, 0.080, q[:, 1])
+            near = np.exp(-(((p[:, 0] - part) / 0.008) ** 2)) * sm(0.050, 0.080, q[:, 1])
             return (
                 nz(goal - p)
-                + left * (ps * 0.80 * near * (1 - t))[:, None]
+                + left * (ps * 0.20 * near * (1 - t))[:, None]
                 + down * (0.35 * sm(0.05, 0.02, np.abs(q[:, 2])) * (1 - t))[:, None]
             )
 
@@ -308,7 +326,7 @@ def scalp(sk, sp, C, R):
     P = resample(P, L, k)
     P, _ = locks(P, st.get('locks', 260), seed + 1, 0.66 if kind != 'tied' else 0.30, 1.2, curl=st.get('curl', 4) * 0.001, turns=0.85)
     P, _ = locks(P, st.get('fine', 1100), seed + 2, 0.45, 1.5, curl=0.0012, turns=0.95)
-    fly = r.random(n) < 0.06
+    fly = r.random(n) < st.get('fly', 0.06)
     P = frizz(P, np.where(fly, 0.0050, 0.0008), seed + 3)
     P = clearof(sk, P, np.linspace(0.0008, 0.0026, k))
     w = r.uniform(0.00070, 0.00120, n) * (1.15 if hang or kind == 'tied' else 1.0) * st.get('wide', 1.0)
@@ -397,7 +415,7 @@ def scalp(sk, sp, C, R):
     if st.get('grey_side'):
         for q_ in (J, rim):
             xq = q_['P'][:, 0] - c
-            q_['g'] = np.clip(st['grey_side'] * sm(0.045, 0.070, np.abs(xq[:, 0])) * sm(0.05, 0.02, xq[:, 1]) * 1.6, 0, 1)
+            q_['g'] = np.clip(st['grey_side'] * sm(0.036, 0.072, np.abs(xq[:, 0])) * sm(0.078, -0.015, xq[:, 1]) * 1.35, 0, 1)
     J['seed'] = np.random.default_rng(seed + 5).random(n)
     J['tip'] = 0.12
     return J, rim
@@ -407,19 +425,28 @@ def knot(sk, B, st, seed, k):
     """a bun, or a plait that hangs down the back"""
     r = np.random.default_rng(seed)
     q, t, b = sk.b.near(B[None], 0.2)
-    out = -nz(np.array([[0, B[1] * 0, 1.0]]))[0]
+    on = q[0]
+    ax_ = nz(np.array([0, (on - B)[1] * 0 - 0.18, -1.0]))
+    e1 = np.array([1.0, 0, 0])
+    e2 = nz(np.cross(ax_, e1))
+    e2 = e2 * np.sign(e2[1])  # it sits on the head, tilted a little downwards
     if st.get('knot', 'bun') == 'bun':
         n = 2600
         rad = st.get('bun', 31) * 0.001
-        M = B + np.array([0, 0.0, -0.012])
+        M = on + ax_ * 0.002
         a0 = r.uniform(0, 6.283, n)
         th = np.sqrt(r.random(n))
         s = np.linspace(0, 1, k)[None]
         turn = r.uniform(1.6, 3.4, n)[:, None] * s
-        ring = rad * (0.28 + 0.72 * th)[:, None] * (1 + 0.05 * np.sin(5 * (a0[:, None] + turn)))
+        ring = rad * (0.06 + 0.94 * th)[:, None] * (1 + 0.05 * np.sin(5 * (a0[:, None] + turn)))
         hgt = rad * 0.62 * np.sqrt(np.clip(1 - (th[:, None] * 0.97) ** 2, 0, 1)) * (0.86 + 0.14 * r.random(n))[:, None]
         w3 = 0.0022 * np.sin(3 * (a0[:, None] + turn) + 4 * th[:, None])
-        P = np.stack([ring * np.cos(a0[:, None] + turn), ring * np.sin(a0[:, None] + turn) * 1.05, -hgt - w3], 2) + M
+        P = (
+            (ring * np.cos(a0[:, None] + turn))[..., None] * e1
+            + (ring * np.sin(a0[:, None] + turn) * 1.05)[..., None] * e2
+            + (hgt + w3)[..., None] * ax_
+            + M
+        )
         tail = np.zeros(n)
         loose_ = r.random(n) < 0.03
         P[loose_] += np.linspace(0, 1, k)[None, :, None] ** 2 * r.normal(0, 0.010, (loose_.sum(), 1, 3))
@@ -464,7 +491,15 @@ def wisps(sk, c, w, seed, k):
         fl = lambda p, t: down * 1.2 + left * (sd * 0.18 * np.sin(t * 5 + sd)) - back * 0.20 * (1 - t)
         P = resample(
             grow(
-                sk, q, n_, fl, lambda p, t: 0.004 + 0.010 * np.sin(np.pi * min(1, 0.2 + t * 0.8)), L, 18, 0.62, n_ + down * 0.3 - back * 0.3
+                sk,
+                q,
+                n_,
+                fl,
+                lambda p, t: 0.0025 + 0.0045 * np.sin(np.pi * min(1, 0.2 + t * 0.8)),
+                L,
+                18,
+                0.62,
+                n_ * 0.5 + down * 0.6 - back * 0.2,
             ),
             L,
             k,

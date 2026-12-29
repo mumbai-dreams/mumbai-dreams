@@ -46,6 +46,8 @@ def head(parts=((BASE, 0.42), ('Medical_Male_01', 0.30), ('Male_Adult_15', 0.28)
     P = M['P'].copy()
     U = cornuv(M)
     inner = (U[:, 0] < 0.32) & (U[:, 1] > 0.60)  # bag of the mouth, teeth, tongue
+    if skull is None:
+        inner &= (P[:, 2] > -0.075) & (P[:, 1] > 1.507)  # the women's pictures have hair and neck in the same corner
     f = region(U[:, 0], U[:, 1]) * ~inner
     tot = sum(w for _, w in parts)
     acc = np.zeros_like(P)

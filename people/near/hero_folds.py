@@ -164,6 +164,10 @@ def fold(body=0.060, sleeve=0.030, tall=-0.012, bend=0.30, seed=4):
         c_ = (a * b).sum(1)[:, None]
         o2 = o * c_ + np.cross(v, o) + v * (v * o).sum(1, keepdims=True) / np.maximum(1 + c_, 0.2)
         S[k] = (Z[T[t]] * w[..., None]).sum(1) + o2
+    r_ = S['rag.P']
+    top = r_[:, 1].max()
+    r_[:, 1] = top - (top - r_[:, 1]) * 1.62
+    S['rag.P'] = r_
     S.update({'vest.' + k: v for k, v in V.items()})
     np.savez(OUT + 'shirt.npz', **S)
     d = np.linalg.norm(Z - P0, axis=1) * 1000
@@ -215,13 +219,19 @@ def vest(B, names, rest, seed=8):
     q, t, w = BVH(sk['P'], sk['T']).near(X, 0.2)
     nn = nz((Ns[sk['T'][t]] * w[..., None]).sum(1))
     X = X + nn * np.maximum(np.minimum(h0, 0.0026) - ((X - q) * nn).sum(1), 0)[:, None]
+    for _ in range(3):
+        X = relax(X, T, 17, 14)
+        X = even(X, T, 3)
     X = X * free[:, None] + P * (1 - free[:, None])
+    ry = np.arctan2(P[:, 0], P[:, 2] + 0.004)[T]
+    ry = np.where((ry.max(1) - ry.min(1) > np.pi)[:, None] & (ry < 0), ry + 2 * np.pi, ry) * 0.165
+    UV = np.stack([(ry + 0.6) / 2.4, P[:, 1][T] / 2.0], 2)
     print(
         'vest',
         len(P),
         'moved: middle %.1f, most %.1f mm' % (np.median(np.linalg.norm(X - P, axis=1)) * 1000, np.linalg.norm(X - P, axis=1).max() * 1000),
     )
-    return dict(P=X, T=T, U=M['U'], K=M['K'], W=M['W'])
+    return dict(P=X, T=T, U=UV, K=M['K'], W=M['W'])
 
 
 def view(L, yaw, W=520, H=660, px=0.00125, cy=1.16):

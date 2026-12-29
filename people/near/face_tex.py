@@ -160,6 +160,8 @@ def paint(sp, name):
     hard = both(sp.get('beardl', H.BEARDL))
     bm = poly(hard, 16) * (1 - poly(both(H.MOUTH), 4)) if sp.get('beard', 0) > 0 else np.zeros((Q, Q), np.float32)
     hm = np.clip((blur(poly(both(hl), 2), 10 * F) - 0.46) * 2.1, 0, 1) ** 1.25 if hl else np.zeros((Q, Q), np.float32)
+    if sp['hair']['kind'] == 'ring':
+        hm = hm * sm(0.118, 0.205, v + 0.06 * au)  # a bald crown shines like skin
     stub = blur(
         poly(
             both(
