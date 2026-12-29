@@ -522,8 +522,8 @@ module.exports = async ({ ev }) => {
     SCR.back();
     return { ok: 'fast ' + t1.toFixed(0) + ' s, slow ' + s.toFixed(0) + ' s, taken over, stopped', bad };
   });
-  await T('lead', () => {
-    /* the three things the lead asked for on 29 December, 08:33 */ const bad = [],
+  await T('early', () => {
+    /* three early wishes */ const bad = [],
       see = (c, t) => {
         if (!c) bad.push(t);
       };
@@ -531,7 +531,7 @@ module.exports = async ({ ev }) => {
     pg('gfx');
     frame(0.05);
     see(/ × .*High/.test(MENU.el.ts.textContent), 'line: ' + MENU.el.ts.textContent);
-    /* how long loading took, for the lead's photos (19x) */ {
+    /* how long loading took, for pictures of the page */ {
       const W = WARM.log.splice(0),
         E = WARM.end;
       WARM.log.push(['Waking up the city', 500], ['Ready', 9000]);

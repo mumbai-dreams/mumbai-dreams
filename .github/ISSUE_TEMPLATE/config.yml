@@ -2,7 +2,7 @@ blank_issues_enabled: true
 contact_links:
   - name: Looking for something to do?
     url: https://github.com/mumbai-dreams/mumbai-dreams/blob/main/docs/FIRST_TASKS.md
-    about: Thirty tasks for an evening or a weekend. Many need no programming.
+    about: 130 tasks, most of them for an evening or a weekend. Half of them need no programming.
   - name: A security problem, or trouble with somebody here
     url: https://github.com/mumbai-dreams/mumbai-dreams/security/advisories/new
     about: Please write in private. Only the maintainers can read it.

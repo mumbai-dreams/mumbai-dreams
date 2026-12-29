@@ -7,7 +7,6 @@ if (!process.env.PRIO)
   try {
     require('os').setPriority(8);
   } catch (e) {}
-/* three test programs at a time on this machine (two cores, 6 GB): wait for a turn and book the memory. PRIO=1 is for the lead */
 const fs = require('fs'),
   vm = require('vm'),
   path = require('path'),

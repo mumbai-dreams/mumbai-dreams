@@ -19,18 +19,18 @@ U0 = 6.2564e-5
 LAMP = np.array([0.2126, 0.7152, 0.0722])
 # of = who wears it (same mesh, other photograph), then the way it is combed (person.scalp), L and vol in millimetres; beard: length, how many
 SETS = dict(
-    biz=dict(of=['h_biz', 'h_mx1', 'h_mx4'], hair=dict(kind='short', L=34, side=0.48, vol=5.5, n=1500, part=34, locks=230, curl=0.7)),
-    a11=dict(of=['h_a11', 'h_mx5'], hair=dict(kind='short', L=26, side=0.55, vol=4.0, n=1500, part=-30, locks=260, curl=0.6)),
-    a14=dict(of=['h_a14', 'h_mx3'], hair=dict(kind='short', L=20, side=0.75, vol=3.2, n=1400, part=30, locks=300, curl=0.6)),
-    poln=dict(of=['h_poln'], hair=dict(kind='short', L=15, side=0.55, vol=2.6, n=1500, part=28, locks=420, curl=0.4), beard=(9, 700)),
-    a08=dict(of=['h_a08'], hair=dict(kind='short', L=34, side=0.32, vol=6.0, n=1500, part=-32, locks=190, curl=0.9)),
-    med=dict(of=['h_med', 'h_mx2', 'h_mx6'], hair=dict(kind='short', L=46, side=0.40, vol=6.5, n=1600, part=36, locks=170, curl=2.0)),
-    a09=dict(of=['h_a09'], hair=dict(kind='slick', L=85, vol=4.5, n=1400, part=0, locks=200, curl=1.6, k=9)),
+    biz=dict(of=['h_biz', 'h_mx1', 'h_mx4'], hair=dict(kind='short', k=6, L=34, side=0.48, vol=5.5, n=1500, part=34, locks=230, curl=0.7)),
+    a11=dict(of=['h_a11', 'h_mx5'], hair=dict(kind='short', k=6, L=26, side=0.55, vol=4.0, n=1500, part=-30, locks=260, curl=0.6)),
+    a14=dict(of=['h_a14', 'h_mx3'], hair=dict(kind='short', k=6, L=20, side=0.75, vol=3.2, n=1400, part=30, locks=300, curl=0.6)),
+    poln=dict(of=['h_poln'], hair=dict(kind='short', k=6, L=15, side=0.55, vol=2.6, n=1500, part=28, locks=420, curl=0.4), beard=(9, 700)),
+    a08=dict(of=['h_a08'], hair=dict(kind='short', k=6, L=34, side=0.32, vol=6.0, n=1500, part=-32, locks=190, curl=0.9)),
+    med=dict(of=['h_med', 'h_mx2', 'h_mx6'], hair=dict(kind='short', k=6, L=46, side=0.40, vol=6.5, n=1600, part=36, locks=170, curl=2.0)),
+    a09=dict(of=['h_a09'], hair=dict(kind='slick', L=85, vol=4.5, n=1400, part=0, locks=200, curl=1.6, k=8)),
     a15=dict(of=['h_a15'], hair=dict(kind='crop', L=13, vol=3.0, n=600, locks=160, curl=0.8), beard=(15, 1500)),
-    a17=dict(of=['h_a17'], hair=dict(kind='crop', L=13, vol=3.0, n=500, locks=160, curl=0.8), beard=(12, 900)),
+    a17=dict(of=['h_a17'], bare=1, hair=dict(kind='crop', L=13, vol=3.0, n=500, locks=160, curl=0.8), beard=(12, 900)),
     wood=dict(of=['h_wood'], hair=dict(kind='crop', L=13, vol=3.0, n=500, locks=160, curl=0.8), beard=(12, 900)),
-    f05=dict(of=['h_f05', 'h_fx3'], hair=dict(kind='long', L=190, vol=5.0, n=1300, part=20, locks=170, curl=5.0, k=9)),
-    f08=dict(of=['h_f08', 'h_fx4'], hair=dict(kind='long', L=300, vol=5.0, n=1300, part=-14, locks=170, curl=6.0, k=10)),
+    f05=dict(of=['h_f05', 'h_fx3'], hair=dict(kind='long', L=190, vol=5.0, n=1300, part=20, locks=170, curl=5.0, k=8)),
+    f08=dict(of=['h_f08', 'h_fx4'], hair=dict(kind='long', L=300, vol=5.0, n=1300, part=-14, locks=170, curl=6.0, k=9)),
     fmed=dict(
         of=['h_fmed', 'h_fx1', 'h_fx2', 'h_fx5', 'h_fx6'],
         hair=dict(kind='tied', vol=3.0, n=1500, part=0, locks=260, curl=1.0, k=8, at=(0, -0.018, -0.112), knot='none'),
@@ -228,6 +228,7 @@ def build(name, st):
         cap = r0[:, 1] > (1.647 if f else 1.712)
         ln = np.linalg.norm(np.diff(s['P'], axis=1), axis=2).sum(1)
         free &= (ln > 0.003) & ~face
+        free &= ~((np.abs(r0[:, 0]) < 0.066) & (r0[:, 2] > 0.035) & ('bare' in st))
         ao = s['ao'] * (np.linspace(0.55, 1.0, k)[None] if s is S else 1.0)
         O.append(
             dict(

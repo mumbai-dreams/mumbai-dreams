@@ -14,7 +14,7 @@ The game speaks English, Hindi and Marathi today. We would like it to speak ever
 3. Lines that begin with `#` tell you where the words stand in the game. You can keep them.
 4. Send the file as a pull request. If you have never done that: open the issue of your language and paste the text there. Somebody puts it in for you.
 
-No need to write code, and no need to install anything. If you want to see the words in their place, build the game with the three commands in the [README](../../README.md).
+No need to write code, and no need to install anything. If you want to see the words in their place, [play the game in the browser](https://mumbai-dreams.github.io/mumbai-dreams/).
 
 ## What makes a good line
 

@@ -14,5 +14,8 @@
   { "name": "map", "color": "006b75", "description": "Streets, places, neighbourhoods" },
   { "name": "testing", "color": "bfd4f2", "description": "Trying the game and telling what happens" },
   { "name": "speed", "color": "d4c5f9", "description": "Faster pictures, faster loading, less memory" },
-  { "name": "documentation", "color": "0075ca", "description": "Texts about the project" }
+  { "name": "documentation", "color": "0075ca", "description": "Texts about the project" },
+  { "name": "accessibility", "color": "0e7c86", "description": "Playable for everybody: eyes, ears, hands" },
+  { "name": "language", "color": "0b7a4b", "description": "A language the game does not speak yet" },
+  { "name": "adopt a street", "color": "f4511e", "description": "Be the one who knows this place. No programming" }
 ]
