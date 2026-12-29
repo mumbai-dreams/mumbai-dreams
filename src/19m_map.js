@@ -333,7 +333,7 @@ const WAY = (() => {
         }
       const onto6 = E[to >> 1].cls === 6 && E[from >> 1].cls !== 6,
         turned = to === (from ^ 1) || (a > 2.55 && nameOf(to) === nameOf(from));
-      if (turned && a > 2.2) kind = 'U';
+      /* on foot nobody turns round at a corner, he goes round it */ if (turned && a > 2.2) kind = !R.foot ? 'U' : net > 0 ? 'SL' : 'SR';
       else if (a >= 0.92) {
         if (alt.length || a > 1.2) kind = a > 2.35 ? (net > 0 ? 'SL' : 'SR') : net > 0 ? 'L' : 'R';
       } else if (a >= 0.44) {
@@ -389,8 +389,10 @@ const WAY = (() => {
       b = 1e9,
       bk = i0,
       bt = 0;
-    const from = c[i0] - 40,
-      to = c[i0] + 170;
+    /* counted from the last place itself: one straight piece can be longer than all of this */ const here =
+        c[i0] + (c[i0 + 1] - c[i0]) * (R.f || 0),
+      from = here - 40,
+      to = here + 170;
     while (i0 > 0 && c[i0] > from) i0--;
     for (let i = i0; i < n - 1 && c[i] <= to; i++) {
       const ax = p[i * 2],
@@ -564,7 +566,7 @@ const TURNARROW = {
   A: 'M24 43S10 28 10 18.500a14 14 0 0128 0C38 28 24 43 24 43zM24 13a5.500 5.500 0 100 11 5.500 5.500 0 000-11z',
 };
 const turnSvg = (k, s) =>
-  `<svg viewBox="0 0 48 48" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${k === 'A' ? 4 : 6.5}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TURNARROW[k] || TURNARROW.S}"/></svg>`;
+  `<svg viewBox="0 0 48 48" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${k === 'A' ? 3.4 : 4.6}" aria-hidden="true"><path d="${TURNARROW[k] || TURNARROW.S}"/></svg>`;
 
 /* ---------- drawing the streets. One painter for the big picture, for the tiles under the small map and for the sharp close view ---------- */
 const MS = 0.42;
@@ -581,18 +583,21 @@ const PathC =
         bezierCurveTo() {}
       }
     : Path2D;
+/* night blue, one family of colours for both maps, the same as in the pause menu: streets are lighter the larger they are, and only the way has a colour of its own */
 const COLR = {
-  sea: '#143646',
-  shoal: '#1b4557',
-  land: '#25221e',
-  block: '#35302a',
-  house: '#4b443b',
-  park: '#2f5638',
-  beach: '#a08a5e',
-  r: ['#cda75a', '#b59a63', '#96886b', '#6c6558', '#58524a', '#8a7f69', '#e3c27a'],
-  edge: '#131110',
-  rail: '#a99f90',
-  one: 'rgba(15,12,9,.62)',
+  sea: '#0c192b',
+  shoal: '#102036',
+  land: '#141a2b',
+  block: '#1d2438',
+  house: '#283049',
+  park: '#1a2e35',
+  beach: '#2a3044',
+  r: ['#8390b3', '#707d9f', '#5c688a', '#47536f', '#3d4763', '#4a5673', '#8d9ac0'],
+  edge: '#0f1423',
+  rail: '#56617f',
+  one: 'rgba(9,11,24,.6)',
+  way: '#ffb62e',
+  ink: '#0b0f1e',
 };
 const mX = x => (x - LM.x0) * MS,
   mZ = z => (z - LM.z0) * MS,
@@ -821,7 +826,7 @@ const PICT = {
 };
 /* family: d = diamond, o = disc, s = square with round corners, h = six sides. n: English, Hindi, Marathi */
 const KINDS = {
-  story: { c: '#ffd23c', p: 'd', n: ['Story', 'कहानी', 'कथा'] },
+  story: { c: '#ffb62e', p: 'd', n: ['Story', 'कहानी', 'कथा'] },
   work: { c: '#4fe08a', p: 'o', n: ['Fares and work', 'सवारी और काम', 'भाडी आणि कामं'] },
   race: { c: '#e98bff', p: 'o', n: ['Races', 'रेस', 'शर्यती'] },
   crew: { c: '#ff9a4d', p: 'o', n: ['Crew corners', 'टोलियों के अड्डे', 'टोळ्यांचे अड्डे'] },
@@ -896,18 +901,21 @@ const kindName = k => KINDS[k].n[{ en: 0, hi: 1, mr: 2 }[uiLang()]],
     h: 'M6.300 1.500h11.400L23.400 12l-5.700 10.500H6.300L.6 12z',
   };
 const pictSvg = (p, c, f, s = 24) =>
-  `<svg viewBox="-1 -1 26 26" width="${s}" height="${s}" aria-hidden="true"><path d="${PLATE[f]}" fill="${c}" stroke="#14110d" stroke-width="1.6"/><path d="${PICT[p]}" fill="#14110d" fill-rule="evenodd" transform="translate(12 12) scale(${f === 'd' ? 0.56 : 0.7}) translate(-12 -12)"/></svg>`;
+  `<svg viewBox="-1 -1 26 26" width="${s}" height="${s}" aria-hidden="true"><path d="${PLATE[f]}" fill="${c}" stroke="#0b0f1e" stroke-width="1.6"/><path d="${PICT[p]}" fill="#0b0f1e" fill-rule="evenodd" transform="translate(12 12) scale(${f === 'd' ? 0.56 : 0.7}) translate(-12 -12)"/></svg>`;
 const _pc = {},
   pathOf = d => _pc[d] || (_pc[d] = typeof Path2D === 'undefined' ? {} : new Path2D(d));
-/* s: size of the plate in dots */
+/* s: size of the plate in dots. On the small map (UI.pale) every plate is pale, only the goal of the way is amber */
+const PALE = '#ccd4e8';
+const paleOf = c => (!UI.pale ? c : UI.goal ? COLR.way : PALE);
 function drawSign(g, x, y, p, c, f, s) {
+  c = paleOf(c);
   g.save();
   g.translate(x, y);
   const k = s / 24;
   g.scale(k, k);
   g.translate(-12, -12);
   g.fillStyle = c;
-  g.strokeStyle = '#14110d';
+  g.strokeStyle = COLR.ink;
   g.lineWidth = 2.4;
   g.stroke(pathOf(PLATE[f]));
   g.fill(pathOf(PLATE[f]));
@@ -915,98 +923,48 @@ function drawSign(g, x, y, p, c, f, s) {
   const q = f === 'd' ? 0.56 : 0.7;
   g.scale(q, q);
   g.translate(-12, -12);
-  g.fillStyle = '#14110d';
+  g.fillStyle = COLR.ink;
   g.fill(pathOf(PICT[p] || PICT.mark), 'evenodd');
   g.restore();
 }
 
-/* ---------- the shape of the small map: an arch, like the city's own gates and arcades ---------- */
-const ARCH = { w: 188, h: 224, p: null };
-function archOutline(w, h, m) {
-  /* from the foot on the left, over the top, to the foot on the right */ const x0 = m,
-    x1 = w - m,
-    y0 = m,
-    y1 = h - m,
-    cx = w / 2,
-    ys = y0 + (y1 - y0) * 0.47,
-    P = [[x0, y1]],
-    n = 11,
-    bz = (a, b, c, d) => {
-      for (let i = 0; i <= n; i++) {
-        const t = i / n,
-          u = 1 - t;
-        P.push([
-          u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0],
-          u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1],
-        ]);
-      }
-    };
-  const q = (cx - x0) * 0.46,
-    r = ys - y0;
-  bz([x0, ys], [x0, ys - r * 0.62], [cx - q, y0 + r * 0.07], [cx, y0]);
-  bz([cx, y0], [cx + q, y0 + r * 0.07], [x1, ys - r * 0.62], [x1, ys]);
-  P.push([x1, y1]);
-  return P;
-}
-/* two plainer shapes for whoever wants them: the line of points always climbs the left side first, health and breath run along it */
+/* ---------- the shape of the small map: a plain sheet with a thin line round it. OUTLN gives the outline of a sheet w x h, m inside its edge ---------- */
+const ARCH = { w: 220, h: 152, foot: 10, kind: 'wide' };
 const OUTLN = {
-  arch: archOutline,
+  wide: (w, h, m) => [
+    [m, h - m],
+    [m, m],
+    [w - m, m],
+    [w - m, h - m],
+  ],
   round: (w, h, m) => {
     const r = w / 2 - m,
       P = [];
-    for (let i = 0; i <= 47; i++) {
-      const a = PI / 2 + 0.16 + ((TAU - 0.32) * i) / 47;
-      P.push([w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r]);
-    }
-    return P;
-  },
-  square: (w, h, m) => {
-    const x0 = m,
-      x1 = w - m,
-      y0 = m,
-      y1 = h - m,
-      r = Math.max(3, 15 - m * 0.6),
-      P = [[x0, y1]],
-      q = (cx, cy, a) => {
-        for (let i = 0; i <= 4; i++) P.push([cx + Math.cos(a + (i * PI) / 8) * r, cy + Math.sin(a + (i * PI) / 8) * r]);
-      };
-    q(x0 + r, y0 + r, PI);
-    q(x1 - r, y0 + r, -PI / 2);
-    P.push([x1, y1]);
+    for (let i = 0; i < 64; i++) P.push([w / 2 + Math.cos((i / 64) * TAU) * r, h / 2 + Math.sin((i / 64) * TAU) * r]);
     return P;
   },
 };
+OUTLN.square = OUTLN.wide;
 function archShape(kind) {
   const A = ARCH,
-    f = OUTLN[kind] || archOutline;
-  A.kind = OUTLN[kind] ? kind : 'arch';
-  A.w = A.kind === 'arch' ? 188 : 204;
-  A.h = A.kind === 'arch' ? 224 : 204;
-  const e = $('mini');
+    f = OUTLN[kind] || OUTLN.wide;
+  A.kind = OUTLN[kind] ? kind : 'wide';
+  [A.w, A.h] = { wide: [220, 152], square: [178, 178], round: [186, 186] }[A.kind];
+  /* under the map there is room for two thin lines, health and breath */ const e = $('mini');
   if (e) {
     e.style.width = A.w + 'px';
-    e.style.height = A.h + 'px';
+    e.style.height = A.h + A.foot + 'px';
   }
-  A.out = f(A.w, A.h, 5);
-  A.clip = f(A.w, A.h, 8);
-  A.rim = f(A.w, A.h, 17);
-  const half = (P, a, b) => {
-    const Q = P.slice(a, b);
-    let L = 0;
-    Q.forEach((p, i) => {
-      p = Q[i] = [p[0], p[1], 0];
-      if (i) L += hyp(p[0] - Q[i - 1][0], p[1] - Q[i - 1][1]);
-      p[2] = L;
-    });
-    return { Q, L };
-  };
-  const n = A.out.length,
-    m = n / 2;
-  A.left = half(A.out, 0, m);
-  A.right = half(A.out.slice().reverse(), 0, m);
+  /* whatever stands above the small map asks how high it reaches */ document.documentElement.style.setProperty(
+    '--map',
+    A.h + A.foot + 14 + 'px',
+  );
+  A.clip = f(A.w, A.h, 0);
+  A.out = f(A.w, A.h, 0.5);
+  A.rim = f(A.w, A.h, 13);
 }
-archShape('arch');
-/* where a line from (cx, cy) along (dx, dy) leaves the arch */
+archShape('wide');
+/* where a line from (cx, cy) along (dx, dy) leaves the sheet */
 function archExit(cx, cy, dx, dy) {
   const P = ARCH.rim;
   let b = 1e9;
@@ -1019,23 +977,15 @@ function archExit(cx, cy, dx, dy) {
     if (Math.abs(det) < 1e-6) continue;
     const t = ((ax - cx) * ey - (ay - cy) * ex) / det,
       u = ((ax - cx) * dy - (ay - cy) * dx) / det;
-    if (t > 0 && u >= 0 && u <= 1 && t < b) b = t;
+    /* a hair more at both ends: a line through a corner finds one of the two sides */ if (t > 0 && u >= -1e-6 && u <= 1.000001 && t < b)
+      b = t;
   }
   return b;
 }
-const strokePts = (g, P, L = 1e9) => {
+const sheetPath = (g, P) => {
   g.beginPath();
-  for (let i = 0; i < P.length; i++) {
-    const p = P[i];
-    if (i && p[2] !== undefined && p[2] > L) {
-      const a = P[i - 1],
-        t = (L - a[2]) / (p[2] - a[2] || 1);
-      g.lineTo(a[0] + (p[0] - a[0]) * t, a[1] + (p[1] - a[1]) * t);
-      break;
-    }
-    i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]);
-  }
-  g.stroke();
+  P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
+  g.closePath();
 };
 
 /* ---------- places by kind. The fixed ones are collected once, shops as they become known, markers of other files as they come and go ---------- */
@@ -1336,6 +1286,49 @@ Object.assign(UI, {
     const next = b && MARK.list.includes(b) ? b : GAME.active ? null : (STORY[GAME.mission] || {}).mk || null;
     this.setRoute(next);
   },
+  /* on foot: which way the line goes from where he stands, seen through the camera. '' = ahead of him, L, R, or U = behind him.
+     Who gets on along the line needs no word, wherever he looks. d = how far the next corner is: the line is looked at up to there, not round it */
+  heading(R, at, d) {
+    const p = R.pts,
+      c = R.cum;
+    let w = this.hw,
+      a = '';
+    const first = !w || w.R !== R;
+    if (first) {
+      this.hd = '';
+      w = this.hw = { R, at, v: w ? w.v : 0, a: '', n: 0 };
+    }
+    /* metres a second along the line, a little smoothed */ w.v += (clamp((at - w.at) / 0.1, -5, 5) - w.v) * 0.2;
+    w.at = at;
+    if (d >= 4 && w.v < 0.5) {
+      const to = at + clamp(d - 1, 3, 14);
+      let i = (R.k || 0) + 1;
+      while (i < c.length - 1 && c[i] < to) i++;
+      const t = sat((to - c[i - 1]) / (c[i] - c[i - 1] || 1)),
+        x = p[i * 2 - 2] + (p[i * 2] - p[i * 2 - 2]) * t - PL.x,
+        z = p[i * 2 - 1] + (p[i * 2 + 1] - p[i * 2 - 1]) * t - PL.z,
+        q = wrapA(Math.atan2(x, z) - CAM.yaw),
+        far = Math.abs(q),
+        was = this.hd;
+      if (hyp(x, z) > 1.5 && far > (was ? 0.6 : 0.95)) a = far > (was === 'U' ? 2.1 : 2.45) ? 'U' : q > 0 ? 'L' : 'R';
+    }
+    /* a new answer has to hold for half a second before it is given; ten looks a second */
+    w.n = a === w.a ? w.n + 1 : 0;
+    w.a = a;
+    if (first || !a || w.n > 4) this.hd = a;
+    return this.hd;
+  },
+  /* the street the way runs along from here, or the next one with a name */
+  street(R, at) {
+    let a = 0;
+    for (const l of R.legs) {
+      a += l.s1 - l.s0;
+      const n = MAP.edges[l.q >> 1].name;
+      if (a > at + 4 && n) return n;
+      if (a > at + 160) break;
+    }
+    return 0;
+  },
   /* the plate beside the small map: far off it only shows an arrow and a distance, near the turn it speaks, at the turn it is loud */
   paintTurn(R, s, at) {
     const T = this.el.turn,
@@ -1351,19 +1344,41 @@ Object.assign(UI, {
       sp = PL.on ? Math.abs(PL.on.v) : PL.sp,
       nearD = PL.on ? Math.max(110, sp * 9) : 42,
       nowD = PL.on ? Math.max(34, sp * 2.6) : 13;
-    const st = R.sky ? 'far' : d < nowD ? 'now' : d < nearD ? 'near' : 'far';
+    let st = R.sky ? 'far' : d < nowD ? 'now' : d < nearD ? 'near' : 'far';
     const show = mode > 0 && left > (PL.on ? 16 : 5) && !(R.off > 60 && R.foot);
-    const k = R.sky ? 'S' : st === 'far' && d > 420 ? 'S' : s ? s.k : 'S',
-      txt = R.sky ? L.air : st === 'far' ? (d > 420 && s && s.k !== 'A' ? L.go : s ? wayText(s) : L.go) : s ? wayText(s) : L.go,
-      key = show + k + st + txt + wayDist(d) + Math.round(secs / 60) + wayDist(left) + mode + lost;
+    /* what to say. The place itself only when it is close; on foot first of all which way to go, when he looks elsewhere */
+    const goal = s && s.k === 'A',
+      close = goal && d < (R.foot ? 60 : 150),
+      hd = R.foot && !R.sky ? this.heading(R, at, goal ? 99 : d) : '',
+      n = R.foot && !R.sky ? this.street(R, at) : 0;
+    let k = s ? s.k : 'S',
+      txt = s ? wayText(s) : L.go,
+      dist = d;
+    if (R.sky) {
+      k = 'S';
+      txt = L.air;
+    } else if (close && R.foot) {
+      if (hd === 'U') k = 'U';
+      txt = hd === 'U' ? L.U[0] : L['A' + hd];
+    } else if (hd) {
+      st = 'far';
+      dist = left;
+      k = hd;
+      txt = n ? L[k][MAP.names[n] === this.ls ? 3 : 2].replace('%', roadName(n)) : L[k][0];
+    } else if ((goal && !close) || (st === 'far' && d > 420)) {
+      k = 'S';
+      txt = !R.foot ? L.go : n ? L.on.replace('%', roadName(n)) : '';
+    }
+    const key = show + k + st + txt + wayDist(dist) + Math.round(secs / 60) + wayDist(left) + mode + lost;
     if (key === this.tk) return;
     this.tk = key;
     T.classList.toggle('on', show && mode > 1);
     T.className = (show && mode > 1 ? 'on ' : '') + st + (lost ? ' lost' : '');
-    const mins = Math.max(1, Math.round(secs / 60)),
-      foot = `${wayDist(left)}  ·  ${L.min.replace('%', mins)}`;
+    const mins = L.min.replace('%', Math.max(1, Math.round(secs / 60))),
+      /* the same distance is not said twice */ foot =
+        st !== 'now' && wayDist(dist) === wayDist(left) ? mins : `${wayDist(left)}  ·  ${mins}`;
     if (show && mode > 1)
-      ((T.innerHTML = `<i>${turnSvg(k, st === 'far' ? 26 : 36)}</i><div><b>${st === 'now' ? L.now : wayDist(d)}</b><span></span><small></small></div>`),
+      ((T.innerHTML = `<i>${turnSvg(k, st === 'far' ? 26 : 36)}</i><div><b>${st === 'now' ? L.now : wayDist(dist)}</b><span></span><small></small></div>`),
         (T.querySelector('span').textContent = txt),
         (T.querySelector('small').textContent = foot));
     const big = show && mode > 2 && st !== 'far' && s && s.k !== 'A';
@@ -1413,7 +1428,7 @@ Object.assign(UI, {
         d.data[k] = a[0];
         d.data[k + 1] = a[1];
         d.data[k + 2] = a[2];
-        d.data[k + 3] = t.own ? 70 : 42;
+        d.data[k + 3] = t.own ? 38 : 24;
       }
     g.putImageData(d, 0, 0);
     mapTurf = c;
@@ -1459,7 +1474,8 @@ Object.assign(UI, {
         return;
       }
       const ro = c === '#ffd23c' || c === '#7fd3ff' || c === '#fff';
-      g.fillStyle = '#14110d';
+      if (this.pale) c = ro ? '#fff' : cc('#ff6a55');
+      g.fillStyle = COLR.ink;
       g.beginPath();
       if (ro) g.arc(x, y, 4.6 * s, 0, TAU);
       else {
@@ -1500,9 +1516,9 @@ Object.assign(UI, {
       g.scale(s * 1.05, s * 1.05);
       g.translate(-12, -12);
       g.lineWidth = 3;
-      g.strokeStyle = '#14110d';
+      g.strokeStyle = COLR.ink;
       g.stroke(pathOf(PICT.mark));
-      g.fillStyle = c;
+      g.fillStyle = paleOf(c);
       g.fill(pathOf(PICT.mark), 'evenodd');
       g.restore();
       return;
@@ -1516,16 +1532,16 @@ Object.assign(UI, {
       drawSign(g, x, y, p, c, k === 'X' ? 'd' : (KINDS[ICONK[k]] || KINDS.story).p, 21 * s);
       return;
     }
-    g.fillStyle = '#14110d';
+    g.fillStyle = COLR.ink;
     g.beginPath();
     g.arc(x, y, 9.4 * s, 0, TAU);
     g.fill();
-    g.fillStyle = c;
+    g.fillStyle = paleOf(c);
     g.beginPath();
     g.arc(x, y, 7.8 * s, 0, TAU);
     g.fill();
-    g.fillStyle = '#14110d';
-    g.font = `700 ${11.5 * s}px "Baloo 2",sans-serif`;
+    g.fillStyle = COLR.ink;
+    g.font = `700 ${12.5 * s}px "Barlow Condensed","Baloo 2",sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(k, x, y + 0.8 * s);
@@ -1538,7 +1554,6 @@ Object.assign(UI, {
       c = R.cum,
       n = c.length,
       k0 = R.k || 0,
-      col = this.routeFor && this.routeFor.icon === '₹' ? '#4fe08a' : this.routeFor === this.way ? '#6fd0ff' : '#ffe14d',
       s = this.step,
       stop = s && ahead ? s.at : 1e9;
     let sx, sz;
@@ -1568,10 +1583,10 @@ Object.assign(UI, {
       g.stroke();
     };
     g.lineJoin = g.lineCap = 'round';
-    g.strokeStyle = 'rgba(16,13,10,.92)';
-    g.lineWidth = w * 1.75;
+    g.strokeStyle = 'rgba(9,11,24,.7)';
+    g.lineWidth = w * 1.85;
     run(0, 1e9);
-    g.strokeStyle = col;
+    g.strokeStyle = COLR.way;
     g.lineWidth = w;
     if (stop < 1e8) {
       g.globalAlpha = 0.55;
@@ -1585,20 +1600,19 @@ Object.assign(UI, {
       c = this.el.mini,
       D = Math.min(4, (devicePixelRatio || 1) * uiScale),
       W = A.w,
-      H = A.h;
-    if (c.width !== Math.round(W * D)) {
+      H = A.h,
+      F = H + A.foot;
+    if (c.width !== Math.round(W * D) || c.height !== Math.round(F * D)) {
       c.width = Math.round(W * D);
-      c.height = Math.round(H * D);
+      c.height = Math.round(F * D);
     }
     const g = this.mc,
       R = this.route,
       v = PL.on;
     g.setTransform(D, 0, 0, D, 0, 0);
-    g.clearRect(0, 0, W, H);
+    g.clearRect(0, 0, W, F);
     g.save();
-    g.beginPath();
-    A.clip.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
-    g.closePath();
+    sheetPath(g, A.clip);
     g.clip();
     g.fillStyle = COLR.sea;
     g.fillRect(0, 0, W, H);
@@ -1608,7 +1622,7 @@ Object.assign(UI, {
     if (v && s && s.at !== undefined && R && s.at - (R.at || 0) < 90 && sp < 16) want = Math.max(want, 0.62);
     want *= SET.mzoom || 1;
     this.zm = damp(this.zm || want, want, 2, 0.03);
-    this.oy = damp(this.oy ?? 0, v ? 34 : 12, 3, 0.03);
+    this.oy = damp(this.oy ?? 0, v ? H * 0.2 : H * 0.07, 3, 0.03);
     const z = this.zm,
       turn = SET.north ? PI : CAM.yaw,
       cx = W / 2,
@@ -1620,8 +1634,7 @@ Object.assign(UI, {
     g.translate(-PL.x, -PL.z);
     const r = hyp(W / 2, H / 2 + this.oy) / z;
     drawStreets(g, PL.x - r, PL.z - r, PL.x + r, PL.z + r, Math.max(0.51, z * D));
-    g.drawImage(mapTurf, LM.x0, LM.z0, (mapTurf.width * 4) / MS, (mapTurf.height * 4) / MS);
-    this.routeLine(g, 5 / z, true);
+    this.routeLine(g, 4.2 / z, true);
     if (s && s.x !== undefined && R) {
       /* an arrow lies where you turn */ const q = R.legs,
         i = R.steps.indexOf(s);
@@ -1638,13 +1651,13 @@ Object.assign(UI, {
         g.translate(s.x, s.z);
         g.rotate(-h);
         const k = 1 / z;
-        g.fillStyle = '#fff';
-        g.strokeStyle = '#14110d';
+        g.fillStyle = COLR.way;
+        g.strokeStyle = COLR.ink;
         g.lineWidth = 2 * k;
         g.beginPath();
-        g.moveTo(0, 13 * k);
-        g.lineTo(7.5 * k, 2 * k);
-        g.lineTo(-7.5 * k, 2 * k);
+        g.moveTo(0, 12 * k);
+        g.lineTo(6.5 * k, 2 * k);
+        g.lineTo(-6.5 * k, 2 * k);
         g.closePath();
         g.stroke();
         g.fill();
@@ -1694,25 +1707,26 @@ Object.assign(UI, {
           }
       }
     }
-    for (const p of POI.near || []) put(p.x, p.z, false, (x, y) => drawSign(g, x, y, p.p || p.k, KINDS[p.k].c, KINDS[p.k].p, 14));
+    /* all signs are pale here: only the goal of the way is amber, and who is after him is red */ this.pale = true;
+    for (const p of POI.near || []) put(p.x, p.z, false, (x, y) => drawSign(g, x, y, p.p || p.k, PALE, KINDS[p.k].p, 13));
     this.blips((x, zz, k, col, m) => {
       const spot = !!KINDS[k];
       if (spot && POI.off.has(k)) return;
       const big = m && (m === this.routeFor || m === this.way);
       if (m && m.icon === 'R' && m.label !== 'Checkpoint' && !big && hyp(x - PL.x, zz - PL.z) > 400) return;
       if (m && (m.icon === 'H' || m.icon === 'B' || m.turf) && !big && hyp(x - PL.x, zz - PL.z) * z > 130) return;
-      put(x, zz, !(spot || k === 'dot' || (k === 'cab' && hyp(x - PL.x, zz - PL.z) > 900)), (X, Y) =>
-        this.icon(g, X, Y, k, col, big ? 0.95 : spot ? 0.68 : 0.8),
-      );
+      put(x, zz, !(spot || k === 'dot' || (k === 'cab' && hyp(x - PL.x, zz - PL.z) > 900)), (X, Y) => {
+        this.goal = big;
+        this.icon(g, X, Y, k, col, big ? 0.9 : spot ? 0.64 : 0.74);
+      });
     });
+    this.pale = this.goal = false;
     /* the police draw what they can see for a round map that turned with the camera: their pen is moved to where this one has its middle */ if (
       BEFORE_.drawMini !== none_
     ) {
       const S = c.clientWidth || W;
       g.save();
-      g.beginPath();
-      A.clip.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
-      g.closePath();
+      sheetPath(g, A.clip);
       g.clip();
       g.translate(cx, cy);
       g.rotate(turn - CAM.yaw);
@@ -1723,83 +1737,72 @@ Object.assign(UI, {
         g.restore();
       }
     }
-    /* you */ g.save();
+    /* you */ g.fillStyle = 'rgba(255,255,255,.16)';
+    g.beginPath();
+    g.arc(cx, cy, 12.5, 0, TAU);
+    g.fill();
+    g.save();
     g.translate(cx, cy);
     g.rotate(turn - (v ? v.yaw : PL.yaw));
     g.fillStyle = '#fff';
-    g.strokeStyle = '#14110d';
-    g.lineWidth = 2.6;
-    g.lineJoin = 'round';
     g.beginPath();
-    g.moveTo(0, -9.5);
-    g.lineTo(7, 7.5);
-    g.lineTo(0, 3.6);
-    g.lineTo(-7, 7.5);
+    g.moveTo(0, -9.4);
+    g.lineTo(6.9, 7.6);
+    g.lineTo(0, 3.9);
+    g.lineTo(-6.9, 7.6);
     g.closePath();
-    g.stroke();
     g.fill();
     g.restore();
-    /* the frame: health climbs the left side, breath the right one; both meet at the top */ g.lineJoin = 'round';
-    g.lineCap = 'round';
-    g.strokeStyle = '#14110d';
-    g.lineWidth = 9;
-    g.beginPath();
-    A.out.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])));
-    g.closePath();
-    g.stroke();
-    const hp = sat(PL.hp / 100),
-      st = sat(PL.st / 100),
-      low = PL.hp < 30;
-    g.lineWidth = 4.2;
-    g.strokeStyle = '#26382c';
-    strokePts(g, A.left.Q);
-    g.strokeStyle = '#40371c';
-    strokePts(g, A.right.Q);
-    if (hp > 0.01) {
-      g.strokeStyle = cc(low ? ((GU.uTime.value * 2.4) % 1 < 0.5 ? '#ff5a45' : '#c22a14') : '#63d683');
-      strokePts(g, A.left.Q, A.left.L * hp);
-    }
-    if (st > 0.01) {
-      g.strokeStyle = '#f5b400';
-      strokePts(g, A.right.Q, A.right.L * st);
-    }
-    /* the taxi's own band along the foot */ if (A.kind !== 'round') {
-      g.fillStyle = '#14110d';
-      g.fillRect(1, H - 11, W - 2, 10);
-      g.fillStyle = '#f5b400';
-      for (let i = 0; i < 22; i++) g.fillRect(5 + (i * (W - 10)) / 22, H - 9 + (i % 2) * 3.2, (W - 10) / 22, 3.2);
-    }
-    /* north */ if (!SET.north || true) {
+    /* north, a letter at the edge */ {
       const a = turn + PI,
         dx = Math.sin(a),
         dy = -Math.cos(a),
-        e = archExit(cx, cy, dx, dy) + 9;
-      const x = cx + dx * e,
-        y = cy + dy * e;
-      g.fillStyle = '#14110d';
-      g.beginPath();
-      g.arc(x, y, 8.6, 0, TAU);
-      g.fill();
-      g.fillStyle = '#ffd23c';
-      g.font = '700 11.5px "Baloo 2",sans-serif';
+        e = archExit(cx, cy, dx, dy) + 3;
+      g.fillStyle = 'rgba(255,255,255,.74)';
+      g.font = '600 12.5px "Barlow Condensed","Baloo 2",sans-serif';
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText({ en: 'N', hi: 'उ', mr: 'उ' }[uiLang()], x, y + 0.8);
+      g.fillText({ en: 'N', hi: 'उ', mr: 'उ' }[uiLang()], cx + dx * e, cy + dy * e + 0.6);
+    }
+    /* a thin line round it */ g.strokeStyle = 'rgba(255,255,255,.3)';
+    g.lineWidth = 1;
+    sheetPath(g, A.out);
+    g.stroke();
+    /* health and breath: two thin lines under the map, there as long as one of them is not full */ {
+      const hp = sat(PL.hp / 100),
+        st = sat(PL.st / 100),
+        low = PL.hp < 30,
+        w = (W - 8) / 2;
+      this.bars = damp(this.bars || 0, hp < 0.995 || st < 0.97 ? 1 : 0, 3, 0.032);
+      if (this.bars > 0.02) {
+        g.globalAlpha = Math.min(1, this.bars * 1.2);
+        const bar = (x, k, c) => {
+          g.fillStyle = 'rgba(7,9,24,.62)';
+          g.fillRect(x - 1, H + 4, w + 2, 6);
+          g.fillStyle = 'rgba(255,255,255,.22)';
+          g.fillRect(x, H + 5, w, 4);
+          g.fillStyle = c;
+          g.fillRect(x, H + 5, w * k, 4);
+        };
+        bar(1, hp, low ? ((GU.uTime.value * 2.4) % 1 < 0.5 && !TM.calm() ? '#ffb3a2' : '#ff6a4d') : '#fff');
+        bar(W - w - 1, st, '#ffcf73');
+        g.globalAlpha = 1;
+      }
     }
     /* in the calmest size the next turn is only a word at the foot of the map */ if ((SET.guide ?? 2) === 1 && R && (s || R.sky)) {
       const t = wayDist(R.sky ? R.len : Math.max(0, s.at - (R.at || 0)));
-      g.font = '700 17px "Khand",sans-serif';
-      const w = g.measureText(t).width + 34;
-      g.fillStyle = '#14110de8';
-      g.fillRect(cx - w / 2, H - 37, w, 23);
-      g.fillStyle = '#ffe08a';
+      g.font = '700 17px "Barlow Condensed","Baloo 2",sans-serif';
+      const w = g.measureText(t).width + 36;
+      g.fillStyle = 'rgba(9,11,24,.84)';
+      g.fillRect(cx - w / 2, H - 30, w, 23);
+      g.fillStyle = '#fff';
       g.textAlign = 'left';
       g.textBaseline = 'middle';
-      g.fillText(t, cx - w / 2 + 26, H - 24.4);
+      g.fillText(t, cx - w / 2 + 28, H - 17.6);
       g.save();
-      g.translate(cx - w / 2 + 4, H - 35);
+      g.translate(cx - w / 2 + 5, H - 28);
       g.scale(0.4, 0.4);
-      g.strokeStyle = '#ffe08a';
+      g.strokeStyle = COLR.way;
       g.lineWidth = 6.5;
       g.lineCap = g.lineJoin = 'round';
       g.stroke(pathOf(TURNARROW[R.sky ? 'S' : s.k] || TURNARROW.S));
@@ -2112,7 +2115,7 @@ Object.assign(UI, {
       this.mapQi = { car, foot, R };
       const secs = R ? R.t : 0,
         min = t => L.min.replace('%', Math.max(1, Math.round(t / 60)));
-      e.innerHTML = `${pictSvg(q.sp || 'mark', q.c || '#6fd0ff', q.f || 'o', 34)}<div><b></b><span></span></div>`;
+      e.innerHTML = `${pictSvg(q.sp || 'mark', q.c || COLR.way, q.f || 'o', 34)}<div><b></b><span></span></div>`;
       e.querySelector('b').textContent = q.n || '';
       e.querySelector('span').textContent = R
         ? [wayDist(R.len), car && min(car.t) + ' ' + L.car, foot && min(foot.t) + ' ' + L.walk, L.by.replace('%', wayClock(secs))]
@@ -2196,19 +2199,22 @@ Object.assign(UI, {
         return true;
       },
       lang = uiLang();
-    const txt = (t, x, y, sz, col, f = 'Baloo 2', w = 700) => {
-        g.font = `${w} ${sz}px "${f}",sans-serif`;
+    /* f: 'b' = Barlow Condensed, 't' = Teko for Devanagari names */
+    const face = (sz, f, w) =>
+        `${w} ${f === 't' ? sz * 1.2 : sz * 1.1}px ${f === 't' ? '"Teko","Baloo 2"' : '"Barlow Condensed","Baloo 2"'},sans-serif`,
+      txt = (t, x, y, sz, col, f = 'b', w = 600) => {
+        g.font = face(sz, f, w);
         g.textAlign = 'center';
         g.textBaseline = 'middle';
         g.lineJoin = 'round';
-        g.lineWidth = sz * 0.28;
-        g.strokeStyle = 'rgba(16,13,10,.9)';
+        g.lineWidth = sz * 0.3;
+        g.strokeStyle = 'rgba(11,15,30,.82)';
         g.strokeText(t, x, y);
         g.fillStyle = col;
         g.fillText(t, x, y);
       },
-      wide = (t, sz, f = 'Baloo 2', w = 700) => {
-        g.font = `${w} ${sz}px "${f}",sans-serif`;
+      wide = (t, sz, f = 'b', w = 600) => {
+        g.font = face(sz, f, w);
         return g.measureText(t).width;
       };
     /* signs: markers first, then places; crowded ones wait until you come closer */ const seen = (this.mapSeen = []),
@@ -2302,7 +2308,7 @@ Object.assign(UI, {
         y = q.Y + 19 * big;
       if (free(q.X, y, w, s * u)) {
         box.push([q.X, y, w, s * u]);
-        txt(t, q.X, y, s * u, '#fff3d6');
+        txt(t, q.X, y, s * u, '#fff');
       }
     };
     for (const q of seen) if (q.m && (q.m === this.routeFor || q.way || q.i === 'M')) lab(q, 14);
@@ -2322,7 +2328,7 @@ Object.assign(UI, {
         y = Y(p[1]),
         s = (k > 0.2 ? 16 : 13) * u,
         a = lang === 'en' ? p[2] : p[3],
-        w = wide(a, s, lang === 'en' ? 'Baloo 2' : 'Yatra One', lang === 'en' ? 700 : 400) + 8;
+        w = wide(lang === 'en' ? a.toUpperCase() : a, s, lang === 'en' ? 'b' : 't', 700) + 10;
       if (x < -60 || y < -30 || x > W + 60 || y > H + 30 || k > 2.4 * u) continue;
       let yy = y;
       if (!free(x, yy, w, s * 1.9)) {
@@ -2331,11 +2337,11 @@ Object.assign(UI, {
       }
       box.push([x, yy + (k > 0.2 ? 7 * u : 0), w, s * (k > 0.2 ? 2.1 : 1.1)]);
       if (lang === 'en') {
-        txt(a, x, yy, s, '#f3e6c4');
-        if (k > 0.2 * u) txt(p[3], x, yy + 16 * u, 13 * u, '#e0b566', 'Yatra One', 400);
+        txt(a.toUpperCase(), x, yy, s, '#fff', 'b', 700);
+        if (k > 0.2 * u) txt(p[3], x, yy + 17.5 * u, 12.5 * u, '#a9b4d2', 't', 500);
       } else {
-        txt(a, x, yy, s, '#f3e6c4', 'Yatra One', 400);
-        if (k > 0.2 * u) txt(p[2], x, yy + 16 * u, 12.5 * u, '#cdbd95', 'Baloo 2', 500);
+        txt(a, x, yy, s, '#fff', 't', 700);
+        if (k > 0.2 * u) txt(p[2], x, yy + 16 * u, 12.5 * u, '#a9b4d2', 'b', 500);
       }
     }
     if (k > 0.4 * u) {
@@ -2353,7 +2359,7 @@ Object.assign(UI, {
         if (r > PI / 2) r -= PI;
         if (r < -PI / 2) r += PI;
         const s = (k > 1.2 * u ? 14 : 12.5) * u,
-          w = wide(n, s, 'Baloo 2', lang === 'en' ? 500 : 700),
+          w = wide(n, s, 'b', 500),
           bw = Math.abs(Math.cos(r)) * w + 10,
           bh = Math.abs(Math.sin(r)) * w + 10;
         if (!free(x, y, bw, bh)) continue;
@@ -2362,7 +2368,7 @@ Object.assign(UI, {
         g.save();
         g.translate(x, y);
         g.rotate(r);
-        txt(n, 0, 0, s, '#ffffff', 'Baloo 2', lang === 'en' ? 500 : 700);
+        txt(n, 0, 0, s, '#e4e9f6', 'b', 500);
         g.restore();
       }
     }
@@ -2373,9 +2379,13 @@ Object.assign(UI, {
     g.translate(X(PL.x), Y(PL.z));
     g.rotate(PI - (PL.on ? PL.on.yaw : PL.yaw));
     g.scale(u, u);
+    g.fillStyle = 'rgba(255,255,255,.16)';
+    g.beginPath();
+    g.arc(0, 0, 18, 0, TAU);
+    g.fill();
     g.fillStyle = '#fff';
-    g.strokeStyle = '#14110d';
-    g.lineWidth = 3;
+    g.strokeStyle = COLR.ink;
+    g.lineWidth = 2;
     g.lineJoin = 'round';
     g.beginPath();
     g.moveTo(0, -13);
@@ -2403,7 +2413,7 @@ Object.assign(UI, {
         g.lineTo(a * 24, b * 24);
       }
       g.lineCap = 'round';
-      g.strokeStyle = '#14110d';
+      g.strokeStyle = 'rgba(11,15,30,.8)';
       g.lineWidth = 6;
       g.stroke();
       g.strokeStyle = '#fff';
@@ -2576,6 +2586,6 @@ HOOK.load.push(() => {
 {
   const st = document.createElement('style');
   st.textContent =
-    '.mkh{font:700 13.5px/1 "Baloo 2",sans-serif;color:#cdbd92;padding:12px 9px 5px 7px;margin-top:5px;border-top:1px solid #fff3d62e}';
+    '.mkh{font:600 15px/1.3 var(--ft);letter-spacing:.14em;text-transform:uppercase;color:#ffcf73;padding:13px 9px 5px 8px;margin-top:7px;border-top:1px solid rgba(255,255,255,.18)}.dvn .mkh{letter-spacing:.02em;font-size:18px}';
   document.head.appendChild(st);
 }

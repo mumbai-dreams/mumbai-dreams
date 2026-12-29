@@ -363,6 +363,15 @@ SV.clean = s => {
   s.p = num_(s.p, 0, 1e9, 0);
   s.id = typeof s.id === 'string' ? s.id : '';
   if (!isObj(s.x)) s.x = {};
+  /* hours in the account book and the messages were once written "6:15 pm" */
+  const hour24 = t => {
+      const q = /^(\d{1,2})(?::(\d\d))? ([ap])m$/.exec(typeof t === 'string' ? t : '');
+      return q ? String((+q[1] % 12) + (q[3] === 'p' ? 12 : 0)).padStart(2, '0') + ':' + (q[2] || '00') : t;
+    },
+    book = isObj(s.x.khata) && s.x.khata.log,
+    msg = isObj(s.x.phone) && s.x.phone.msg;
+  if (Array.isArray(book)) for (const l of book) if (isObj(l)) l.t = hour24(l.t);
+  if (Array.isArray(msg)) for (const l of msg) if (isObj(l)) l.at = hour24(l.at);
   if (!isObj(s.lost)) delete s.lost;
   const w = s.w;
   if (!isObj(w) || ![w.x, w.z, w.yaw].every(Number.isFinite) || w.x < LM.x0 || w.z < LM.z0 || w.x > LM.x0 + LM.w || w.z > LM.z0 + LM.h)
@@ -1289,9 +1298,11 @@ const hClock = h => {
         : trf('{h} h {m} min played', { h: Math.floor(s / 3600), m: Math.floor((s % 3600) / 60) });
 /* the name of the place in the letters of the language in use */ const placeN = c =>
     uiLang() === 'en' ? c.pl || 'Mumbai' : c.dv || c.pl || 'मुंबई',
-  taskN = q => {
-    const m = uiLang() !== 'en' && STORY.concat(CAMP.C).find(m => m.title === q);
-    return (m && m.dev) || q;
+  /* a mission of the campaign has its name in both languages, the older ones share one */ taskN = q => {
+    if (uiLang() === 'en') return q;
+    const m = STORY.concat(CAMP.C).find(m => m.title === q),
+      t = m && m.id ? tr(q) : q;
+    return t !== q ? t : (m && m.dev) || q;
   },
   howN = r => tr(HOWT[r.head.how] || 'saved');
 SV.line = r => {
@@ -1620,7 +1631,7 @@ SV.mapPic = (c, x, z) => {
     g.setTransform(k, 0, 0, k, 200 - x * k, 96 - z * k);
     paintMap(g, x - 250, z - 122, x + 250, z + 112, k);
     g.setTransform(1, 0, 0, 1, 0, 0);
-    UI.icon(g, 200, 96, 'W', '#ffd23c', 1.5);
+    UI.icon(g, 200, 96, 'W', COLR.way, 1.5);
   } catch (e) {}
 };
 /* go on from a save */

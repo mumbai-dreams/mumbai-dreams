@@ -131,10 +131,8 @@ body.ph #speed{opacity:0!important}body.ph #toast{right:306px}body.phc #hud>*{op
     bt: c.querySelector('.bt'),
   });
 }
-const clock12 = h => {
-  const m = Math.floor(h * 60 + 0.01) % 1440;
-  return ((Math.floor(m / 60) + 11) % 12) + 1 + ':' + String(m % 60).padStart(2, '0');
-};
+/* the same hour as beside the small map, to the minute: 21:10 */
+const phoneTime = h => hhmm(h);
 const unread = () => PHONE.msg.filter(m => !m.read).length;
 /* ---------- the home screen and its apps ---------- */
 const APPS = [
@@ -183,7 +181,16 @@ const APPS = [
   },
   { k: 'set', n: 'Settings', go: () => pApp(appSettings) },
 ];
-/* an app: () => ({ t: title, d: Devanagari, rows: [{ t, s, e, ic, go(), lr(dir), n(ew) }], html }) */
+/* an app: () => ({ n: name of the page in English, t: what it holds, d: its name in Devanagari, or a person, the title of a paper, rows: [{ t, s, e, ic, go(), lr(dir), n(ew) }], html }) */
+/* the heading of a page and the line below it, in the language of the game */
+const pHead = A => {
+  const deva = isDeva(A.d || '');
+  if (A.d && !deva) return [A.d, A.t];
+  const own = uiLang() !== 'en',
+    t = A.n && tr(A.n),
+    head = own ? (t && t !== A.n ? t : A.d || A.t) : A.n || A.t;
+  return [head, A.t !== head && A.t !== A.n ? A.t : A.s || ''];
+};
 function pApp(f) {
   PHONE.stack.push([PHONE.app, PHONE.i]);
   PHONE.app = f;
@@ -221,7 +228,7 @@ function pDraw() {
   }
   if (!P.app) {
     const h = clockH();
-    b.innerHTML = `<div class="clk"><b>${clock12(h)}</b><span>${esc(UI.ls || 'Mumbai')}</span></div><div class="grid"></div>`;
+    b.innerHTML = `<div class="clk"><b>${phoneTime(h)}</b><span>${esc(UI.ls || 'Mumbai')}</span></div><div class="grid"></div>`;
     const g = b.querySelector('.grid');
     APPS.forEach((a, i) => {
       const q = document.createElement('div'),
@@ -244,8 +251,9 @@ function pDraw() {
   P.cols = A.cols || 1;
   P.A = A;
   b.innerHTML = '<div class="hd"><b></b><span></span></div>';
-  b.querySelector('.hd b').textContent = A.d || A.t;
-  b.querySelector('.hd span').textContent = A.d ? A.t : A.s || '';
+  const [h1, h2] = pHead(A);
+  b.querySelector('.hd b').textContent = h1;
+  b.querySelector('.hd span').textContent = h2;
   const w = document.createElement('div');
   w.className = A.gal ? 'gal' : A.html ? 'txt' : 'list';
   if (A.pre) {
@@ -377,7 +385,7 @@ HOOK.sim.push(dt => {
     if (P.call) stepCall(dt);
     if ((P.u -= dt) < 0) {
       P.u = 1;
-      P.el.tm.textContent = clock12(clockH());
+      P.el.tm.textContent = phoneTime(clockH());
       if (P.app === appStats) pDraw();
     }
   } else if (HERO.phone) pHand();
@@ -434,6 +442,7 @@ function appContacts() {
     };
   return {
     t: 'Contacts',
+    n: 'Contacts',
     d: 'संपर्क',
     ok: 'Call',
     rows: [
@@ -738,6 +747,7 @@ function sendMail(who, txt, id) {
 function appMessages() {
   return {
     t: unread() ? unread() + ' new' : 'All read',
+    n: 'Messages',
     d: 'संदेश',
     ok: 'Read',
     rows: PHONE.msg.length
@@ -804,6 +814,7 @@ function appBook() {
   const L = KHATA.log;
   return {
     t: 'Balance ₹' + Math.round(PL.money).toLocaleString('en-IN'),
+    n: 'Khata',
     d: 'खाता',
     rows: L.length
       ? L.map(l => ({
@@ -818,6 +829,7 @@ function appAwards() {
   const n = Object.keys(AWARD.got).length;
   return {
     t: n + ' of ' + AWARDS.length + (AWARD.off ? '  ·  closed after a magic word' : ''),
+    n: 'Awards',
     d: 'बक्षिसे',
     rows: AWARDS.map(([k, a, d, s]) => ({ t: a, s, ic: AWARD.got[k] ? 'star' : 'stats', e: AWARD.got[k] ? 'YES' : '' })).sort(
       (a, b) => (b.e ? 1 : 0) - (a.e ? 1 : 0),
@@ -829,6 +841,7 @@ function appWords() {
     w = PHONE.word || '';
   return {
     t: 'Type it on the keyboard, then Enter',
+    n: 'Magic word',
     d: 'जादूचा शब्द',
     ok: w ? 'Say it' : K.length ? 'Say it' : '',
     pre: '<div class="bub word">' + (esc(w) || '…') + '</div>',
@@ -901,6 +914,7 @@ function newsNow() {
 function appNews() {
   return {
     t: 'The Evening Meter',
+    n: 'News',
     d: 'बातम्या',
     ok: 'Read',
     rows: newsNow().map(([a, b]) => ({
@@ -916,6 +930,7 @@ function appRadio() {
     cur = SND.radioOn();
   return {
     t: 'Radio',
+    n: 'Radio',
     d: 'रेडिओ',
     ok: 'Play',
     rows: N.map((n, i) => ({
@@ -958,7 +973,7 @@ function appStats() {
       ...STATX.map(f => f()).filter(Boolean),
     ];
   if (LIFE.mods.length) R.unshift(...LIFE.mods.map(m => [m.n, fmtT(m.t)]));
-  return { t: 'My meter', d: 'माझं मीटर', rows: R.map(([t, e]) => ({ t, e: String(e) })) };
+  return { n: 'My meter', t: 'My meter', d: 'माझं मीटर', rows: R.map(([t, e]) => ({ t, e: String(e) })) };
 }
 {
   let lx = null,
@@ -1024,6 +1039,7 @@ function findShop(bs) {
 function appFind() {
   return {
     t: 'Nearest open shop',
+    n: 'Find',
     d: 'शोधा',
     ok: 'Show the way',
     rows: FIND.map(([t, ic, bs]) => ({
@@ -1096,7 +1112,7 @@ function appJobs() {
       phoneOff();
     },
   });
-  return { t: 'Paid work and trouble', d: 'काम', ok: 'Show the way', rows: R };
+  return { n: 'Work', t: 'Paid work and trouble', d: 'काम', ok: 'Show the way', rows: R };
 }
 function appSettings() {
   const q = (t, L, i, f) => ({ t, e: '‹ ' + L[i] + ' ›', lr: d => f((i + d + L.length) % L.length) }),
@@ -1108,6 +1124,7 @@ function appSettings() {
     };
   return {
     t: 'Left and right to change',
+    n: 'Settings',
     d: 'सेटिंग्ज',
     ok: 'Change',
     rows: [
@@ -1157,13 +1174,19 @@ function appGallery() {
   return ALBUM.length
     ? {
         t: ALBUM.length + (ALBUM.length > 1 ? ' pictures' : ' picture'),
+        n: 'Gallery',
         d: 'छायाचित्रे',
         gal: 1,
         cols: 2,
         ok: 'Save to disk',
         rows: ALBUM.map(a => ({ c: a.c, go: () => savePic(a.c) })),
       }
-    : { t: 'Gallery', d: 'छायाचित्रे', rows: [{ t: 'No pictures yet', s: 'Open the camera and take one', ic: 'cam', go: () => photoOn() }] };
+    : {
+        n: 'Gallery',
+        t: 'Gallery',
+        d: 'छायाचित्रे',
+        rows: [{ t: 'No pictures yet', s: 'Open the camera and take one', ic: 'cam', go: () => photoOn() }],
+      };
 }
 function savePic(c) {
   c.toBlob(

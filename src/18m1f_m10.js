@@ -2562,7 +2562,7 @@ M10.show = () => {
 campaign({
   id: 'M10',
   title: 'Old Friends, New Debts',
-  dev: 'पुराने दोस्त, नए क़र्ज़',
+  dev: 'जुने मित्र, नवी कर्जं',
   act: 'Act I',
   brief: 'Imran has well-paid work. Philomena Lobo has a wardrobe. There is only one evening.',
   at: () => m10At(1.4, 2.9),

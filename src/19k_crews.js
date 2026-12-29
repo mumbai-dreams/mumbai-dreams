@@ -1159,6 +1159,7 @@ const { CREW, crewCall, crewRep, crewFeel, recruit, followers, dismissAll } = ((
   ];
   {
     const app = () => ({
+        n: 'Crews',
         t: 'Crews',
         d: 'टोळ्या',
         rows: TURF.map((t, i) =>

@@ -136,7 +136,9 @@ SCN.M03_open = {
       p = (a, y, b) => GRJ.p(a, y, b);
     u.walk([GRJ.w(-4, 3.6), GRJ.w(-2.4, 2.9)], { sp: 0.8 });
     r.look = u;
-    S.cut(S.wide(p(1.6, 1.7, 6.2), p(-2.4, 1.5, 0.6), { p2: p(1.0, 1.65, 5.6), d: 7, fov: 40, see: [r], name: 'nine in the morning' }));
+    S.cut(
+      S.wide(p(1.6, 1.7, 6.2), p(-2.4, 1.5, 0.6), { p2: p(1.45, 1.67, 5.95), d: 7, fov: 40, see: [r, u], name: 'nine in the morning' }),
+    );
     yield 1.6;
     yield* S.until(S.there(u), 7);
     u.turn(r);

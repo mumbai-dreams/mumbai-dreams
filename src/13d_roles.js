@@ -1110,6 +1110,7 @@ const ROLE = {
     const o = someone(R, 'm', R.p(['youth', 'ganji', 'youth']), {
       shirt: R.p(hexes('5a6a8a 7a6a5a 8a8a80 4a5a4a')),
       pant: R.p(PANT),
+      head: R.p(HMW),
       fat: R.r(-0.4, 0.2),
       pace: [0.95, 1.2],
     });

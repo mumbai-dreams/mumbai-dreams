@@ -15,6 +15,8 @@ The game works in metres. The zero point lies near Churchgate, at 18.935 north, 
 | Gateway of India | 1009 | 1438 | | Girgaon | -200 | -1850 |
 | CSMT | 1062 | -516 | | Chowpatty | -1450 | -2230 |
 | Flora Fountain | 690 | 270 | | Malabar Hill | -2250 | -2250 |
+| Building site Surya One | -202 | -1357 | | Glass house of Surya Cityworks | -601 | 987 |
+| Chandan Lane, the blue fence | 242 | -1233 | | | | |
 
 **Where am I?** Open the console of the browser (`F12`) and type `game.state`: it shows `x` and `z`. On foot, `PL.x = 454; PL.z = -1614` takes you to Kalbadevi Road. More names with their places are in the list `PLACES` in `src/00_core.js`.
 
@@ -38,7 +40,7 @@ Most of the results between the steps are in the folder too, so you can look at 
 
 **Made by rules:** the houses are not the real ones. `05_city.py` sets them along the real streets, with measures and a style for each quarter: Art Deco by the sea, Gothic stone in the Fort, narrow chawls in the bazaars. The game then gives each house its shape, its balconies, its shops with trade and name, the stalls before it and the people who belong there. All chance comes from fixed numbers: the same corner looks the same on every computer.
 
-**Made by hand:** the landmarks, in `src/09_landmarks.js` and `src/09c_stations.js`, at their true places.
+**Made by hand:** the landmarks, in `src/09_landmarks.js` and `src/09c_stations.js`, at their true places. A few places exist only in this game: the garage of the Rathods (`src/09f_rathod.js`), and the building sites and the glass house of the invented firm Surya Cityworks (`src/09h_surya.js` to `09k_chandan.js`). `clearPlot` in `src/09d_tower.js` takes the ordinary houses away where such a place stands. For the story one dead end is closed, too: `src/00ad_closedlane.js` does that before anybody asks where a street runs.
 
 ## The street plan, and how to check it
 

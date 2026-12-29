@@ -328,7 +328,8 @@ function applyLook(p, now) {
   const o = DAY.over,
     r = WX.rain || 0,
     day = sat(p.sunI / 3) * (1 - p.moon),
-    vl = CLD.veil;
+    vl = CLD.veil,
+    night = p.moon;
   if (o > 0.004) {
     const deep = Math.pow(sat((r - 0.28) / 0.72), 1.3),
       m = (p.mid.r + p.mid.g + p.mid.b) / 3;
@@ -398,6 +399,7 @@ function applyLook(p, now) {
   GU.uDisc.value.copy(p.sun).multiplyScalar(p.disc);
   GU.uMie.value.set(p.mieX, p.mieY, p.mieZ, 0);
   GU.uMoonK.value = p.moon;
+  GU.uCldN.value = night * (1 - 0.5 * o);
   GU.uLampOn.value = p.on;
   HALO.k.value = p.halo;
   HALO.tone.value = p.tone;

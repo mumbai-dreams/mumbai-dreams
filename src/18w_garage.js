@@ -3372,12 +3372,13 @@ function handLine(g, t, x, y, s, col, R, o = {}) {
     let X = x;
     g.textBaseline = 'alphabetic';
     g.textAlign = 'left';
+    const F = z => (HANDLETTERS.ok ? `400 ${z}px "Kalam","Baloo 2"` : `500 ${z}px "Baloo 2"`);
     let z = s * 1.22;
-    g.font = `500 ${z}px "Baloo 2"`;
+    g.font = F(z);
     const W = g.measureText(t).width;
     if (o.max && W > o.max) {
       z *= o.max / W;
-      g.font = `500 ${z}px "Baloo 2"`;
+      g.font = F(z);
     }
     for (const q of t.split(' ')) {
       const w = g.measureText(q + ' ').width;
@@ -3656,6 +3657,9 @@ function rbLayout() {
   if (end) {
     P.push([], [end]);
   }
+  /* behind his last line his son goes on (18wc) */ const O = typeof rOwn === 'function' ? rOwn() : [];
+  for (let i = 0; i < O.length; i += per) P.push(O.slice(i, i + per));
+  if (P.length & 1) P.push([]);
   RBOOK.P = P;
   RBOOK.n = P.length / 2;
   P.forEach((r, p) =>
@@ -3738,23 +3742,29 @@ function rbPaint(g, sp) {
     }
     pg.forEach((q, j) => {
       const last = q.id === 'last',
+        me = !!q.me,
+        pen = me ? '#22242c' : ink,
         y = H * (last ? 0.3 : 0.205 + j * 0.185),
-        d = 3 + ((q.id.length * 7 + j * 5) % 24),
-        m = 1 + (((q.sum / 10 + j * 3) | 0) % 12),
+        d0 = 10 + (q.dt || 0),
+        d = me ? (d0 > 30 ? d0 - 30 : d0) : 3 + ((q.id.length * 7 + j * 5) % 24),
+        m = me ? (d0 > 30 ? 7 : 6) : 1 + (((q.sum / 10 + j * 3) | 0) % 12),
         wx = x0 + (W / 2) * 0.13,
         ww = (W / 2) * 0.655;
-      if (!last) handLine(g, d + '/' + m, x0 + (W / 2) * 0.02, y, 24, ink, R, { max: (W / 2) * 0.09 });
+      if (!last) handLine(g, d + '/' + m, x0 + (W / 2) * 0.02, y, 24, pen, R, { max: (W / 2) * 0.09 });
       const T = [
-        [q.who[L], 32, ink],
-        [q.home[L], 27, ink],
-        [q.work[L], 27, ink],
+        [q.who[L], 32, pen],
+        [q.home[L], 27, pen],
+        [q.work[L], 27, pen],
         [q.note[L], 27, '#3a3a44'],
       ].filter(t => t[0] !== '—');
       T.forEach(([t, z, c], i) =>
-        handLine(g, t, wx + (i ? 10 : 0), y + i * H * 0.0415, last ? z * 1.35 : z, c, R, { max: ww - 14, sl: i === 3 ? 0.26 : 0.16 }),
+        handLine(g, t, wx + (i ? 10 : 0), y + i * H * 0.0415, last ? z * 1.35 : z, c, R, {
+          max: ww - 14,
+          sl: me ? 0.02 : i === 3 ? 0.26 : 0.16,
+        }),
       );
       if (q.sum)
-        handLine(g, dv ? String(q.sum).replace(/\d/g, c => '०१२३४५६७८९'[c]) : String(q.sum), x0 + (W / 2) * 0.83, y, 32, ink, R, {
+        handLine(g, dv ? String(q.sum).replace(/\d/g, c => '०१२३४५६७८९'[c]) : String(q.sum), x0 + (W / 2) * 0.83, y, 32, pen, R, {
           max: (W / 2) * 0.15,
         });
       if (q.st === 'paid') {
@@ -3765,7 +3775,7 @@ function rbPaint(g, sp) {
         g.lineTo(x0 + (W / 2) * 0.872, y + 42);
         g.lineTo(x0 + (W / 2) * 0.93, y + 4);
         g.stroke();
-      } else if (q.sum) {
+      } else if (q.sum && !me) {
         g.strokeStyle = 'rgba(29,47,110,.75)';
         g.lineWidth = 3;
         g.beginPath();
@@ -4050,7 +4060,16 @@ function fatherDraw(g, w, h, R) {
   g.strokeRect(0, 0, w, h);
 }
 /* the picture on the wall. A real one, taken in the city itself, if the pack 'rathod' brings it; until then the drawing, as soft and grainy as an old print */
-const FATHER = { img: null };
+/* a photograph that fills the frame x y w h, or false while there is none */
+const photoIn = (g, im, x, y, w, h) => {
+  if (!im || !im.width) return false;
+  const k = Math.min(im.width / w, im.height / h),
+    a = w * k,
+    b = h * k;
+  g.drawImage(im, (im.width - a) / 2, (im.height - b) / 2, a, b, x, y, w, h);
+  return true;
+};
+const FATHER = { img: null, sea: null };
 function fatherPic(g, w, h, R) {
   if (FATHER.img) {
     g.drawImage(FATHER.img, 0, 0, w, h);
@@ -4109,37 +4128,41 @@ function rpWalls(g) {
   at('photo', (w, h, R) => fatherPic(g, w, h, R));
   /* the calendar nobody has turned since the month he left: one day ringed in red */ at('cal', (w, h, R) => {
     oldPaper(g, w, h, '#efe6cc', R);
-    const G = g.createLinearGradient(0, 0, 0, h * 0.46);
-    G.addColorStop(0, '#2f6a8c');
-    G.addColorStop(0.6, '#e8b45c');
-    G.addColorStop(1, '#c8582c');
-    g.fillStyle = G;
-    g.fillRect(14, 14, w - 28, h * 0.42);
-    g.fillStyle = '#f7ecc0';
-    g.beginPath();
-    g.arc(w * 0.66, h * 0.28, 26, 0, TAU);
-    g.fill();
-    g.fillStyle = '#1c2c3a';
-    g.beginPath();
-    g.moveTo(14, h * 0.37);
-    g.quadraticCurveTo(w * 0.4, h * 0.3, w - 14, h * 0.38);
-    g.lineTo(w - 14, h * 0.445);
-    g.lineTo(14, h * 0.445);
-    g.fill();
-    g.fillStyle = '#0f1a22';
-    g.beginPath();
-    g.moveTo(w * 0.2, h * 0.37);
-    g.lineTo(w * 0.42, h * 0.37);
-    g.lineTo(w * 0.38, h * 0.395);
-    g.lineTo(w * 0.24, h * 0.395);
-    g.fill();
-    g.fillRect(w * 0.305, h * 0.27, 3, h * 0.1);
-    g.fillStyle = '#e9dcc0';
-    g.beginPath();
-    g.moveTo(w * 0.315, h * 0.275);
-    g.lineTo(w * 0.4, h * 0.355);
-    g.lineTo(w * 0.315, h * 0.355);
-    g.fill();
+    /* above the days a photograph of the sea at evening; until it is there, a print of one */ if (
+      !photoIn(g, FATHER.sea, 14, 14, w - 28, h * 0.42)
+    ) {
+      const G = g.createLinearGradient(0, 0, 0, h * 0.46);
+      G.addColorStop(0, '#2f6a8c');
+      G.addColorStop(0.6, '#e8b45c');
+      G.addColorStop(1, '#c8582c');
+      g.fillStyle = G;
+      g.fillRect(14, 14, w - 28, h * 0.42);
+      g.fillStyle = '#f7ecc0';
+      g.beginPath();
+      g.arc(w * 0.66, h * 0.28, 26, 0, TAU);
+      g.fill();
+      g.fillStyle = '#1c2c3a';
+      g.beginPath();
+      g.moveTo(14, h * 0.37);
+      g.quadraticCurveTo(w * 0.4, h * 0.3, w - 14, h * 0.38);
+      g.lineTo(w - 14, h * 0.445);
+      g.lineTo(14, h * 0.445);
+      g.fill();
+      g.fillStyle = '#0f1a22';
+      g.beginPath();
+      g.moveTo(w * 0.2, h * 0.37);
+      g.lineTo(w * 0.42, h * 0.37);
+      g.lineTo(w * 0.38, h * 0.395);
+      g.lineTo(w * 0.24, h * 0.395);
+      g.fill();
+      g.fillRect(w * 0.305, h * 0.27, 3, h * 0.1);
+      g.fillStyle = '#e9dcc0';
+      g.beginPath();
+      g.moveTo(w * 0.315, h * 0.275);
+      g.lineTo(w * 0.4, h * 0.355);
+      g.lineTo(w * 0.315, h * 0.355);
+      g.fill();
+    }
     T('JAI BHARAT TYRES  ·  GRANT ROAD', w / 2, h * 0.475, kh(22), '#7a1f1a');
     g.fillStyle = '#8e2a1c';
     g.fillRect(14, h * 0.5, w - 28, 44);
@@ -4583,22 +4606,34 @@ HOOK.load.push(() => {
   r.keep_ = s;
 });
 /* the real photograph, if there is one: a package { father: picture as text } */
+/* a package can be opened only once: whoever wants something out of it (18wa too) waits for the same promise */
+const rPrints = () =>
+  RATHOD.prints ||
+  (RATHOD.prints =
+    typeof asset === 'function' && asset.has && asset.has('rathod') ? asset('rathod').then(s => JSON.parse(s)) : Promise.resolve({}));
 HOOK.load.push(() => {
-  if (typeof asset === 'function' && asset.has && asset.has('rathod'))
-    asset('rathod')
-      .then(s => {
-        const im = new Image();
-        im.onload = () => {
-          FATHER.img = im;
+  rPrints()
+    .then(J => {
+      const im = new Image();
+      im.onload = () => {
+        FATHER.img = im;
+        if (RPT.on) rpSend(2, rpWalls);
+        if (RTS.t) {
+          rthPaint(RATHOD.st.grow);
+          RTS.t.needsUpdate = true;
+        }
+      };
+      if (J.father) im.src = J.father;
+      if (J.sea) {
+        const q = new Image();
+        q.onload = () => {
+          FATHER.sea = q;
           if (RPT.on) rpSend(2, rpWalls);
-          if (RTS.t) {
-            rthPaint(RATHOD.st.grow);
-            RTS.t.needsUpdate = true;
-          }
         };
-        im.src = JSON.parse(s).father;
-      })
-      .catch(e => console.warn('rathod: picture', e.message));
+        q.src = J.sea;
+      }
+    })
+    .catch(e => console.warn('rathod: picture', e.message));
 });
 const rSig = () => [RATHOD.st.rani < 1 ? 1 : 0, RATHOD.st.grow ? 1 : 0, Q.level].join();
 /* the papers of a room as a mesh of their own, in the light of that room. p: what the last call gave back, or null */
@@ -4639,19 +4674,45 @@ function* paperMesh(p, r, NV, name, fill) {
   yield;
   return p;
 }
-/* the letters are there, or a second and a half has gone by */
+/* the letters are there, or ninety pictures have gone by ('wait': whoever builds goes on in the next picture). Hindi and Marathi are written in the typeface of 03e */
 function* rpFonts() {
-  if (typeof signFonts === 'undefined' || !signFonts.p) return;
-  let ok = 0;
-  signFonts.p.then(
-    () => {
-      ok = 1;
-    },
-    () => {
-      ok = 1;
-    },
-  );
-  for (let i = 0; i < 90 && !ok; i++) yield;
+  if (typeof signFonts !== 'undefined' && signFonts.p && !signFonts.ok) {
+    let ok = 0;
+    signFonts.p.then(
+      () => {
+        ok = 1;
+      },
+      () => {
+        ok = 1;
+      },
+    );
+    for (let i = 0; i < 90 && !ok; i++) yield 'wait';
+  }
+  if (rLi() && !HANDLETTERS.ok) {
+    handFont();
+    for (let i = 0; i < 90 && HANDLETTERS.p && !HANDLETTERS.ok; i++) yield 'wait';
+  }
+}
+/* another language was chosen: everything on paper is written again */
+function papersAgain() {
+  const B = RBOOK;
+  RPT.li = rLi();
+  if (RTS.t) {
+    rthPaint(RATHOD.st.grow);
+    RTS.t.needsUpdate = true;
+  }
+  if (!RPT.on) return;
+  rpSend(2, rpWalls);
+  rbLayout();
+  B.sp = clamp(B.sp, 0, B.n - 1);
+  rpSend(B.a, g => rbPaint(g, B.sp));
+  RG.penAt = null;
+  RPT.ver = -1;
+  FLG.tex = null;
+  if (RPT.tex && HOMEL[0].open) {
+    rpSend(FPL, fpPaint);
+    FLG.tex = RPT.tex;
+  }
 }
 function* rathodBuild() {
   const G = RG,
@@ -4675,6 +4736,7 @@ function* rathodBuild() {
         RBOOK.sp = 0;
         RBOOK.a = 0;
         RPT.on = 1;
+        RPT.li = rLi();
         yield;
       }
     }
@@ -5269,13 +5331,16 @@ RATHOD.read = function (what, o = {}) {
     G = RG;
   if (what === 'ledger') {
     if (!RBOOK.P) rbLayout();
-    const pages = [];
-    for (let s = 0; s < RBOOK.n; s++) pages.push(rLedger().filter(q => RBOOK.rows[q.id] && RBOOK.rows[q.id][0] === s));
+    const all = rLedger().concat(typeof rOwn === 'function' ? rOwn() : []),
+      pages = [];
+    for (let s = 0; s < RBOOK.n; s++) pages.push(all.filter(q => RBOOK.rows[q.id] && RBOOK.rows[q.id][0] === s));
     const tab0 = o.id && RBOOK.rows[o.id] ? RBOOK.rows[o.id][0] : 0,
       T = pages.map((L, s) => ({
         n: (L.some(q => q.id === 'last')
           ? ['Last page', 'आख़िरी पन्ना', 'शेवटचं पान']
-          : ['Page ' + (s + 1), 'पन्ना ' + (s + 1), 'पान ' + (s + 1)])[li],
+          : L.some(q => q.me)
+            ? ['Arjun', 'अर्जुन', 'अर्जुन']
+            : ['Page ' + (s + 1), 'पन्ना ' + (s + 1), 'पान ' + (s + 1)])[li],
         rows: L.map(q => ({
           id: q.id,
           n: q.who[li] === '—' ? q.home[li] : q.who[li],
@@ -5284,7 +5349,11 @@ RATHOD.read = function (what, o = {}) {
           show: false,
           p: null,
           has: () => (q.sum ? '₹' + q.sum.toLocaleString('en-IN') : ' '),
-          d: '“' + q.note[li] + '”   ' + (q.st === 'paid' && !q.sum ? '' : RSTAT[q.st][li]),
+          d:
+            '“' +
+            q.note[li] +
+            '”   ' +
+            (q.st === 'paid' && !q.sum ? '' : q.me && q.st === 'let' ? ['Open', 'बाक़ी', 'बाकी'][li] : RSTAT[q.st][li]),
           on: () => {
             if (o.pick) o.pick(q.id);
           },
@@ -5795,14 +5864,24 @@ RATHOD.man = id => {
   const q = RMEN.find(m => m.id === id);
   return (q && q.p) || null;
 };
+/* whoever speaks moves his lips to the words and looks the way he feels, if his face can do that (13bc) */
+const talkFace = (p, t, s, mood, k) => {
+  if (!p || typeof FACE === 'undefined' || !FACE.say) return;
+  FACE.say(p, tr(t), s, rLi());
+  if (mood) FACE.set(p, mood, s + 0.7, k || 0.55);
+};
 const rTalk = q => {
   const L = RSAY[q.id],
     i = (RG.said[q.id] = ((RG.said[q.id] ?? Math.floor(rng() * L.length)) + 1) % L.length);
   if (q.p) q.p.tm = 3.2;
+  talkFace(q.p, L[i], 3.2, 'friendly');
   UI.say(q.n, L[i], 3.6);
 };
 /* ---------- what E does, thing by thing. A story takes a thing over with RATHOD.use.<name> = { txt, fn, on } and gives it back by deleting it ---------- */
-const arjun = (t, s) => UI.say('Arjun', t, s || 3.6),
+const arjun = (t, s) => {
+    talkFace(PL.person, t, (s || 3.6) - 0.4);
+    UI.say('Arjun', t, s || 3.6);
+  },
   rOnce = (k, a, b) => {
     const n = (RG.seen[k] = (RG.seen[k] || 0) + 1);
     arjun(n === 1 || !b ? a : b);
@@ -5999,8 +6078,9 @@ const RACT = {
         };
   },
 };
-/* some places have more than one thing: the one he looks at wins, with his body or with the camera, and it may be a little further away */
+/* some places have more than one thing: the nearer one, looked at, wins */
 function rathodSpot() {
+  /* what he looks at (himself or his eye) wins over what is merely nearest, and may be 25 cm further away for it */
   const { u, v } = RATHOD,
     h = PL.y - CURB,
     l = h > 7 ? 2 : h > 3.6 ? 1 : 0;
@@ -6037,7 +6117,9 @@ const rathodAct = () => {
     return {
       txt: G.work.taps
         ? G.work.txt + '  ·  ' + G.work.n + ' / ' + G.work.taps
-        : 'Hold: ' + tr(G.work.txt) + '  ·  ' + Math.round(G.work.k * 100) + ' %',
+        : G.work.show
+          ? G.work.txt
+          : 'Hold: ' + tr(G.work.txt) + '  ·  ' + Math.round(G.work.k * 100) + ' %',
       fn: () => {},
     };
   if (!(RATHOD.near < 26) || PL.dead || PL.sea || PANEL.on) return null;
@@ -6116,7 +6198,7 @@ function rathodTick(dt) {
         G.job = null;
         break;
       }
-      if (performance.now() - t > ms) break;
+      if (e.value === 'wait' || performance.now() - t > ms) break;
     }
   } else if (G.ready && cd > R + 26) {
     rathodDrop();
@@ -6150,6 +6232,10 @@ function rathodTick(dt) {
   }
   shutStep(dt, cd);
   airStep(cd);
+  if (RPT.on && RPT.li !== rLi()) {
+    papersAgain();
+    if (RPT.li && !HANDLETTERS.ok) handFont(papersAgain);
+  }
   if (cd < 70) {
     lampStep(dt);
     sheetStep(dt);

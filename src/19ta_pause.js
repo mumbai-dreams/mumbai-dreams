@@ -54,8 +54,10 @@ PAU.way = to => {
       f = R.f || 0,
       p = R.pts,
       P = [p[k * 2] + (p[k * 2 + 2] - p[k * 2]) * f, p[k * 2 + 1] + (p[k * 2 + 3] - p[k * 2 + 1]) * f];
-    for (let i = k * 2 + 2; i < p.length; i++) P.push(p[i]);
-    return { P, len: Math.max(0, R.len - (R.at || 0)) };
+    /* only while he is still on it: after a fade or a leap the line belongs to another place */ if (hyp(P[0] - PL.x, P[1] - PL.z) < 60) {
+      for (let i = k * 2 + 2; i < p.length; i++) P.push(p[i]);
+      return { P, len: Math.max(0, R.len - (R.at || 0)) };
+    }
   }
   const v = PL.on,
     F = v && v.S && v.S.craft ? null : WAY.find(PL.x, PL.z, to.x, to.z, { foot: !v, yaw: v ? v.yaw : undefined, v: v ? Math.abs(v.v) : 0 });

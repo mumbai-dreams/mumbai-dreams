@@ -105,6 +105,13 @@ def do_hair():
     np.savez(OUT + 'hair.npz', **D)
 
 
+def pit(P):
+    """a hollow below the arm: when an arm reaches forward the shirt is drawn tight there, and the ribs would come through it"""
+    s = np.sign(P[:, 0])
+    g = np.exp(-(((np.abs(P[:, 0]) - 0.207) / 0.036) ** 2) - ((P[:, 2] + 0.014) / 0.060) ** 2 - ((P[:, 1] - 1.280) / 0.040) ** 2)
+    return g[:, None] * np.stack([-0.0195 * s, np.full(len(P), 0.006), np.zeros(len(P))], 1)
+
+
 def do_body():
     """all that is not head and hair, ready for the card: points, normals, picture coordinates, soft shade"""
     B = np.load(OUT + 'body_parts.npz')
@@ -123,6 +130,7 @@ def do_body():
     B = {k: B[k] for k in B.files}
     cl = BVH(np.concatenate([S['shirt.P']]), S['shirt.T'])
     PH, NH, PT, NT = H['P'], H['N'], B['trunk.P'], B['trunk.N']
+    PT = PT + pit(PT)
     A = np.concatenate([PH, PT])
     An = np.concatenate([NH, NT])
     hi = A[:, 1] > 1.36

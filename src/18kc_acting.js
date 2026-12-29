@@ -113,12 +113,15 @@ const headVec = (x, y, z) => {
       adj(10, 0, 0, 1, -0.1 * k);
     },
     post: (c, k, q, a) => {
-      const u = headVec(...PH.u),
+      /* he with his long arms holds it by the middle; everybody else lower, at the jaw, so that the elbow can hang down and does not stand out before the face */ const long =
+          !!(a && a.hero),
+        u = headVec(...PH.u),
         n = headVec(1, 0, 0),
         w = headPt(...PH.c).slice(),
-        f = headVec(-0.1, 0.93, -0.34);
-      for (let i = 0; i < 3; i++) w[i] += -u[i] * 0.022 * RS - n[i] * 0.01 * RS;
-      handAt(c, false, w, f, n, (a && a.elbow) || [-0.45, -1, 0.38], k, [0.25, 0.42, 0.46, 0.5, 0.55]);
+        f = long ? headVec(-0.1, 0.93, -0.34) : headVec(-0.06, 0.8, -0.6),
+        o = long ? 0.022 : 0.052;
+      for (let i = 0; i < 3; i++) w[i] += -u[i] * o * RS - n[i] * 0.01 * RS;
+      handAt(c, false, w, f, n, (a && a.elbow) || (long ? [-0.45, -1, 0.38] : [-0.55, -1, 0]), k, [0.25, 0.42, 0.46, 0.5, 0.55]);
     },
   };
   /* reading from a phone or a sheet held before the chest */ C.read = {
@@ -227,6 +230,16 @@ const headVec = (x, y, z) => {
     },
   };
   C.low = { pre: (c, k, q) => CINE.fing(c, q.side, 'grip', k) };
+  /* an umbrella over his head: the fist before the shoulder, the stick through it. a.ub = how far it tips back, in radians */ C.umb = {
+    post: (c, k, q, a) => {
+      const l = q.side === 'L',
+        m = mir(l),
+        t = smooth(0.3, 1.05, (a && a.ub) || 0),
+        w = a ? 0.006 * Math.sin(a.t * 1.3) : 0;
+      R3(c, l, 0.165 + 0.03 * t, 1.2 + 0.15 * t + w + sit(c), 0.235 - 0.1 * t, 0.8, -1, -0.25, k);
+      turnTo(c, l, [-0.3 * m, 0.16 + 0.5 * t, 0.94 - 0.3 * t], [-0.95 * m, 0.05, -0.3], k, [0.55, 0.88, 0.92, 0.94, 0.96]);
+    },
+  };
   /* money between thumb and fingers, held ready at the belt */ C.notes = {
     post: (c, k, q) => {
       const l = q.side === 'L',
@@ -489,15 +502,25 @@ const headVec = (x, y, z) => {
     pre: (c, k, q, a) => {
       const s = Math.sin(q.t * 1.05),
         v = q.v;
-      bendF((q.bend ?? 0.36) * k);
+      bendF((q.bn ?? q.bend ?? 0.36) * k);
       twist(0.1 * s * k);
       adj(5, 1, 0, 0, -0.12 * k);
       a.wg = s * 0.5;
     },
     post: (c, k, q) => {
       const v = q.v,
-        t = q.t * 2.1,
-        [cx, cz, rx, rz] = q.on || [-0.52, 1.17, 0.12, 0.17],
+        t = q.t * 2.1;
+      if (!q.on) {
+        /* on which side of the car he stands, and how far forward */ const c0 = Math.cos(v.yaw),
+          s0 = Math.sin(v.yaw),
+          dx = RP[0] - v.x,
+          dz = RP[2] - v.z,
+          sd = dx * c0 - dz * s0 > 0 ? 1 : -1,
+          z0 = clamp(dx * s0 + dz * c0, 0.7, 1.55);
+        q.on = [sd * 0.52, z0 - sd * 0.09, 0.12, 0.17];
+        q.lean = q.lean || [sd * 0.66, z0 + sd * 0.28];
+      }
+      const [cx, cz, rx, rz] = q.on,
         lx = cx + rx * Math.cos(t) + 0.04 * Math.sin(t * 0.37),
         lz = cz + rz * Math.sin(t) + 0.05 * Math.sin(t * 0.23),
         P = ACT.skin(v, lx, lz),
@@ -519,8 +542,18 @@ const headVec = (x, y, z) => {
         k,
         0.1,
       );
+      {
+        /* does the hand get there? If not he bends further, and up again when it is near */ const e = hollow(false),
+          o = [0, 0, 0],
+          dt = Math.min(0.05, q.t - (q.tl ?? q.t));
+        q.tl = q.t;
+        qv(o, 0, WQ, 52, e[0] * RS, e[1] * RS, e[2] * RS);
+        const d = Math.hypot(WP[39] + o[0] - rx1[0] - nW[0] * 0.02, WP[40] + o[1] - P.y - 0.02, WP[41] + o[2] - rx1[1] - nW[2] * 0.02);
+        q.miss = d;
+        if (k > 0.6) q.bn = clamp((q.bn ?? q.bend ?? 0.36) + (d > 0.02 ? Math.min(0.9, d * 5) : -0.1) * dt, 0.15, 0.85);
+      }
       if (!q.free) {
-        const e = q.lean || [-0.66, 0.8],
+        const e = q.lean || [Math.sign(cx) * 0.66, cz - 0.37],
           L = ACT.skin(v, e[0], e[1]),
           w = toWorld(v, e[0], e[1]);
         handAt(c, true, [w[0], L.y + 0.012, w[1]], f, [-L.n[0], -L.n[1], -L.n[2]], [0.9, -0.4, -0.4], k, 0.12);
@@ -533,10 +566,10 @@ const headVec = (x, y, z) => {
     in: 0.65,
     out: 0.75,
     pre: (c, k, q) => {
-      bendF(0.09 * k);
-      adj(5, 0, 0, 1, -0.11 * k);
-      adj(5, 1, 0, 0, 0.13 * k);
-      adj(10, 0, 0, 1, 0.16 * k);
+      bendF(0.085 * k);
+      adj(5, 0, 0, 1, -0.1 * k);
+      adj(5, 1, 0, 0, 0.05 * k);
+      adj(10, 0, 0, 1, -0.15 * k);
     },
     post: (c, k, q) => {
       const o = q.at,
@@ -547,10 +580,43 @@ const headVec = (x, y, z) => {
         h = o.size || 1,
         e = 0.01 * Math.sin(q.t * 1.7),
         P = (l, y, f) => [b.x + z * l + s * f, b.y + (y + e) * h, b.z - s * l + z * f];
-      handAt(c, false, P(0.045, 1.345, -0.13), [-z * 0.78, -0.5, s * 0.78], [s, 0, z], [-0.7, 0.2, 0.35], k, 0.1);
-      handAt(c, true, P(-0.05, 1.115, -0.138), [z * 0.93, 0.16, -s * 0.93], [s, 0, z], [0.9, -0.6, 0.05], k, 0.12);
+      handAt(
+        c,
+        false,
+        P(-0.035, 1.3, -0.128),
+        [-z * 0.72, -0.6, s * 0.72],
+        [s, 0, z],
+        [-0.6, 0.75, 0.32],
+        k,
+        [0.16, 0.1, 0.13, 0.17, 0.22],
+      );
+      handAt(
+        c,
+        true,
+        P(-0.092, 1.125, -0.116),
+        [z * 0.96, 0.14, -s * 0.96],
+        [s, 0, z],
+        [0.85, -0.45, 0.35],
+        k,
+        [0.18, 0.1, 0.12, 0.15, 0.2],
+      );
     },
   };
+  /* whoever wipes beside a car in a film wipes its sheet and not the air */ {
+    const w = C.wipe,
+      car = q => {
+        if (q.v === undefined) {
+          const v = CINE.S && CINE.S.v;
+          q.v = v && v.S && v.yaw !== undefined && hyp(v.x - RP[0], v.z - RP[2]) < 3.4 ? v : null;
+        }
+        return q.v;
+      };
+    if (w)
+      C.wipe = Object.assign({}, w, {
+        pre: (c, k, q, a) => (car(q) ? C.wash.pre(c, k, q, a) : w.pre && w.pre(c, k, q, a)),
+        post: (c, k, q, a) => (car(q) ? C.wash.post(c, k, q, a) : w.post && w.post(c, k, q, a)),
+      });
+  }
   /* a hand that stays on something for longer: q.P() a point, q.n() what the palm looks at (world), q.f() the way of the fingers */ C.touch =
     {
       d: 1e3,
@@ -645,6 +711,7 @@ Actor.prototype.weights = function () {
 /* ---------- how a thing lies where it is held ---------- */
 {
   const pl = K.plain,
+    mt_ = K.metal,
     P = CINE.prop;
   /* at the ear a phone goes dark */ P.phone.g = g => {
     g.mat(pl, 0x15171a, 0.3);
@@ -681,12 +748,195 @@ Actor.prototype.weights = function () {
     ['glass', 0.07],
   ])
     if (P[k]) P[k].len = v;
+  /* umbrellas: umbrella = whole, umbrellaB = one rib has snapped and hangs down, one is bent up, the cloth has come off a third; both are held at the grip, the stick stands in the fist. umbrellaC = closed, carried like a stick */
+  {
+    const RIB = [
+        [0.012, 1.115],
+        [0.2, 1.095],
+        [0.38, 1.03],
+        [0.51, 0.935],
+        [0.585, 0.83],
+      ],
+      E = PI / 4,
+      prof = v => {
+        const q = clamp(v, 0, 1) * 4,
+          i = Math.min(3, q | 0),
+          f = q - i;
+        return [lerp(RIB[i][0], RIB[i + 1][0], f), lerp(RIB[i][1], RIB[i + 1][1], f)];
+      },
+      by = (a, i) => smooth(0, 1, 1 - Math.abs(wrapA(a - i * E)) / E),
+      top = (a, v, bad) => {
+        let [r, y] = prof(v);
+        const m = Math.abs(((((a / E) % 1) + 1) % 1) - 0.5) * 2,
+          s = 1 - m * m;
+        r *= 1 - 0.072 * s * v;
+        y += (0.035 * v * v * v - 0.012 * v) * s;
+        if (bad) {
+          const h = by(a, 1),
+            l = Math.max(0, v - 0.46) * 0.72,
+            [r0, y0] = prof(0.46);
+          if (l > 0) {
+            r = lerp(r, r0 + l * 0.2 + 0.012 * Math.sin(v * 17 + a * 6), h);
+            y = lerp(y, y0 - l * 0.97, h);
+          }
+          y += Math.max(0, v - 0.55) * 0.4 * by(a, 3);
+          r *= 1 - 0.2 * by(a, 5) * smooth(0.5, 1, v);
+        }
+        return [Math.sin(a) * r, y, Math.cos(a) * r];
+      },
+      open = bad => g => {
+        g.mat(K.cotton, 0x1d1e23, 0.62);
+        g.sheet(
+          32,
+          10,
+          (x, v) => top(x * TAU, v, bad),
+          (x, v) => [x * 3, v * 0.7],
+          { wrap: true, back: true },
+        );
+        g.mat(mt_, 0x707478, 0.42, 0.9);
+        for (let i = 0; i < 8; i++) {
+          const a = i * E,
+            P = [],
+            s = Math.sin(a),
+            c = Math.cos(a),
+            torn = bad && i === 5;
+          for (const v of bad && i === 1 ? [0, 0.25, 0.46, 0.52, 0.75, 1.04] : [0, 0.25, 0.5, 0.75, 1]) {
+            const [r, y] = prof(v),
+              q = torn ? [s * r * (1 + 0.03 * v), y, c * r * (1 + 0.03 * v)] : top(a, Math.min(1, v), bad);
+            P.push([q[0], q[1] - 0.006 - (v > 1 ? 0.03 : 0), q[2]]);
+          }
+          g.tube(P, 0.0019, 4);
+          const [r, y] = prof(bad && i === 1 ? 0.44 : 0.5);
+          g.tube(
+            [
+              [s * r, y - 0.008, c * r],
+              [0, 0.8, 0],
+            ],
+            0.0017,
+            3,
+          );
+        }
+        g.tube(
+          [
+            [0, 0.05, 0],
+            [0, 1.1, 0],
+          ],
+          0.0052,
+          8,
+        );
+        g.tube(
+          [
+            [0, 1.1, 0],
+            [0, 1.165, 0],
+          ],
+          0.0042,
+          6,
+          0.0026,
+        );
+        g.mat(pl, 0x17181b, 0.4);
+        g.lathe(
+          0,
+          0,
+          [
+            [0.006, 0.77],
+            [0.0105, 0.784],
+            [0.0105, 0.815],
+            [0.006, 0.826],
+          ],
+          10,
+        );
+        g.mat(pl, 0x2b1a10, 0.32);
+        g.tube(
+          [
+            [0, 0.06, 0],
+            [0, -0.05, 0],
+            [0, -0.085, 0.006],
+            [0, -0.108, 0.022],
+            [0, -0.115, 0.044],
+            [0, -0.104, 0.064],
+            [0, -0.082, 0.074],
+          ],
+          0.0105,
+          10,
+        );
+      };
+    P.umbrella = { pose: 'umb', stick: 1, g: open(false) };
+    P.umbrellaB = { pose: 'umb', stick: 1, g: open(true) };
+    P.umbrellaC = {
+      pose: 'low',
+      hang: 1,
+      len: 0.1,
+      g(g) {
+        const R = [
+            [0, 0.013],
+            [0.07, 0.03],
+            [0.22, 0.034],
+            [0.55, 0.026],
+            [0.88, 0.015],
+            [1, 0.008],
+          ],
+          rad = v => {
+            let i = 0;
+            while (i < R.length - 2 && v > R[i + 1][0]) i++;
+            return lerp(R[i][1], R[i + 1][1], sat((v - R[i][0]) / (R[i + 1][0] - R[i][0])));
+          };
+        g.mat(K.cotton, 0x1d1e23, 0.5);
+        g.sheet(
+          48,
+          12,
+          (x, v) => {
+            const a = x * TAU,
+              r = rad(v) * (1 + 0.24 * Math.cos(8 * a + 4.5 * v));
+            return [Math.sin(a) * r, -0.06 - 0.56 * v, Math.cos(a) * r, 0.86 + 0.14 * Math.cos(8 * a + 4.5 * v)];
+          },
+          (x, v) => [x * 0.3, v * 0.56],
+          { wrap: true },
+        );
+        g.mat(mt_, 0x707478, 0.42, 0.9);
+        g.tube(
+          [
+            [0, 0.05, 0],
+            [0, -0.07, 0],
+          ],
+          0.0052,
+          8,
+        );
+        g.tube(
+          [
+            [0, -0.6, 0],
+            [0, -0.69, 0],
+          ],
+          0.0046,
+          6,
+          0.0026,
+        );
+        g.mat(pl, 0x2b1a10, 0.32);
+        g.tube(
+          [
+            [0, -0.05, 0],
+            [0, 0.05, 0],
+            [0, 0.085, 0.006],
+            [0, 0.108, 0.022],
+            [0, 0.115, 0.044],
+            [0, 0.104, 0.064],
+            [0, 0.082, 0.074],
+          ],
+          0.0105,
+          10,
+        );
+      },
+    };
+  }
   const plain = placeProp,
     w = new V3(),
     u = new V3(),
     n = new V3(),
     M = new M4(),
     q = new THREE.Quaternion();
+  const _uX = new V3(1, 0, 0),
+    _uY = new V3(0, 1, 0),
+    _uZ = new V3(0, 0, 1),
+    _uq = new THREE.Quaternion();
   placeProp = function (a, s, h, c) {
     const D = P[h.k];
     if (!D) return;
@@ -713,6 +963,24 @@ Actor.prototype.weights = function () {
         CINE.show('cloth', G.w[0] - n.x * 0.012, G.w[1] - n.y * 0.012 + 0.004, G.w[2] - n.z * 0.012, q);
         return;
       }
+    }
+    /* a stick stands in the fist */ if (D.stick && h.pose === 'umb') {
+      const l = s === 'L',
+        b = l ? 9 : 13,
+        o = [0, 0, 0],
+        e = hollow(l),
+        A = SK[l ? 'hfL' : 'hfR'];
+      qv(o, 0, WQ, b * 4, e[0] * RS, e[1] * RS, e[2] * RS);
+      const p = [WP[b * 3] + o[0], WP[b * 3 + 1] + o[1], WP[b * 3 + 2] + o[2]];
+      if (A) {
+        qv(o, 0, WQ, b * 4, A[1][0], A[1][1], A[1][2]);
+        for (let i = 0; i < 3; i++) p[i] += o[i] * 0.01;
+      }
+      q.setFromAxisAngle(_uY, c.yaw);
+      q.multiply(_uq.setFromAxisAngle(_uX, -(a.ub ?? 0.17)));
+      q.multiply(_uq.setFromAxisAngle(_uZ, (l ? 0.13 : -0.13) * (1 - smooth(0.3, 1, a.ub || 0))));
+      CINE.show(h.k, p[0], p[1], p[2], q);
+      return;
     }
     /* what is looked at stands upright before the palm, the fingers run across behind it, the thumb lies at its edge. D.lie = [how far up, how far in front of the palm, how far towards the fingertips] in metres */
     if (D.lie && (h.pose === 'read' || h.pose === 'print')) {
@@ -1050,6 +1318,11 @@ const VMOUTH = {
     if (N.bl > 0) N.bl -= dt;
     const bq = 0.27 - N.bl;
     this.blk = N.bl > 0 ? (bq < 0.07 ? bq / 0.07 : bq < 0.11 ? 1 : Math.max(0, 1 - (bq - 0.11) / 0.16)) : 0;
+    if (this.shutT > 0 || this.shutK > 0.01) {
+      this.shutT -= dt;
+      this.shutK = damp(this.shutK || 0, this.shutT > 0 ? 1 : 0, 9, dt);
+      this.blk = Math.max(this.blk, this.shutK);
+    }
     /* from one leg to the other */ if ((N.wn -= dt) < 0) {
       N.wn = 4.5 + fxr() * 7;
       N.wt = -Math.sign(N.wt || 1) * (0.55 + fxr() * 0.45);
@@ -1197,7 +1470,99 @@ Film.prototype.pass = function (a, b, k, o = {}) {
   return t + hold + 0.6;
 };
 
+/* eyes closed for s seconds: a long embrace, a smell, a memory. mix = other muscles of the face with it (names in 13bc) */
+Actor.prototype.eyesShut = function (s = 1.5, mix) {
+  this.shutT = s;
+  if (typeof FACE !== 'undefined' && FACE.set) {
+    const m = this.mood,
+      k = this.moodK;
+    FACE.set(this.b, Object.assign({ lidU: 1.62, browIn: 0.4, cheek: 0.3, smile: 0.16 }, mix), s + 0.4, 1);
+    if (CINE.S)
+      CINE.S.later(s, () => {
+        if (this.mood === m) this.feel(m || 'neutral', k ?? 0.8);
+      });
+  }
+  return this;
+};
+/* one of the small captured habits of 13ce over whatever he is doing: 'hair', 'pendant', 'wipe', 'shoulder', 'neckCrack' ... */
+Actor.prototype.habit = function (name, o) {
+  if (typeof MOVE !== 'undefined' && MOVE.gesture) MOVE.gesture(this.b, name, o);
+  return this;
+};
+/* an umbrella goes back over the shoulder and is forgotten: it tips, falls behind him and stays lying on its rim. S.toss(a, { side: 'L' }) */
+Film.prototype.toss = function (a, o = {}) {
+  if (typeof a === 'string') a = this.A[a];
+  const side = o.side || 'L',
+    h = a.h[side];
+  if (!h || !CINE.prop[h.k].stick) return null;
+  const k = h.k,
+    from = a.ub ?? 0.17,
+    old = this.tick,
+    X = new V3(1, 0, 0),
+    Y = new V3(0, 1, 0),
+    Q = new THREE.Quaternion(),
+    R = { thing: null };
+  let t = 0,
+    y0 = 0,
+    vy = 0.5,
+    tip = 0,
+    land = 0,
+    yaw = 0;
+  this.tick = dt => {
+    if (old) old.call(this, dt);
+    if (land > 1.2) return;
+    t += dt;
+    let T = R.thing;
+    if (!T) {
+      a.ub = lerp(from, 1.05, smooth(0, 0.36, t));
+      if (t < 0.36) return;
+      const p = a.where(k) || [a.x, a.y + 1.35, a.z];
+      yaw = a.b.yaw;
+      a.hold(side, null);
+      a.ub = undefined;
+      T = R.thing = this.prop(k, p[0], p[2], yaw, p[1]);
+      y0 = Math.max(0, groundAt(p[0], p[2], 0.5)) + 0.068;
+      tip = 1.05;
+    } else if (!land) {
+      vy -= 6.2 * dt;
+      T.y += vy * dt;
+      T.x -= Math.sin(yaw) * 0.55 * dt;
+      T.z -= Math.cos(yaw) * 0.55 * dt;
+      tip += 0.35 * dt;
+      if (T.y <= y0) {
+        T.y = y0;
+        land = 1e-3;
+        SFX('paper');
+        SFX('click');
+      }
+    } else {
+      land += dt;
+      tip = 1.024 + 0.16 * Math.exp(-5 * land) * Math.cos(land * 15);
+    }
+    T.q
+      .setFromAxisAngle(Y, yaw)
+      .multiply(Q.setFromAxisAngle(X, -tip))
+      .multiply(Q.setFromAxisAngle(Y, 0.5 * smooth(0, 1.2, land)));
+  };
+  return R;
+};
+
 /* two people step up to each other and embrace. o.d = how long, o.hold = after how many seconds the scene goes on while they still hold each other */
+/* the last centimetres to an exact place: a mark counts as reached a hand's breadth before it */
+Film.prototype.nudge = function (a, x, z, t = 0.6) {
+  const old = this.tick,
+    q = a.hero ? PL : a.p;
+  let n = 0;
+  this.tick = dt => {
+    if (old) old.call(this, dt);
+    if (n > t || a.path) return;
+    n += dt;
+    const k = 1 - Math.exp(-9 * dt);
+    q.x += (x - q.x) * k;
+    q.z += (z - q.z) * k;
+    if (a.hero) syncPerson();
+  };
+};
 Film.prototype.embrace = function* (a, b, o = {}) {
   if (typeof a === 'string') a = this.A[a];
   if (typeof b === 'string') b = this.A[b];
@@ -1208,20 +1573,20 @@ Film.prototype.embrace = function* (a, b, o = {}) {
     k = o.meet ?? 0.5,
     mx = lerp(a.x, b.x, k),
     mz = lerp(a.z, b.z, k),
-    D = 0.205,
-    s = 0.055;
-  /* everybody half a hand's breadth to his own left: so the heads come beside each other */ a.walk(
-    mx - ux * D + uz * s,
-    mz - uz * D - ux * s,
-    { sp: 0.9 },
-  );
-  b.walk(mx + ux * D - uz * s, mz + uz * D + ux * s, { sp: 0.9 });
+    D = 0.145,
+    s = 0.088,
+    A = [mx - ux * D + uz * s, mz - uz * D - ux * s],
+    B = [mx + ux * D - uz * s, mz + uz * D + ux * s];
+  /* everybody half a hand's breadth to his own left: so the heads come beside each other */ a.walk(A[0], A[1], { sp: 0.9 });
+  b.walk(B[0], B[1], { sp: 0.9 });
   a.look = b;
   b.look = a;
   yield* this.until(this.there(a, b), 2.2);
+  this.nudge(a, ...A);
+  this.nudge(b, ...B);
   a.face = y;
   b.face = y + PI;
-  const far = (p, d) => [p.x + ux * d, p.y + 1.35, p.z + uz * d];
+  const far = (p, d) => [p.x + ux * d, p.y + 1.45, p.z + uz * d];
   a.look = far(a, 3);
   b.look = far(b, -3);
   const d = o.d ?? 3;
@@ -1343,7 +1708,7 @@ Film.prototype.embrace = function* (a, b, o = {}) {
    CINE.sheet.M03_end = {
      start: S => { S.lamps({ ... }); },                             lamps and finish for the whole film
      kavya1: S => ({ shot: S.on('kavya', { size: 'cu' }), re: .6 }), what goes with Kavya's first line (or 2: with the second line of the film): any option of S.say
-     'both shutters up': S => S.view(...) }                         another picture instead of the one with this name */
+     'both shutters up': S => S.view(...) }                         another picture instead of the one with this name; 'close raghu#2' = only the second one of that name */
 CINE.sheet = CINE.sheet || {};
 {
   const P = Film.prototype,
@@ -1364,14 +1729,94 @@ CINE.sheet = CINE.sheet || {};
     const N = this.nBy || (this.nBy = {}),
       k = id + (N[id] = (N[id] || 0) + 1),
       r = ask(this, k, id) || ask(this, (this.nSay || 0) + 1, id);
-    return yield* say.call(this, id, L, r ? Object.assign({}, o, r) : o);
+    /* stay = the picture stays as it is, whatever the line itself brings along */ return yield* say.call(
+      this,
+      id,
+      L,
+      r ? Object.assign({}, o, r.stay && !r.shot ? { shot: null } : null, r) : o,
+    );
   };
   P.cut = function (s) {
     if (!this.sheetOn) {
       this.sheetOn = 1;
       ask(this, 'start');
     }
-    return cut.call(this, (s && s.name && ask(this, s.name, s)) || s);
+    let n = '';
+    if (s && s.name) {
+      const C = this.nCn || (this.nCn = {});
+      n = s.name + '#' + (C[s.name] = (C[s.name] || 0) + 1);
+    }
+    const q = (n && (ask(this, n, s) || ask(this, s.name, s))) || s,
+      o = CINE.shot;
+    /* the same face, as large as before and from the same side: that would be a jump and no cut. The picture that runs stays */ if (
+      q &&
+      o &&
+      o !== q &&
+      this.was_ === o &&
+      q.a &&
+      q.a === o.a &&
+      q.b === o.b &&
+      q.H &&
+      o.H &&
+      o.t < 12 &&
+      !o.settle &&
+      Math.abs(q.H - o.H) < 0.13 &&
+      Math.abs((q.o.from ?? 32) - (o.o.from ?? 32)) < 16
+    )
+      return o;
+    this.was_ = q;
+    return cut.call(this, q);
+  };
+}
+/* a car that stands on somebody's mark leaves the set as long as the film runs; it is back before the film's own end() */
+{
+  const P = Film.prototype,
+    open = P.open,
+    fin = P.finish;
+  P.open = function () {
+    open.call(this);
+    const L = Object.values(this.A),
+      away = (this.away = []);
+    /* a cut has no memory: nobody carries the pose he had before the film into its first picture */ if (!this.d.now)
+      for (const a of L)
+        if (a.b) {
+          a.b.qn = -9;
+          if (a.b.kk) a.b.kk.n = -9;
+        }
+    for (let i = VEHS.length - 1; i >= 0; i--) {
+      const v = VEHS[i];
+      if (
+        v === PL.on ||
+        v === this.v ||
+        v.gone ||
+        v.ghost ||
+        [...CINE.all].some(a => (a.seat && a.seat.v === v) || (a.bed && a.bed.v === v))
+      )
+        continue;
+      const c = Math.cos(v.yaw),
+        s = Math.sin(v.yaw);
+      if (
+        L.some(a => {
+          const dx = a.x - v.x,
+            dz = a.z - v.z;
+          return (
+            !a.seat && Math.abs(dx * c - dz * s) < v.S.hw - 0.05 && Math.abs(dx * s + dz * c) < v.S.hl - 0.05 && Math.abs(a.y - v.y0) < 1.2
+          );
+        })
+      ) {
+        VEHS.splice(i, 1);
+        away.push(v);
+      }
+    }
+    if (away.length) gridVehicles();
+  };
+  P.finish = function (k) {
+    if (!this.ended && this.away && this.away.length) {
+      for (const v of this.away) if (!v.gone && !VEHS.includes(v)) VEHS.push(v);
+      this.away = null;
+      gridVehicles();
+    }
+    return fin.call(this, k);
   };
 }
 /* somebody of the street crosses the picture close to the lens, dark and soft, for a third of a second: dist = metres from the lens, side = where he comes from (1 = left of the picture) */

@@ -42,7 +42,7 @@ WITH = dict(
     nauvari=['b_blouse', 'h_fmedn'],
     lungi=['b_a11s', 'h_poln'],
     lungi_half=['b_a11s', 'h_poln'],
-    vest_hv=['b_a14', 'h_poln'],
+    vest_hv=['b_a11', 'h_poln'],
     bandi=['b_a15', 'h_poln'],
     apron=['b_a14', 'h_poln'],
     towel=['b_ganji', 'h_poln'],
@@ -55,17 +55,31 @@ for n, (p, P, T, N, k) in P_.items():
         continue
     L = [P_[m] for m in WITH[n]]
     at = np.cumsum([len(P)] + [len(q[1]) for q in L])
-    b = BVH(np.concatenate([P] + [q[1] for q in L]), np.concatenate([T] + [q[2] + at[i] for i, q in enumerate(L)]))
-    q = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
-    a, _ = b.shade(P, q, 128, 0.004, 0.30)
     f, i = weld(P)
     i = i.reshape(-1)
+    C = i[T]
+    g = np.arange(len(f))
+    for _ in range(
+        400
+    ):  # buttons and pockets are too small to shade the cloth: at its few points they would leave dark patches as wide as a hand
+        h = g.copy()
+        m = np.minimum.reduce([g[C[:, 0]], g[C[:, 1]], g[C[:, 2]]])
+        [np.minimum.at(h, C[:, e], m) for e in range(3)]
+        if (h == g).all():
+            break
+        g = h
+    x = P[T]
+    area = np.bincount(g[C[:, 0]], np.linalg.norm(np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]), axis=1) / 2, len(f))
+    big = area[g[C[:, 0]]] > 0.004
+    b = BVH(np.concatenate([P] + [q[1] for q in L]), np.concatenate([T[big]] + [q[2] + at[i_] for i_, q in enumerate(L)]))
+    q = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-6)
+    a, _ = b.shade(P, q, 128, 0.004, 0.30)
     s = np.zeros(len(f))
     m = np.zeros(len(f))
     np.add.at(s, i, a)
     np.add.at(m, i, 1)
     a = 0.3 * a + 0.7 * (s / m)[i]
-    out[n] = np.clip(np.round(np.clip(a, 0.12, 1) * 255), 0, 255).astype(np.uint8)
+    out[n] = np.clip(np.round(np.clip(a, 0.30, 1) * 255), 0, 255).astype(np.uint8)
     print('%-12s mean %.2f, tenth %.2f, least %.2f' % (n, a.mean(), np.quantile(a, 0.1), a.min()))
 for n, (p, P, T, N, k) in P_.items():
     if p['k'] == 'gar':

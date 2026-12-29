@@ -636,9 +636,9 @@ for (const t of ['keydown', 'keyup'])
 const HUDP = [
   ['mini', 'Small map', '#mini'],
   ['way', 'The next turn', '#turn'],
-  ['street', 'Names of streets', '#side'],
+  ['street', 'Names of streets', '#area,#street'],
   ['money', 'Money', '#cash'],
-  ['clock', 'Clock', '#ck'],
+  ['clock', 'Clock', '#clock'],
   ['weap', 'What is in your hand', '#weap'],
   ['obj', 'What to do now', '#obj'],
   ['toast', 'Short messages', '#toast'],
@@ -1027,7 +1027,11 @@ Object.assign(SETDO, {
   safe: () => layoutUI(),
   txt: () => layoutUI(),
   mini: v => {
-    archShape(v || 'arch');
+    /* the arch of earlier versions is gone */ if (v === 'arch') {
+      delete SET.mini;
+      v = undefined;
+    }
+    archShape(v);
     UI.zm = 0;
   },
 });

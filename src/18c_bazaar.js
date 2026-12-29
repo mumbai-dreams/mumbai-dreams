@@ -99,12 +99,10 @@ function bzShop(f, k) {
 const bzP = (s, u, v) => [s.x + u * s.f.c + v * s.f.s, s.z - u * s.f.s + v * s.f.c];
 /* ---------- the clock: newer copies have a real one, this one has three times of day ---------- */
 const clockH = () => (typeof DAY !== 'undefined' && DAY && Number.isFinite(DAY.h) ? DAY.h : ([18.4, 19.4, 22.2][todIndex] ?? 18.4));
+/* one way to write an hour, everywhere the same as beside the small map: 09:00, 21:10 */
 const hhmm = h => {
-  h = (h + 24) % 24;
-  const a = Math.floor(h),
-    m = (Math.round(((h - a) * 60) / 15) * 15) % 60,
-    p = a % 24 < 12 ? 'am' : 'pm';
-  return (a % 12 || 12) + (m ? ':' + String(m).padStart(2, '0') : '') + ' ' + p;
+  const m = (Math.floor((((h + 24) % 24) * 60 + 0.01) / 5) * 5) % 1440;
+  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 };
 /* opening hours by trade: food runs late, a chemist never shuts, tailors and saris go home for dinner */
 const LATE = new Set([0, 1, 4, 6, 10, 13, 16, 23, 31]),

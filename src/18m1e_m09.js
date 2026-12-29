@@ -2422,7 +2422,7 @@ M9.watch = k => {
 campaign({
   id: 'M09',
   title: 'The Empty Chair',
-  dev: 'खाली कुर्सी',
+  dev: 'रिकामी खुर्ची',
   act: 'Act I',
   brief: 'Nobody sits in the green chair at the tea stall. Ask the lane why.',
   at: () => m9At(-2.2, 3.4),

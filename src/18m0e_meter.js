@@ -231,7 +231,11 @@ SCN.M05_open = {
       { to: 'raghu', k: 'close', gap: 1.3 },
     );
     r.look = undefined;
-    m.g('pat', { d: 1.6 });
+    m.walk(...f(2.5, -1.22), { sp: 1.1 });
+    yield* S.until(S.there(m), 2.5);
+    m.turn(r);
+    r.turn(m);
+    m.g('pat', { d: 1.6, at: shoulderOf(r), bend: 0.05 });
     yield* S.say(
       'imran',
       [

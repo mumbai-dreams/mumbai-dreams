@@ -71,19 +71,47 @@ const UI = {
     for (const id of ['toast', 'obj', 'hint']) if (this.el[id] && this.el[id]._t) this.put(id, this.el[id]._t);
     this.at = this.at2 = null;
   },
-  /* below the money, whatever stands there at the moment */ toast(t) {
-    const e = this.el.toast,
-      m = $('money');
+  toast(t) {
+    const e = this.el.toast;
     this.put('toast', t);
-    e.style.top = Math.max(118, 14 + (m.offsetHeight || 0) + 10) + 'px';
+    this.toastY();
+    /* new at its place, not on the way there */ void e.offsetWidth;
     e.classList.add('on');
     this.tt = Math.max(2.8, String(t).length * 0.055);
+  },
+  /* where the message at the right stands: below the money, and lower when a line of help, the sign for a turn, a great title or a call reaches so far to the right */
+  toastY() {
+    const e = this.el.toast,
+      H = $('high'),
+      ban = this.el.ban,
+      left = e.offsetLeft + 16,
+      high = e.offsetHeight || 36,
+      B = [];
+    /* only words count: the shades at both ends may touch */
+    for (const q of H.children)
+      if (q.classList.contains('on') && q.offsetWidth)
+        B.push([H.offsetTop + q.offsetTop, q.offsetHeight, q.offsetLeft + q.offsetWidth - 24]);
+    if (ban.classList.contains('on'))
+      B.push([
+        ban.offsetTop,
+        ban.offsetHeight,
+        Math.max(...[this.el.bt, this.el.bs].map(q => (q.textContent ? q.offsetLeft + q.offsetWidth : 0))),
+      ]);
+    const c = $('phn');
+    if (c && c.classList.contains('on')) B.push([c.offsetTop, c.offsetHeight, c.offsetLeft + c.offsetWidth]);
+    let y = Math.max(96, 26 + ($('money').offsetHeight || 0));
+    B.sort((a, b) => a[0] - b[0]);
+    for (const [top, h, right] of B) if (right > left && top < y + high + 6 && top + h + 8 > y) y = top + h + 8;
+    if (y === this.ty) return;
+    this.ty = y;
+    e.style.top = y + 'px';
   },
   banner(a, b) {
     this.el.bt.textContent = tr(a);
     this.el.bs.textContent = tr(b || '');
     this.el.ban.classList.add('on');
     this.bT = 3.4;
+    if (this.tt > 0) this.toastY();
   },
   obj(t) {
     if (t === this.ot) return;
@@ -95,6 +123,7 @@ const UI = {
     this.put('hint', t);
     this.el.hint.classList.toggle('on', !!t);
     this.hT = 9;
+    if (this.tt > 0) this.toastY();
   },
   say(who, txt, s) {
     this.el.who.textContent = who;
@@ -184,7 +213,7 @@ const UI = {
       if (h !== this.lh) {
         this.lh = h;
         this.el.vhp.style.width = h + '%';
-        this.el.vhp.style.background = v.hp < 35 ? '#e5432e' : '#f5b400';
+        this.el.vhp.style.background = v.hp < 35 ? '#ff7a5e' : 'rgba(255,255,255,.92)';
       }
     }
     /* street sign */ this.sT = (this.sT || 0) - dt;
@@ -192,24 +221,23 @@ const UI = {
       this.sT = 0.4;
       const w = this.where(PL.x, PL.z, PL.y),
         s = w.n || w.area;
-      if (s !== this.ls) {
+      if (s !== this.ls || w.area !== this.la) {
         this.ls = s;
-        const [a, b] = nameN(s, w.dev);
+        this.la = w.area;
+        const [a, b] = s === w.area ? ['', ''] : nameN(s, w.dev);
+        this.el.area.textContent = areaN(w.area);
         this.el.street.textContent = a;
         this.el.sdev.textContent = b;
-        /* how wide the longer of the two is */ const g = this.mc;
+        /* how wide the longer of the two lines is */ const g = this.mc;
         if (g) {
           g.save();
           g.setTransform(1, 0, 0, 1, 0, 0);
-          g.font = '700 21px "Baloo 2",sans-serif';
-          this.stW = Math.min(250, g.measureText(a).width);
+          g.font = '400 25px "Anton","Teko",sans-serif';
+          this.stW = g.measureText(areaN(w.area).toUpperCase()).width;
+          g.font = '500 18px "Barlow Condensed","Baloo 2",sans-serif';
+          this.stW = Math.min(260, Math.max(this.stW, g.measureText(a + '  ·  00:00').width * 1.04));
           g.restore();
         }
-      }
-      const a2 = w.n ? w.area : '';
-      if (a2 !== this.la) {
-        this.la = a2;
-        this.el.area.textContent = areaN(a2);
       }
     }
     /* prompt */ const a = GAME.act,
@@ -244,9 +272,10 @@ const UI = {
       (this.lwT = (this.lwT || 0) - dt) < 0
     ) {
       this.lwT = 0.2;
+      if (this.tt > 0) this.toastY();
       let w = 0;
       for (const e of $('low').children) if (e.classList.contains('on')) w = Math.max(w, e.offsetWidth);
-      const tight = w > 0 && $('low').offsetWidth / 2 - w / 2 < 226 + (this.stW || 90);
+      const tight = w > 0 && $('low').offsetWidth / 2 - w / 2 < 256 + (this.stW || 90);
       if (tight !== this.tight) {
         this.tight = tight;
         $('side').classList.toggle('off', tight);

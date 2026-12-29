@@ -1855,7 +1855,7 @@ HOOK.load.push(() => {
 campaign({
   id: 'M08',
   title: 'Notice of Demolition',
-  dev: 'गिराने का आदेश',
+  dev: 'पाडण्याची नोटीस',
   act: 'Act I',
   brief: 'Ten past six, rain, and a digger in the lane. Twelve days early.',
   at: () => m8At(1.0, 2.8),

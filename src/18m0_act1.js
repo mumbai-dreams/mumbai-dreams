@@ -4,7 +4,7 @@
          an old man who pays for a house that never existed, and the first crossed-out address in his father's ledger.
    Of a scene, place() and end() carry the story; run() only carries the pictures and may be replaced by a later file
    ============================================================ */
-const ACTI = { tug: 0, was: null, old: null, acts: {}, re: null, t: 0 };
+const ACTI = { tug: 0, was: null, old: null, acts: {}, t: 0 };
 const tx3 = L => SUBS.tx(L),
   sayName = id => CAST[id].name[SUBS.li] || CAST[id].name[0];
 
@@ -215,17 +215,33 @@ HOOK.load.push(() => {
       f(dt);
     };
   }
-  /* whoever answers a message of the story gets an answer back */
+  /* a message of the story has answers of its own, and whoever answers gets an answer back */
   if (typeof answer === 'function') {
     const f = answer;
     answer = function (m, r) {
-      const had = m.re,
-        R = ACTI.re;
+      const had = m.re;
       f(m, r);
-      if (had || !m.re || !R || R.m !== m) return;
-      ACTI.re = null;
-      const q = R.L.find(a => tx3(a[0]) === r);
-      if (q) ACTI.back = { t: 5, id: R.id, L: q[1], f: q[2] };
+      if (had || !m.re || !m.key || !m.o) return;
+      const q = (ACTI.asks[m.key] || [])[m.o.indexOf(r)];
+      if (q) ACTI.back.push({ t: 5, id: m.st, L: q[1], f: q[2] });
+    };
+    const g = appMessages;
+    appMessages = function () {
+      const A = g();
+      PHONE.msg.forEach((m, i) => {
+        if (!m.st || !A.rows[i]) return;
+        A.rows[i].go = () => {
+          m.read = true;
+          pApp(() => ({
+            t: m.at,
+            d: m.who,
+            ok: 'Reply',
+            pre: '<div class="bub">' + esc(m.txt) + '</div>' + (m.re ? '<div class="bub me">' + esc(m.re) + '</div>' : ''),
+            rows: m.re || !m.o ? [] : m.o.map(r => ({ t: r, ic: 'msg', go: () => answer(m, r) })),
+          }));
+        };
+      });
+      return A;
     };
   }
   /* "New game" was chosen: the ink pictures and the train. (A saved game that was left in M01 goes on at its last checkpoint) */
@@ -238,9 +254,9 @@ HOOK.load.push(() => {
   }
 });
 HOOK.sim.push(dt => {
-  const b = ACTI.back;
+  const b = ACTI.back[0];
   if (b && (b.t -= dt) <= 0) {
-    ACTI.back = null;
+    ACTI.back.shift();
     if (b.f) b.f();
     ACTI.mail(b.id, b.L);
   }
@@ -251,12 +267,19 @@ HOOK.sim.push(dt => {
     if (!GAME.taxi.loan) ACTI.car();
   } else if (GAME.taxi.loan) ACTI.cab(false);
 });
-/* a message on the phone, in the language he reads. re = [[his answer, what comes back, what it does], ...] */
-ACTI.mail = function (id, L, re) {
-  const who = sayName(id);
-  if (re) REPLY[who] = re.map(r => tx3(r[0]));
-  sendMail(who, tx3(L));
-  if (re) this.re = { id, L: re, m: PHONE.msg[0] };
+/* a message on the phone, in the language he reads. re = [[his answer, what comes back, what it does], ...]. key = a fixed name for these answers: with it (and ACTI.asks[key] filled
+   when the game loads) they still work after the game was closed. The message itself is in the save */
+ACTI.asks = {};
+ACTI.back = [];
+ACTI.mail = function (id, L, re, key) {
+  sendMail(sayName(id), tx3(L));
+  const m = PHONE.msg[0];
+  m.st = id;
+  m.late = 1;
+  if (!re) return;
+  m.o = re.map(r => tx3(r[0]));
+  m.key = key || id + '.' + Math.round(GAME.t * 10);
+  this.asks[m.key] = re;
 };
 /* the old car coughs: a stumble in the engine, a cloud over the bonnet. near = how loud, 0 to 1 */
 ACTI.cough = function (v, near = 1) {
@@ -501,6 +524,14 @@ const imranAt = (c, seat) => {
   c.im.look = 'me';
   return v;
 };
+/* a hand laid on the shoulder of somebody: a.g('pat', { at: shoulderOf(b), bend: 0.05 }). Face to face the right hand finds the left shoulder (side 1) */
+const shoulderOf =
+  (o, side = 1) =>
+  () => {
+    const b = o.b,
+      l = 0.17 * side;
+    return [b.x + Math.cos(b.yaw) * l, b.y + 1.42 * (o.size || 1), b.z - Math.sin(b.yaw) * l];
+  };
 /* he stands at the door of the driver */
 const atDoor = v => {
   const q = toWorld(v, -(v.S.hw + 0.75), v.S.drv ? v.S.drv[2] : 0);
@@ -605,14 +636,20 @@ SCN.M01_imran = {
       k: 'over',
       gap: 0.5,
     });
-    m.walk(...P(1.45, 2.15), { sp: 0.9 });
     S.cut(S.two(r, m, { d: 2.0, name: 'five years' }));
-    r.g('pat', { d: 2.6 });
-    m.g('pat', { d: 2.8 });
-    yield 2.7;
+    if (S.embrace) yield* S.embrace(r, m, { d: 2.8, hold: 2.9 });
+    else {
+      m.walk(...P(1.45, 2.15), { sp: 0.9 });
+      m.g('pat', { d: 2.4, at: shoulderOf(r), bend: 0.05 });
+      yield 2.7;
+    }
+    /* half a step apart again, and both look at the car */
+    m.walk(...P(1.05, 1.75), { sp: 0.9 });
     r.look = m.look = inCar(v, 0, 0.9, 1.4);
     ACTI.cough(v, 0.8);
-    yield 1.2;
+    yield 1.4;
+    m.turn(r);
+    r.turn(m);
     r.look = m.look = undefined;
     yield* S.say(
       'imran',
@@ -697,12 +734,13 @@ SCN.M01_farewell = {
       k = S.A.kavya,
       u = S.A.rustom,
       p = (a, y, b) => GRJ.p(a, y, b);
-    aai.walk(...GRJ.w(-7.6, -0.75), { sp: 0.8 });
+    /* up the gap between the chairs */
+    aai.walk([GRJ.w(-7.15, -1.9), GRJ.w(-6.98, -0.7)], { sp: 0.8 });
     r.turn(aai);
     S.cut(S.wide(p(-2.6, 2.6, 6.4), p(-7.1, 1.0, -0.4), { p2: p(-3.4, 2.3, 5.2), d: 8, fov: 38, see: [], name: 'the yard in the rain' }));
     yield 3.6;
     aai.turn(r);
-    aai.g('pat', { d: 1.8 });
+    aai.g('pat', { d: 1.8, at: shoulderOf(r), bend: 0.04 });
     yield* S.say('savita', ['You came.', 'आ गया तू।', 'आलास.'], { to: 'raghu', k: 'over', mr: 1, gap: 0.6 });
     yield* S.say('raghu', ['I came late, Aai.', 'देर से आया, आई।', 'उशिरा आलो, आई.'], { to: 'savita', k: 'close', mr: 1, gap: 0.5 });
     yield* S.say('savita', ['He was always late too. Sit with us.', 'वो भी हमेशा देर से आते थे। बैठ।', 'तेही नेहमी उशिराच यायचे. बस.'], {
@@ -722,7 +760,7 @@ SCN.M01_farewell = {
     yield* S.say('raghu', ['It was raining.', 'बारिश थी।', 'पाऊस होता.'], { to: 'kavya', k: 'close', mr: 1 });
     yield* S.say('kavya', ['For five years?', 'पाँच साल से?', 'पाच वर्षं?'], { to: 'raghu', k: 'close', mr: 1, gap: 2.2 });
     k.look = p(-6.9, 0.6, -1.6);
-    u.walk(...GRJ.w(-6.55, 0.35), { sp: 0.7 });
+    u.walk([GRJ.w(-6.7, 0.95), GRJ.w(-7.3, 0.5)], { sp: 0.7 });
     yield* S.until(S.there(u), 4);
     u.turn(r);
     r.turn(u);

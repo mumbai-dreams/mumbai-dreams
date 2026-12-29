@@ -29,7 +29,7 @@ const PV = {
     two = n => P.C[n] || (P.C[n] = Object.assign(cv(W, H), { ok: false }));
   {
     const st = document.createElement('style');
-    st.textContent = `#setm .hc_{position:absolute;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;pointer-events:none}#setm .hc_ #hud{opacity:1!important;visibility:visible!important;position:absolute!important;transition:none}#setm .hc_ #subs{visibility:visible!important;position:absolute!important;opacity:1}#setm .hc_ *{animation:none!important}#setm .hc_ .hl_{outline:5px solid #f5b400;outline-offset:7px;border-radius:4px}#setm .hc_ .ed_{position:absolute;inset:var(--safe);border:4px dashed #f5b400}#setm .ov_{position:absolute;inset:0}#setm .ov_ svg{position:absolute;inset:0;width:100%;height:100%}#setm .ov_ text{font-family:"Khand","Baloo 2",sans-serif;font-weight:700}#setm .ov_ .q{fill:#26221b;stroke:#fff3d680;stroke-width:1.4}#setm .ov_ .q.u{stroke:#f5b400;fill:#3a3017}#setm .ov_ .q.c{fill:#f5b400;stroke:#fff}#setm .ov_ .q.l{fill:#fff3d6;stroke:#fff}#setm .ov_ .q+text{fill:#c9bc97}#setm .ov_ .q.u+text{fill:#ffe08a}#setm .ov_ .q.c+text,#setm .ov_ .q.l+text{fill:#14110d}`;
+    st.textContent = `#setm .hc_{position:absolute;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;pointer-events:none}#setm .hc_ #hud{opacity:1!important;visibility:visible!important;position:absolute!important;transition:none}#setm .hc_ #subs{visibility:visible!important;position:absolute!important;opacity:1}#setm .hc_ *{animation:none!important}#setm .hc_ .hl_{outline:5px solid #ffb62e;outline-offset:7px;border-radius:4px}#setm .hc_ .ed_{position:absolute;inset:var(--safe);border:4px dashed #ffb62e}#setm .ov_{position:absolute;inset:0}#setm .ov_ svg{position:absolute;inset:0;width:100%;height:100%}#setm .ov_ text{font-family:"Barlow Condensed","Baloo 2",sans-serif;font-weight:600}#setm .ov_ .q{fill:#1a1f36;stroke:#ffffff80;stroke-width:1.4}#setm .ov_ .q.u{stroke:#ffb62e;fill:#2a3050}#setm .ov_ .q.c{fill:#ffb62e;stroke:#fff}#setm .ov_ .q.l{fill:#ffffff;stroke:#fff}#setm .ov_ .q+text{fill:#a9b0c6}#setm .ov_ .q.u+text{fill:#ffcf73}#setm .ov_ .q.c+text,#setm .ov_ .q.l+text{fill:#0a0c1a}`;
     document.head.appendChild(st);
   }
   P.mount = () => {
@@ -223,19 +223,19 @@ const PV = {
     if (P.spec && P.spec.y === 'kbd') kbdLit();
   };
   /* ---------- painting ---------- */
-  const font = (g, px, f = '"Baloo 2"', w = 700) => {
+  const font = (g, px, f = '"Barlow Condensed"', w = 600) => {
       g.font = `${w} ${px}px ${f},"Baloo 2",sans-serif`;
     },
     night = g => {
       const q = g.createLinearGradient(0, 0, 0, H);
       if (q && q.addColorStop) {
         q.addColorStop(0, '#1d1a16');
-        q.addColorStop(1, '#0d0c0a');
+        q.addColorStop(1, '#0a0d1a');
       }
-      g.fillStyle = q || '#14110d';
+      g.fillStyle = q || '#0a0c1a';
       g.fillRect(0, 0, W, H);
     },
-    text = (g, t, x, y, px, c = '#fff3d6', a = 'center', f) => {
+    text = (g, t, x, y, px, c = '#ffffff', a = 'center', f) => {
       font(g, px, f);
       g.fillStyle = c;
       g.textAlign = a;
@@ -288,7 +288,7 @@ const PV = {
     }
     g.restore();
   };
-  const cabTop = (g, x, y, a, k = 1, col = '#f5b400') => {
+  const cabTop = (g, x, y, a, k = 1, col = '#ffb62e') => {
     g.save();
     g.translate(x, y);
     g.rotate(a);
@@ -297,8 +297,8 @@ const PV = {
     g.beginPath();
     g.roundRect ? g.roundRect(-10, -21, 22, 44, 5) : g.rect(-10, -21, 22, 44);
     g.fill();
-    g.fillStyle = '#14110d';
-    g.strokeStyle = '#fff3d6';
+    g.fillStyle = '#0a0c1a';
+    g.strokeStyle = '#ffffff';
     g.lineWidth = 1;
     g.beginPath();
     g.roundRect ? g.roundRect(-10, -22, 20, 44, 5) : g.rect(-10, -22, 20, 44);
@@ -332,14 +332,14 @@ const PV = {
       g.drawImage(A, 0, 0);
       if (X < W) {
         g.drawImage(B, X, 0, W - X, H, X, 0, W - X, H);
-        g.fillStyle = '#14110d';
+        g.fillStyle = '#0a0c1a';
         g.fillRect(X - 4, 0, 8, H);
-        g.fillStyle = '#f5b400';
+        g.fillStyle = '#ffb62e';
         g.fillRect(X - 2, 0, 4, H);
         g.beginPath();
         g.arc(X, H * 0.5, 17, 0, TAU);
         g.fill();
-        g.fillStyle = '#14110d';
+        g.fillStyle = '#0a0c1a';
         for (const d of [-1, 1]) {
           g.beginPath();
           g.moveTo(X + d * 12, H * 0.5);
@@ -409,7 +409,7 @@ const PV = {
     const by = (a, b) => a.r - b.r;
     return { c, F: F.sort(by).slice(0, 260), V: V.sort(by).slice(0, 64) };
   };
-  const FOLK = ['#ffe08a', '#ff9d84', '#8fd0ff', '#b8f0c4', '#f3c4ff', '#fff3d6'],
+  const FOLK = ['#ffcf73', '#ff9d84', '#8fd0ff', '#b8f0c4', '#f3c4ff', '#ffffff'],
     PAINT = {
       plan(g, s, dt) {
         if (!plan) plan = planMake();
@@ -431,7 +431,7 @@ const PV = {
             P.planMiss = drawStreets(q, c.x - 76, c.z - 43, c.x + 76, c.z + 43, k);
           } catch (e) {}
           q.restore();
-          q.fillStyle = '#0b0a0855';
+          q.fillStyle = '#07091855';
           q.fillRect(0, 0, W, H);
         }
         g.drawImage(P.planBg, 0, 0);
@@ -453,7 +453,7 @@ const PV = {
             y,
             a,
             o.k < 0.1 ? 1.25 : 0.72,
-            o.k < 0.1 ? '#c22a14' : o.k < 0.55 ? '#f5b400' : ['#cfd4d8', '#7c98b8', '#a9b7a0'][Math.floor(o.k * 30) % 3],
+            o.k < 0.1 ? '#c22a14' : o.k < 0.55 ? '#ffb62e' : ['#cfd4d8', '#7c98b8', '#a9b7a0'][Math.floor(o.k * 30) % 3],
           );
         }
         g.globalAlpha = s.what === 'crowd' ? 1 : 0.4;
@@ -495,7 +495,7 @@ const PV = {
           ),
         );
         const t = [tr('only just'), tr('clearly'), tr('bright')];
-        t.forEach((q, i) => text(g, q, 200 + i * 326, 318, 30, ['#8a8068', '#c9bc97', '#fff3d6'][i]));
+        t.forEach((q, i) => text(g, q, 200 + i * 326, 318, 30, ['#8d94ad', '#a9b0c6', '#ffffff'][i]));
         for (let i = 0; i < 17; i++) {
           g.fillStyle = col(i / 16, i / 16, i / 16);
           g.fillRect(52 + i * 55.06, 390, 55.6, 120);
@@ -505,7 +505,7 @@ const PV = {
         night(g);
         g.fillStyle = '#2c2822';
         g.fillRect(0, 190, W, 210);
-        g.fillStyle = '#fff3d666';
+        g.fillStyle = '#ffffff66';
         const off = calm() ? 0 : (P.w * 160) % 80;
         for (let x = -80; x < W; x += 80) g.fillRect(x + 80 - off, 292, 42, 5);
         const walk = s.shl !== undefined,
@@ -515,7 +515,7 @@ const PV = {
           sway = s.lag === undefined || walk ? 0 : Math.sin(P.w * 1.6) * [62, 30, 8][s.lag] * (calm() ? 0 : 1),
           px = cx - d,
           py = cy + (walk ? s.shl * 62 : -sway);
-        g.fillStyle = '#f5b4002e';
+        g.fillStyle = '#ffb62e2e';
         g.beginPath();
         g.moveTo(px, py);
         g.lineTo(W, py - (W - px) * 0.42);
@@ -523,7 +523,7 @@ const PV = {
         g.closePath();
         g.fill();
         if (walk) {
-          g.fillStyle = '#f5b400';
+          g.fillStyle = '#ffb62e';
           g.beginPath();
           g.ellipse(cx, cy, 24, 42, 0, 0, TAU);
           g.fill();
@@ -538,7 +538,7 @@ const PV = {
         } else cabTop(g, cx, cy + sway * 0.5, PI / 2 + Math.cos(P.w * 1.6) * (s.lag === undefined || calm() ? 0 : 0.12), 2.7);
         g.save();
         g.translate(px, py);
-        g.fillStyle = '#fff3d6';
+        g.fillStyle = '#ffffff';
         g.fillRect(-46, -20, 42, 40);
         g.beginPath();
         g.moveTo(-6, -9);
@@ -549,7 +549,7 @@ const PV = {
         g.fill();
         g.restore();
         if (!walk) {
-          g.strokeStyle = '#fff3d6';
+          g.strokeStyle = '#ffffff';
           g.lineWidth = 3;
           g.beginPath();
           g.moveTo(px, 440);
@@ -559,7 +559,7 @@ const PV = {
           g.moveTo(cx, 426);
           g.lineTo(cx, 454);
           g.stroke();
-          text(g, s.v.toFixed(2).replace(/0$/, '') + ' ×', (px + cx) / 2, 482, 40, '#ffe08a', 'center', '"Khand"');
+          text(g, s.v.toFixed(2).replace(/0$/, '') + ' ×', (px + cx) / 2, 482, 40, '#ffcf73', 'center', '"Barlow Condensed"');
         }
       },
       /* he walks round a corner: the camera comes round behind him, or stays the way it was left */
@@ -580,14 +580,14 @@ const PV = {
         g.save();
         g.translate(px, py);
         g.rotate(-C);
-        g.fillStyle = '#f5b4002e';
+        g.fillStyle = '#ffb62e2e';
         g.beginPath();
         g.moveTo(0, 0);
         g.lineTo(1300, -500);
         g.lineTo(1300, 500);
         g.closePath();
         g.fill();
-        g.fillStyle = '#fff3d6';
+        g.fillStyle = '#ffffff';
         g.fillRect(-46, -20, 42, 40);
         g.beginPath();
         g.moveTo(-6, -9);
@@ -600,7 +600,7 @@ const PV = {
         g.save();
         g.translate(x, y);
         g.rotate(-A);
-        g.fillStyle = '#f5b400';
+        g.fillStyle = '#ffb62e';
         g.beginPath();
         g.ellipse(0, 0, 24, 42, 0, 0, TAU);
         g.fill();
@@ -632,7 +632,7 @@ const PV = {
         g.lineCap = 'butt';
         road(0, 190, '#6d6454');
         road(0, 172, '#2c2822');
-        road(0, 5, '#fff3d680', [38, 34]);
+        road(0, 5, '#ffffff80', [38, 34]);
         const way = u => {
           const O = [0, 26, 74][s.v],
             o = 43 - O * Math.sin(sat((u - 0.25) / 0.7) * PI) * 1;
@@ -678,20 +678,20 @@ const PV = {
         const a = [0.55, 1, 1.6][s.v],
           b = [1.7, 1, 0.65][s.v],
           bar = (y, t, v, c) => {
-            text(g, t, 90, y, 34, '#fff3d6', 'left');
-            g.fillStyle = '#fff3d626';
+            text(g, t, 90, y, 34, '#ffffff', 'left');
+            g.fillStyle = '#ffffff26';
             g.fillRect(90, y + 32, 700, 34);
             g.fillStyle = c;
             g.fillRect(90, y + 32, (700 * v) / 1.8, 34);
-            g.fillStyle = '#fff3d6';
+            g.fillStyle = '#ffffff';
             g.fillRect(90 + 700 / 1.8 - 2, y + 24, 4, 50);
-            text(g, Math.round(v * 100) + '%', 950, y + 51, 52, '#ffe08a', 'right', '"Khand"');
+            text(g, Math.round(v * 100) + '%', 950, y + 51, 52, '#ffcf73', 'right', '"Barlow Condensed"');
           };
         for (let i = 0; i < 5; i++) {
           const on = i < [1, 2, 4][s.v],
             X = 150 + i * 96,
             Y = 110;
-          g.fillStyle = on ? '#fff' : '#fff3d62e';
+          g.fillStyle = on ? '#fff' : '#ffffff2e';
           g.beginPath();
           for (let k = 0; k < 10; k++) {
             const r = k % 2 ? 17 : 40,
@@ -713,20 +713,20 @@ const PV = {
         ].forEach(([i, t]) => {
           const x = i ? 540 : 30,
             me = i === +on;
-          g.fillStyle = me ? '#fff3d61f' : '#fff3d60a';
+          g.fillStyle = me ? '#ffffff1f' : '#ffffff0a';
           g.fillRect(x, 26, 470, H - 52);
           if (me) {
-            g.strokeStyle = '#f5b400';
+            g.strokeStyle = '#ffb62e';
             g.lineWidth = 6;
             g.strokeRect(x, 26, 470, H - 52);
           }
-          text(g, t, x + 235, 70, 31, me ? '#ffd23c' : '#c9bc97');
+          text(g, t, x + 235, 70, 31, me ? '#ffb62e' : '#a9b0c6');
           TURF.forEach((q, k) => {
             const c0 = q.col0 || q.col,
               c = i ? CBC[c0] || c0 : c0;
             g.fillStyle = typeof c === 'string' ? c : '#fff';
             g.fillRect(x + 34, 118 + k * 56, 60, 42);
-            text(g, crewN(q), x + 112, 141 + k * 56, 27, '#fff3d6', 'left');
+            text(g, crewN(q), x + 112, 141 + k * 56, 27, '#ffffff', 'left');
           });
           const hp = i ? CBC['#63d683'] : '#63d683',
             bad = i ? CBC['#ff5a45'] : '#ff5a45';
@@ -754,14 +754,14 @@ const PV = {
         text(g, T[1], W / 2, 266, 54, '#dbe7f5');
         const q = ['Map', 'Missions', 'Taxi fares'].map(t => tr(t));
         q.forEach((t, i) => {
-          g.fillStyle = i ? '#14110d' : '#f5b400';
-          g.strokeStyle = '#f5b400';
+          g.fillStyle = i ? '#0a0c1a' : '#ffb62e';
+          g.strokeStyle = '#ffb62e';
           g.lineWidth = 4;
           g.beginPath();
           g.roundRect ? g.roundRect(110 + i * 280, 420, 260, 84, 8) : g.rect(110 + i * 280, 420, 260, 84);
           g.fill();
           g.stroke();
-          text(g, t, 240 + i * 280, 465, 36, i ? '#f5b400' : '#14110d');
+          text(g, t, 240 + i * 280, 465, 36, i ? '#ffb62e' : '#0a0c1a');
         });
       },
       save(g) {
@@ -785,9 +785,9 @@ const PV = {
         if (P.saveI) g.drawImage(P.saveI, 0, 0, W, H);
         else if (L && L.ok) g.drawImage(L, 0, 0);
         else night(g);
-        g.fillStyle = '#14110dd9';
+        g.fillStyle = '#0a0c1ad9';
         g.fillRect(0, H - 96, W, 96);
-        text(g, P.saveT || tr('Nothing saved yet'), 28, H - 46, 27, '#ffe08a', 'left');
+        text(g, P.saveT || tr('Nothing saved yet'), 28, H - 46, 27, '#ffcf73', 'left');
       },
       home(g) {
         night(g);
@@ -805,7 +805,7 @@ const PV = {
         }
         for (const d of [-1, 1]) {
           const x = W / 2 + d * 410;
-          g.strokeStyle = '#c9bc97';
+          g.strokeStyle = '#a9b0c6';
           g.lineWidth = 9;
           g.lineCap = 'round';
           for (const r of [26, 52, 78]) {
@@ -837,7 +837,7 @@ const PV = {
           g.arc(x, y, 118 + i * 34 + l * 14, 0, TAU);
           g.stroke();
         }
-        g.strokeStyle = '#c9bc97';
+        g.strokeStyle = '#a9b0c6';
         g.lineWidth = 7;
         g.lineCap = 'round';
         g.beginPath();
@@ -848,10 +848,10 @@ const PV = {
         g.beginPath();
         g.roundRect ? g.roundRect(170, 160, 700, 316, 34) : g.rect(170, 160, 700, 316);
         g.fill();
-        g.strokeStyle = '#fff3d6';
+        g.strokeStyle = '#ffffff';
         g.lineWidth = 5;
         g.stroke();
-        g.fillStyle = '#14110d';
+        g.fillStyle = '#0a0c1a';
         g.beginPath();
         g.arc(x, y, 112, 0, TAU);
         g.fill();
@@ -859,14 +859,14 @@ const PV = {
           for (let i = 0, n = Math.round(r * 0.42); i < n; i++) {
             const a = (i / n) * TAU + r,
               k = 1 + l * 0.06 * Math.sin(P.w * 40 + r);
-            g.fillStyle = '#c9bc97';
+            g.fillStyle = '#a9b0c6';
             g.beginPath();
             g.arc(x + Math.cos(a) * r * k, y + Math.sin(a) * r * k, 3.4, 0, TAU);
             g.fill();
           }
-        g.fillStyle = '#fff3d6';
+        g.fillStyle = '#ffffff';
         g.fillRect(486, 206, 340, 84);
-        g.fillStyle = '#14110d';
+        g.fillStyle = '#0a0c1a';
         for (let i = 0; i <= 20; i++) g.fillRect(500 + i * 15.6, i % 5 ? 262 : 246, 3, i % 5 ? 20 : 36);
         g.fillStyle = '#d5381f';
         g.fillRect(500 + 312 * (s.id === 'all' ? (SET.vol ?? 0.8) : (SND.lv[s.id] ?? 1)), 210, 6, 76);
@@ -876,16 +876,16 @@ const PV = {
           656,
           226,
           34,
-          '#14110d',
+          '#0a0c1a',
           'center',
-          '"Khand"',
+          '"Barlow Condensed"',
         );
         for (const X of [540, 656, 772]) {
-          g.fillStyle = '#e8dcbd';
+          g.fillStyle = '#dde1ee';
           g.beginPath();
           g.arc(X, 382, 40, 0, TAU);
           g.fill();
-          g.fillStyle = '#14110d';
+          g.fillStyle = '#0a0c1a';
           g.fillRect(X - 3, 346, 6, 24);
         }
       },
@@ -893,21 +893,21 @@ const PV = {
         night(g);
         const R = TRIAL.res;
         if (!R) return;
-        text(g, tr('Pictures a second'), 60, 56, 30, '#c9bc97', 'left');
+        text(g, tr('Pictures a second'), 60, 56, 30, '#a9b0c6', 'left');
         const m = Math.max(60, ...R.L.filter(Boolean).map(q => q.fps));
         for (let i = 0; i < 4; i++) {
           const q = R.L[i],
             y = 120 + i * 112,
             best = i === R.best;
-          text(g, tr(Q.names[i]), 60, y + 22, 36, best ? '#ffd23c' : '#fff3d6', 'left');
-          g.fillStyle = '#fff3d61f';
+          text(g, tr(Q.names[i]), 60, y + 22, 36, best ? '#ffb62e' : '#ffffff', 'left');
+          g.fillStyle = '#ffffff1f';
           g.fillRect(290, y, 560, 46);
           if (q) {
-            g.fillStyle = TRIAL.smooth.call(TRIAL, q) ? '#8fe0a4' : q.fps > 30 ? '#ffd23c' : '#ff7a5c';
+            g.fillStyle = TRIAL.smooth.call(TRIAL, q) ? '#8fe0a4' : q.fps > 30 ? '#ffb62e' : '#ff7a5c';
             g.fillRect(290, y, (560 * q.fps) / m, 46);
-            text(g, String(Math.round(q.fps)), 980, y + 25, 56, best ? '#ffd23c' : '#fff3d6', 'right', '"Khand"');
-            text(g, trf('slowest: {n}', { n: Math.round(1000 / q.p99) }), 300, y + 68, 22, '#c9bc97', 'left');
-          } else text(g, tr('not tried'), 300, y + 24, 26, '#c9bc97', 'left');
+            text(g, String(Math.round(q.fps)), 980, y + 25, 56, best ? '#ffb62e' : '#ffffff', 'right', '"Barlow Condensed"');
+            text(g, trf('slowest: {n}', { n: Math.round(1000 / q.p99) }), 300, y + 68, 22, '#a9b0c6', 'left');
+          } else text(g, tr('not tried'), 300, y + 24, 26, '#a9b0c6', 'left');
         }
       },
     };
@@ -1054,9 +1054,9 @@ const PV = {
           PAD.ps
             ? `<g transform="translate(${BTN[i][0] - 12} ${BTN[i][1] - 12})" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="sg">${PADSHAPE[i]}</g>`
             : t(BTN[i][0], BTN[i][1] + 5, PADXB[i][0], 15);
-      let h = '<svg viewBox="0 0 520 292" aria-hidden="true"><rect width="520" height="292" fill="#14110d"/>';
+      let h = '<svg viewBox="0 0 520 292" aria-hidden="true"><rect width="520" height="292" fill="#0a0c1a"/>';
       h +=
-        '<path class="body_" d="M146 96C116 94 96 106 84 138C66 184 50 232 62 256C74 280 106 272 126 246C140 228 152 220 172 220L348 220C368 220 380 228 394 246C414 272 446 280 458 256C470 232 454 184 436 138C424 106 404 94 374 96L330 100L190 100Z" fill="#1f1b15" stroke="#f5b400" stroke-width="3"/><path d="M92 232C80 250 70 256 64 250M428 232C440 250 450 256 456 250" stroke="#f5b40066" stroke-width="3" fill="none"/>';
+        '<path class="body_" d="M146 96C116 94 96 106 84 138C66 184 50 232 62 256C74 280 106 272 126 246C140 228 152 220 172 220L348 220C368 220 380 228 394 246C414 272 446 280 458 256C470 232 454 184 436 138C424 106 404 94 374 96L330 100L190 100Z" fill="#1f1b15" stroke="#ffb62e" stroke-width="3"/><path d="M92 232C80 250 70 256 64 250M428 232C440 250 450 256 456 250" stroke="#ffb62e66" stroke-width="3" fill="none"/>';
       h +=
         '<g class="mo" opacity="0"><circle cx="96" cy="222" r="20" fill="none" stroke="#ff7a5c" stroke-width="4"/><circle cx="424" cy="222" r="14" fill="none" stroke="#ff7a5c" stroke-width="4"/></g>';
       for (const i in BAR) {
@@ -1064,7 +1064,7 @@ const PV = {
         h += `<rect class="q" data-b="${i}" x="${x}" y="${y}" width="${w}" height="${k}" rx="${Math.min(7, k / 2)}"/>${a ? t(x + w / 2, y + k / 2 + 5, PAD.ps ? a : b, 14) : '<text></text>'}`;
       }
       h +=
-        '<path d="M226 130c0-4 2-6 6-7l8-10c2-2 4-3 7-3h26c3 0 5 1 7 3l8 10c4 1 6 3 6 7v9h-68z" fill="#f5b400" opacity=".85" pointer-events="none"/><circle cx="239" cy="140" r="6" fill="#14110d" stroke="#fff3d6"/><circle cx="281" cy="140" r="6" fill="#14110d" stroke="#fff3d6"/>';
+        '<path d="M226 130c0-4 2-6 6-7l8-10c2-2 4-3 7-3h26c3 0 5 1 7 3l8 10c4 1 6 3 6 7v9h-68z" fill="#ffb62e" opacity=".85" pointer-events="none"/><circle cx="239" cy="140" r="6" fill="#0a0c1a" stroke="#ffffff"/><circle cx="281" cy="140" r="6" fill="#0a0c1a" stroke="#ffffff"/>';
       for (let i = 0; i < 4; i++) h += `<circle class="q" data-b="${i}" cx="${BTN[i][0]}" cy="${BTN[i][1]}" r="${BTN[i][2]}"/>${sh(i)}`;
       [
         [12, 'M125 112h18v17l-9 8-9-8z'],
@@ -1076,10 +1076,10 @@ const PV = {
       });
       for (const k of ['L', 'R']) {
         const [x, y] = STK[k];
-        h += `<circle cx="${x}" cy="${y}" r="31" fill="#0d0c0a" stroke="#fff3d666" stroke-width="1.500"/><circle class="dz" cx="${x}" cy="${y}" r="4" fill="#f5b40044" stroke="#f5b400" stroke-width="1.600"/><g class="sk" data-k="${k}"><circle class="q" data-b="${k === 'L' ? 10 : 11}" cx="${x}" cy="${y}" r="18"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15">${k}</text></g>`;
+        h += `<circle cx="${x}" cy="${y}" r="31" fill="#0a0d1a" stroke="#ffffff66" stroke-width="1.500"/><circle class="dz" cx="${x}" cy="${y}" r="4" fill="#ffb62e44" stroke="#ffb62e" stroke-width="1.600"/><g class="sk" data-k="${k}"><circle class="q" data-b="${k === 'L' ? 10 : 11}" cx="${x}" cy="${y}" r="18"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="15">${k}</text></g>`;
       }
       h +=
-        '<text class="nm" x="260" y="30" text-anchor="middle" font-size="20" fill="#ffd66b"></text><text class="n2" x="260" y="276" text-anchor="middle" font-size="15" fill="#c9bc97"></text></svg>';
+        '<text class="nm" x="260" y="30" text-anchor="middle" font-size="20" fill="#ffcf73"></text><text class="n2" x="260" y="276" text-anchor="middle" font-size="15" fill="#a9b0c6"></text></svg>';
       P.ov.innerHTML = h;
       P.pb = [...P.ov.querySelectorAll('[data-b]')];
       P.pd = [...P.ov.querySelectorAll('.dz')];
@@ -1223,7 +1223,7 @@ const PV = {
     if (P.kbL !== (KEYS_.lay ? 1 : 0) || !P.ov.querySelector('.kb_')) {
       P.kbL = KEYS_.lay ? 1 : 0;
       let t =
-        '<svg class="kb_" viewBox="0 0 520 292" aria-hidden="true"><rect width="520" height="292" fill="#14110d"/><text class="nm" x="260" y="42" text-anchor="middle" font-size="22" fill="#ffd66b"></text>';
+        '<svg class="kb_" viewBox="0 0 520 292" aria-hidden="true"><rect width="520" height="292" fill="#0a0c1a"/><text class="nm" x="260" y="42" text-anchor="middle" font-size="22" fill="#ffcf73"></text>';
       KB.forEach((R, j) => {
         let x = x0;
         for (const k of R) {

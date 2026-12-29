@@ -126,7 +126,7 @@ Built in Blender, or in code with the builder of the game.
 - [An ironing table with a coal iron](https://github.com/mumbai-dreams/mumbai-dreams/issues/62) · easy · 4 to 6 hours
 - [A shoe mender on the corner](https://github.com/mumbai-dreams/mumbai-dreams/issues/61) · medium · a weekend
 - [A barber under a tree](https://github.com/mumbai-dreams/mumbai-dreams/issues/63) · medium · a weekend
-- [An excavator at the road works](https://github.com/mumbai-dreams/mumbai-dreams/issues/64) · medium · a weekend
+- [An excavator at the road works](https://github.com/mumbai-dreams/mumbai-dreams/issues/64) · medium · a day
 - [A house behind bamboo](https://github.com/mumbai-dreams/mumbai-dreams/issues/65) · medium · a weekend
 - [The cranes of the port](https://github.com/mumbai-dreams/mumbai-dreams/issues/66) · medium · a weekend
 - [A crow that you can see](https://github.com/mumbai-dreams/mumbai-dreams/issues/75) · medium · a weekend
@@ -189,7 +189,7 @@ For a weekend and more.
 - [Let the test drive give a line to copy](https://github.com/mumbai-dreams/mumbai-dreams/issues/115) · medium · 3 to 4 hours
 - [From three.js r170 to the newest release](https://github.com/mumbai-dreams/mumbai-dreams/issues/117) · medium · a weekend
 - [Walk through Mumbai with two thumbs](https://github.com/mumbai-dreams/mumbai-dreams/issues/118) · hard · two weekends or more
-- [One file, 47 MB. Make it 30](https://github.com/mumbai-dreams/mumbai-dreams/issues/119) · hard · two weekends
+- [One file, nearly 50 MB. Make it 30](https://github.com/mumbai-dreams/mumbai-dreams/issues/119) · hard · two weekends
 - [The flyover above Mohammed Ali Road](https://github.com/mumbai-dreams/mumbai-dreams/issues/120) · hard · several weekends
 
 ## Light, cloth and water

@@ -558,7 +558,12 @@ PANEW.build = function () {
       };
     R(0.004, 0.02, 0, 0, 1.578, 1.6, [K.rubber, 0x121314, 0.85]);
     R(0.004, 0.007, 0, 0, 1.572, 1.604, [K.metal, 0xaab0b3, 0.38, 0.85]);
-    h.mat(K.metal, 0xd8dcde, 0.22, 0.95);
+    /* steel that many hands have made dull: it shows the light of the sky and of the lamps, not only what it mirrors */ h.mat(
+      K.metal,
+      0xc4c9cc,
+      0.38,
+      0.5,
+    );
     const D = 2.5;
     h.tube(
       [
@@ -627,7 +632,9 @@ CINE.prop.photo = {
     g.computeVertexNormals();
     const f = SURYA.tex.photo,
       m = patch(new THREE.MeshStandardMaterial({ map: f, roughness: 0.34, side: THREE.DoubleSide }), 'human_photo', {
-        map: '#include <map_fragment>\n if(!gl_FrontFacing) diffuseColor.rgb=vec3(.80,.78,.72);',
+        u: { uSlit: ARR.slit },
+        fp: 'uniform vec4 uSlit;',
+        map: ' if(dot(uSlit.xyz,vWPos)+uSlit.w>0.) discard;\n#include <map_fragment>\n if(!gl_FrontFacing) diffuseColor.rgb=vec3(.80,.78,.72);',
       });
     return new THREE.InstancedMesh(g, m, 12);
   },
@@ -715,6 +722,7 @@ const ARR = {
   out: [-1.36, -0.26, -2.13],
   scr: { value: 0 },
   lg: { value: 0 },
+  /* what lies beyond this plane of the photograph is under his shirt */ slit: { value: new THREE.Vector4(0, 0, 0, -1) },
   L: {
     i1: ['Five years, brother. You remember where home is?', 'पाँच साल, भाई। याद है घर कहाँ है?', 'पाच वर्षं, भावा. घर कुठे आहे, आठवतंय?'],
     a1: ['Unless somebody moved it.', 'किसी ने हटा ना दिया हो, तो।', 'कोणी हलवलं नसेल, तर.'],
@@ -851,6 +859,15 @@ ARR.place = function (S) {
   });
   PANEW.u.uW.value = 0;
   PANEW.u.uFg.value = 0.86;
+  /* half in the shelter of the coach: the open shirt flutters, it does not stand out like a sail */ if (typeof LOOSEJ !== 'undefined')
+    for (const j of [60, 61]) {
+      const J = LOOSEJ[j],
+        w = J[11];
+      J[11] = 0.42;
+      S.undo.push(() => {
+        J[11] = w;
+      });
+    }
   /* he stands on the sill and leans out, his right hand high on the pole, as in the last picture of the prologue */ a.aboard(
     W[0],
     D + W[1],
@@ -859,16 +876,7 @@ ARR.place = function (S) {
   );
   a.look = () => STAGE.out([9, 1.75, D - 3.2]);
   a.g('leanto', { a: 0.15, f: 0.8, l: -0.6, in: 0.01 });
-  a.g('touch', {
-    side: 'R',
-    d: 999,
-    in: 0.01,
-    P: () => STAGE.out([1.665, 2.93, D + 0.575]),
-    n: () => stDir(0.1, -0.1, 1),
-    f: () => stDir(0.95, 0.28, -0.1),
-    cu: 0.86,
-    pole: [-0.9, -0.8, 0.3],
-  });
+  a.g('touch', { side: 'R', rail: 1, d: 999, in: 0.01, P: () => STAGE.out([1.665, 2.9, D + 0.575]), u: () => stDir(0, 1, 0) });
   /* in every picture: the light of the board, lamps that go by, the tubes, the wiping hand, the panes; no rain in the coach */
   S.neon = 1;
   S.tick = dt => {
@@ -977,7 +985,12 @@ ARR.run = function* (S) {
       end = [2.92, 2.74, D - 1.78],
       from = () => (S.inkT === undefined ? -1 : S.t - S.inkT - 1.7),
       k = () => glide(from() / 5.4),
-      he = hd(-0.02);
+      /* when he takes out the photograph the lens goes down to his hand with him */ low = () =>
+        S.inkT === undefined ? 0 : smooth(4.9, 6.7, S.t - S.inkT),
+      he = () => {
+        const e = a.eyeS();
+        return [e[0], e[1] - 0.02 - 0.088 * low(), e[2]];
+      };
     S.lamps({
       key: { loc: 118, el: 22, col: cool, k: 1.0, soft: 0.5 },
       rim: { loc: -62, el: 46, col: tube, k: 1.0 },
@@ -1000,7 +1013,7 @@ ARR.run = function* (S) {
     s.f = t => {
       const q = k();
       s.mm = lerp(W.mm, 56, q);
-      s.T = lerp(4, 2, q);
+      s.T = lerp(4, 2.8, q);
       s.hand = 0.5 * q;
       return f(t);
     };
@@ -1019,7 +1032,7 @@ ARR.run = function* (S) {
   /* 2. his father, laughing, before the shutter with the name on it */
   ARR.hush(0.16);
   S.lamps(WIN({ key: { loc: 120, el: 40, col: cool, k: 1.1, soft: 0.5 }, rim: { loc: -80, el: 50, col: tube, k: 1.0 } }));
-  if (ARR.print) S.cut(eyes(G, 44, { name: 'the photograph' }));
+  if (ARR.print) S.cut(eyes(G, 54, { T: 7, name: 'the photograph' }));
   yield 2.2;
   SFX('buzz');
   yield 0.6;
@@ -1032,10 +1045,11 @@ ARR.run = function* (S) {
   SFX('buzz');
   a.look = () => STAGE.out(STAGE.with(G));
   a.g('breast', { side: 'L', d: 1.9 });
-  yield 0.85;
-  a.hold('L', null);
+  yield 0.62;
   S.sfx('paper');
-  yield 1.05;
+  yield 0.53;
+  a.hold('L', null);
+  yield 0.75;
 
   /* 4. the window. Mist, and somebody behind it; then a palm, and his face. "You remember where home is?" */
   ARR.hush(0.4);
@@ -1060,12 +1074,12 @@ ARR.run = function* (S) {
       out: 0.6,
       P: () => {
         const h = PANEW.hand(S.wq || 0);
-        return STAGE.out([1.555, h[1], h[0]]);
+        return STAGE.out([1.589, h[1], h[0]]);
       },
       n: () => stDir(1, 0, 0),
-      f: () => stDir(0.05, 0.9, -0.42),
-      cu: 0.06,
-      pole: [0.6, -1, -0.2],
+      flat: 1,
+      tw: -0.16,
+      bend: 0.08,
     });
     S.later(0.95, () => {
       S.wipe = 1;
@@ -1145,16 +1159,7 @@ ARR.run = function* (S) {
   a.feel('neutral', 1);
   a.aboard(A[0], D + A[1], A[2], FY);
   a.look = () => STAGE.out([-6, 2.5, D - 5]);
-  a.g('touch', {
-    side: 'R',
-    d: 999,
-    in: 0.01,
-    P: () => STAGE.out([-1.675, 2.37, D - 0.735]),
-    n: () => stDir(-0.42, -0.06, -0.9),
-    f: () => stDir(-0.88, 0.16, 0.42),
-    cu: 0.86,
-    pole: [-0.6, -1, -0.4],
-  });
+  a.g('touch', { side: 'R', rail: 1, d: 999, in: 0.01, P: () => STAGE.out([-1.675, 2.37, D - 0.74]), u: () => stDir(0, 1, 0) });
   S.lamps({
     key: { loc: -108, el: 26, col: [1, 0.94, 0.82], k: 0.9, soft: 0.4 },
     rim: { loc: 60, el: 52, col: tube, k: 0.8 },
@@ -1283,3 +1288,41 @@ SCN.M01_train = {
     S.inkT = S.t;
   },
 };
+/* ---------- it does not rain in a station hall: the hall nearest to the lens gets a dry zone, as rooms have one (18p) ---------- */
+HOOK.draw.push(() => {
+  if (typeof DRY === 'undefined' || typeof STN === 'undefined' || !(WX.rain > 0.02)) return;
+  let b = 130,
+    H = null;
+  for (const S of STN) {
+    if (!S.conc || !S.hallH) continue;
+    const q =
+        S.dry ||
+        (S.dry = (() => {
+          const [a, e] = S.conc,
+            [l, r] = S.lr || [S.conc[2], S.conc[3]],
+            p = S.L.at(e, (l + r) / 2, {}),
+            m = S.L.at(a, (l + r) / 2, {}),
+            yaw = Math.atan2(p.x - m.x, p.z - m.z);
+          return {
+            x: p.x,
+            z: p.z,
+            c: Math.cos(yaw),
+            s: Math.sin(yaw),
+            w: (r - l) / 2,
+            d: hyp(p.x - m.x, p.z - m.z),
+            y: (S.deckY ?? S.y) + S.hallH,
+            mx: (p.x + m.x) / 2,
+            mz: (p.z + m.z) / 2,
+          };
+        })()),
+      d = hyp(q.mx - camera.position.x, q.mz - camera.position.z);
+    if (d < b) {
+      b = d;
+      H = q;
+    }
+  }
+  if (H) {
+    DRY.a[4].set(H.x, H.z, H.c, H.s);
+    DRY.b[4].set(H.w, H.d, H.y, 1);
+  }
+});

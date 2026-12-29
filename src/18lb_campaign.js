@@ -300,6 +300,8 @@ HOOK.load.push(() => {
         });
         e.appendChild(n);
       }
+      /* all missions there are have been told, but not the story */
+      if (typeof BETWEEN !== 'undefined' && BETWEEN.on()) l.appendChild(BETWEEN.card());
       if (!cornersOpen() && !CANON.corners()) return;
       const n = CANON.corners(),
         now = cornerNow(),

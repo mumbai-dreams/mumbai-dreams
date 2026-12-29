@@ -1,5 +1,5 @@
-"""The waistcoat with a stand-up collar that is worn over a kurta (part bandi): cut anew on the body of the kurta, with arm holes, a front edge that lies over the other, collar, buttons, pockets and edges that have a thickness.
-python3 bandi.py [out.json]   replaces it in build/people.json in four steps of detail; running it again gives the same result   (about 5 s, 150 MB)
+"""Two sleeveless pieces cut anew on the body they are worn over: the waistcoat with a stand-up collar over a kurta (part bandi), with a front edge that lies over the other, collar, buttons, pockets and edges that have a thickness, and the bright vest of builders, sweepers and guards (part vest_hv) with its shining bands.
+python3 bandi.py [out.json]   replaces them in build/people.json in four steps of detail; running it again gives the same result   (about 8 s, 150 MB)
 """
 
 import sys, os, json, base64, gzip
@@ -19,8 +19,8 @@ raw = bytearray(gzip.decompress(base64.b64decode(D['bin'])))
 PP = {p['n']: p for p in D['h']['parts']}
 part = PP['bandi']
 COL = dict(p=(np.int16, 3), k=(np.int16, 1), n=(np.int8, 4), u=(np.uint16, 2), j=(np.uint8, 4), w=(np.uint8, 4), c=(np.uint8, 4))
-if part.get('cut'):
-    del raw[part['cut'] :]
+if part.get('cut') and part['cut'][1] == len(raw):
+    del raw[part['cut'][0] :]  # the last time's arrays, if nothing has been written behind them since
 
 
 def und(T, o, n, c):
@@ -37,30 +37,36 @@ def dl(a, T):
     return (d & ((1 << np.iinfo(T).bits) - 1)).astype('u%d' % np.dtype(T).itemsize).tobytes()
 
 
-l = PP['b_a15']['lod'][0]
-v = l['v']
-P = und(np.int16, l['p'], v, 3) * U
-T = (und(np.int16, l['t'], l['i'], 1)[:, 0] % 65536).reshape(-1, 3)
-J = und(np.uint8, l['j'], v, 4)
-W = und(np.uint8, l['w'], v, 4) / 255.0
-FAT = und(np.int8, l['n'], v, 4)[:, 3]
-# bones of arms, legs and head give way to the ones of the trunk; the skirt of the coat goes a little with the thighs
-WW = np.zeros((v, 55))
-np.add.at(WW, (np.arange(v)[:, None].repeat(4, 1), J), W)
-arm = WW[:, [7, 8, 9, 11, 12, 13]].sum(1) + WW[:, 22:].sum(1)
-for a, b in ((7, 6), (8, 6), (9, 6), (11, 10), (12, 10), (13, 10), (4, 3), (5, 3), (15, 14), (19, 18)):
-    WW[:, b] += WW[:, a]
-    WW[:, a] = 0
-WW[:, 22:] = 0
-WW /= WW.sum(1, keepdims=True) + 1e-9
-tr = T[(arm[T] < 0.5).all(1) & (np.abs(P[T][:, :, 0]) < 0.235).all(1) & (P[T][:, :, 1] > 0.70).all(1)]
-body = BVH(P, tr)
-full = BVH(P, T[(P[T][:, :, 1] > 0.70).all(1)])
+def source(name):  # the body below the cloth
+    global SRC, P, T, J, W, FAT, WW, body, full, T_full, MESH, MC
+    SRC = name
+    l = PP[name]['lod'][0]
+    v = l['v']
+    P = und(np.int16, l['p'], v, 3) * U
+    T = (und(np.int16, l['t'], l['i'], 1)[:, 0] % 65536).reshape(-1, 3)
+    J = und(np.uint8, l['j'], v, 4)
+    W = und(np.uint8, l['w'], v, 4) / 255.0
+    FAT = und(np.int8, l['n'], v, 4)[:, 3]
+    # bones of arms, legs and head give way to the ones of the trunk; the skirt of the coat goes a little with the thighs
+    WW = np.zeros((v, 55))
+    np.add.at(WW, (np.arange(v)[:, None].repeat(4, 1), J), W)
+    arm = WW[:, [7, 8, 9, 11, 12, 13]].sum(1) + WW[:, 22:].sum(1)
+    for a, b in ((7, 6), (8, 6), (9, 6), (11, 10), (12, 10), (13, 10), (4, 3), (5, 3), (15, 14), (19, 18)):
+        WW[:, b] += WW[:, a]
+        WW[:, a] = 0
+    WW[:, 22:] = 0
+    WW /= WW.sum(1, keepdims=True) + 1e-9
+    tr = T[(arm[T] < 0.5).all(1) & (np.abs(P[T][:, :, 0]) < 0.235).all(1) & (P[T][:, :, 1] > 0.70).all(1)]
+    body = BVH(P, tr)
+    full = BVH(P, T[(P[T][:, :, 1] > 0.70).all(1)])
+    T_full = full.T
+    MESH = [body]
+    MC = [None] + [coarse(q) for q in (1, 2, 3)]
 
 
 # the coarser steps of the kurta stand out further here and there: the coat of the same step has to clear them too
 def coarse(q):
-    m = PP['b_a15']['lod'][q]
+    m = PP[SRC]['lod'][q]
     n = m['v']
     p = und(np.int16, m['p'], n, 3) * U
     t = (und(np.int16, m['t'], m['i'], 1)[:, 0] % 65536).reshape(-1, 3)
@@ -68,9 +74,6 @@ def coarse(q):
     w = und(np.uint8, m['w'], n, 4) / 255.0
     a = (w * (np.isin(j, (7, 8, 9, 11, 12, 13)) | (j > 21))).sum(1)
     return BVH(p, t[(a[t] < 0.5).all(1) & (np.abs(p[t][:, :, 0]) < 0.245).all(1) & (p[t][:, :, 1] > 0.60).all(1)])
-
-
-MESH = [body]
 
 
 def hit(O, D_):
@@ -204,9 +207,6 @@ def weights_at(X):
     return B / B.sum(1, keepdims=True), (FAT[T_full[t]] * b).sum(1)
 
 
-T_full = full.T
-
-
 def panel(X, uv, paint=1.0):  # a sheet of rows and columns
     m, n = X.shape[:2]
     I = np.arange(m * n).reshape(m, n)
@@ -252,8 +252,8 @@ def disc(c, n, r, seg=8, th=0.0028):  # a button, a little domed
     return X, T_, np.tile([1.5, 1.5], (len(X), 1)) + X[:, :2] * 0.2, np.full(len(X), 0.30)
 
 
-def make(nf, n1, n2, fine):
-    X, ph = grid(nf, n1, n2, fine)
+def make(nf, n1, n2, fine, bright=False):
+    X, ph = grid(nf, n1, n2, fine and not bright)
     L = []
     d = np.zeros((len(X), nf))
     d[:, 1:] = np.cumsum(np.linalg.norm(np.diff(X, axis=1), axis=2), 1)
@@ -261,7 +261,7 @@ def make(nf, n1, n2, fine):
     s[1:] = np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=2), 0)
     mid = d[:, -1:] / 2
     uv = np.stack([(d - mid) / 0.5 + 1.5, (1.5 - s) / 0.5 - 0.5], -1)
-    if fine:  # the left front lies over the right one: both edges go a finger's breadth over the middle
+    if fine and not bright:  # the left front lies over the right one: both edges go a finger's breadth over the middle
         o = 0.013
         w = np.exp(-((np.minimum(d, d[:, -1:] - d) / 0.03) ** 2))
         X = X.copy()
@@ -281,6 +281,19 @@ def make(nf, n1, n2, fine):
     y = p[:, 1]
     g = np.sqrt(((x - 0.235) / 0.075) ** 2 + ((y - 1.405) / 0.172) ** 2) - 1
     g = np.where((x > 0.230) & (y > 1.26), -1.0, g)
+    if bright:
+        g = np.minimum(
+            g,
+            np.where(
+                y > 1.30,
+                np.where(
+                    p[:, 2] > 0.0,
+                    np.maximum(x / np.maximum((y - 1.305) * 0.50, 1e-3) - 1, np.hypot(x / 0.086, (y - 1.62) / 0.20) - 1),
+                    np.hypot(x / 0.086, (p[:, 2] + 0.055) / 0.055) - 1,
+                ),
+                9.0,
+            ),
+        )  # cut out in a V in front, round behind
     p, t, (u, c) = cut(p, t, g, [u, c])
     u = np.array(u)
     if fine:  # the edge of the arm hole runs round, not in steps
@@ -295,13 +308,47 @@ def make(nf, n1, n2, fine):
                     q[r].max(0).round(3),
                     'longest step %.3f' % np.linalg.norm(q[r] - np.roll(q[r], 1, 0), axis=1).max(),
                 )
-            a = np.abs(q[r][:, 0]) > 0.10
-            a &= q[r][:, 1] > 1.18
+            a = np.abs(q[r][:, 0]) > (0.10 if not bright else 0.004)
+            a &= q[r][:, 1] > (1.18 if not bright else 1.24)
             for _ in range(6):
                 e = q[r]
                 q[r] = np.where(a[:, None], e * 0.5 + (np.roll(e, 1, 0) + np.roll(e, -1, 0)) * 0.25, e)
         p = q[i]
     L.append((p, t, u, c))
+    if bright:  # the bands lie a millimetre above the cloth, the turned edge below it
+        f, i = weld(p)
+        n = normals(dict(P=p[f], T=i[t]))[i]
+        z = [0]
+        for lo, hi, up in ((1.000, 1.050, 0), (1.160, 1.210, 0), (0.082, 0.125, 1)):
+            a = p[:, 1] if not up else np.where(p[:, 1] > 1.21, np.abs(p[:, 0]), -9.0)
+            q, k, (m, w) = cut(p, t, a - lo, [n, u])
+            a = q[:, 1] if not up else np.abs(q[:, 0])
+            q, k, (m, w) = cut(q, k, hi - a, [m, w])
+            L.append((q + nz(m) * (0.0016 if fine else 0.004), k, w, np.ones(len(q))))
+            z.append(1)
+        if fine:
+            k = rim(p, t, u, 0.006)
+            L += k
+            z += [0] * len(k)
+        P_ = [q[0] for q in L]
+        o = np.cumsum([0] + [len(q) for q in P_])
+        N_ = []
+        for k, q in enumerate(L):
+            f, i = weld(q[0])
+            m = normals(dict(P=q[0][f], T=i[q[1]]))[i]
+            if k < 4 and (m * (q[0] - np.c_[q[0][:, 0] * 0, q[0][:, 1], np.full(len(q[0]), -0.02)])).sum() < 0:
+                L[k] = (q[0], q[1][:, ::-1], q[2], q[3])
+                m = -m
+            N_.append(m)
+        return (
+            np.concatenate(P_),
+            np.concatenate([q[1] + o[k] for k, q in enumerate(L)]),
+            np.concatenate([q[2] for q in L]),
+            np.concatenate([q[3] for q in L]),
+            np.concatenate(N_),
+            None,
+            np.concatenate([np.full(len(q[0]), 1024 + z[k]) for k, q in enumerate(L)]),
+        )
     # collar: a band that stands round the neck, open in front, its corners rounded
     nc = {2: 41, 1: 41, 0: max(9, nf // 2 | 1)}[int(fine) + (nf > 60)]
     f = np.linspace(0.075 if fine else 0.10, 2 * np.pi - (0.075 if fine else 0.10), nc)
@@ -383,11 +430,27 @@ def make(nf, n1, n2, fine):
         if (N_[k] * e).sum() < 0 and not (fine and 2 <= k < len(P_) - 8):
             T_[k] = T_[k][:, ::-1]
             N_[k] = -N_[k]
-    return np.concatenate(P_), np.concatenate(T_), np.concatenate(U_), np.concatenate(C_), np.concatenate(N_)
+    return (np.concatenate(P_), np.concatenate(T_), np.concatenate(U_), np.concatenate(C_), np.concatenate(N_)) + (
+        ((len(P_[0]), len(T_[0])) if fine else None),
+    )
 
 
-def pack(X, T_, uv, c, n, src=None):
+def pack(X, T_, uv, c, n, big=None, zone=1024):
     B, fat = weights_at(X)
+    if (
+        big is not None
+    ):  # big = points and triangles of the coat itself, they come first: buttons, pockets and collar take bones, fullness and most of their direction from the cloth they are sewn to
+        m, k = big
+        b = BVH(X[:m], T_[:k])
+        q, t, w = b.near(X[m:], 0.05)
+        B[m:] = (B[T_[:k][t]] * w[..., None]).sum(1)
+        fat = fat.astype(float)
+        fat[m:] = (fat[T_[:k][t]] * w).sum(1)
+        nn = nz((n[T_[:k][t]] * w[..., None]).sum(1))
+        d = np.linalg.norm(X[m:] - q, axis=1)
+        small = (d < 0.006)[:, None]
+        n = n.copy()
+        n[m:] = np.where(small, nz(n[m:] * 0.45 + nn * 0.55), n[m:])
     if len(X) > 150:  # neighbours go together
         f, i = weld(X)
         E = np.concatenate([i[T_][:, [0, 1]], i[T_][:, [1, 2]], i[T_][:, [2, 0]]])
@@ -409,7 +472,7 @@ def pack(X, T_, uv, c, n, src=None):
     return (
         dict(
             p=np.round(X / U),
-            k=np.full((len(X), 1), 1024),
+            k=np.full((len(X), 1), 1) * np.reshape(zone, (-1, 1)),
             n=np.c_[np.round(n * 127), np.round(np.clip(fat, 0, 127))],
             u=np.round(np.clip((uv + 2) / 8, 0, 1) * 65535),
             j=j,
@@ -422,29 +485,35 @@ def pack(X, T_, uv, c, n, src=None):
 
 while len(raw) % 4:
     raw.append(0)
-part['cut'] = len(raw)
-part['lod'] = []
-info = []
-MC = [None] + [coarse(q) for q in (1, 2, 3)]
-for st, (nf, n1, n2, fine) in enumerate(((49, 11, 15, 1), (21, 4, 4, 0), (13, 3, 2, 0), (8, 2, 1, 0))):
-    LIFT = [0, 0.006, 0.012, 0.016][st]
-    MESH = [body] + [MC[st]] * (st > 0)
-    A, T_ = pack(*make(nf, n1, n2, fine))
-    q = {}
-    for c_, (Ty, _) in COL.items():
+part['cut'] = [len(raw), 0]
+for name, src, HEM, OFF, steps in (
+    ('bandi', 'b_a15', 0.855, 0.0125, ((49, 11, 15, 1), (21, 4, 4, 0), (13, 3, 2, 0), (8, 2, 1, 0))),
+    ('vest_hv', 'b_a11', 0.935, 0.0125, ((49, 11, 12, 1), (21, 4, 4, 0), (13, 3, 2, 0), (8, 2, 1, 0))),
+):
+    source(name=src)
+    PP[name]['lod'] = []
+    info = []
+    for st, (nf, n1, n2, fine) in enumerate(steps):
+        LIFT = [0, 0.006, 0.012, 0.016][st]
+        MESH = [body] + [MC[st]] * (st > 0)
+        A, T_ = pack(*make(nf, n1, n2, fine, name == 'vest_hv'))
+        q = {}
+        for c_, (Ty, _) in COL.items():
+            while len(raw) % 4:
+                raw.append(0)
+            q[c_] = len(raw)
+            raw.extend(dl(A[c_], Ty))
         while len(raw) % 4:
             raw.append(0)
-        q[c_] = len(raw)
-        raw.extend(dl(A[c_], Ty))
-    while len(raw) % 4:
-        raw.append(0)
-    q['t'] = len(raw)
-    raw.extend(dl(T_.reshape(-1), np.int16))
-    q['i'] = int(T_.size)
-    q['v'] = len(A['p'])
-    part['lod'].append(q)
-    info.append((q['v'], q['i'] // 3))
+        q['t'] = len(raw)
+        raw.extend(dl(T_.reshape(-1), np.int16))
+        q['i'] = int(T_.size)
+        q['v'] = len(A['p'])
+        PP[name]['lod'].append(q)
+        info.append((q['v'], q['i'] // 3))
+    print(name, 'points and triangles of the four steps', info)
+part['cut'][1] = len(raw)
 OUT = sys.argv[1] if len(sys.argv) > 1 else F
 D['bin'] = base64.b64encode(gzip.compress(bytes(raw), 9)).decode()
 json.dump(D, open(OUT, 'w'), separators=(',', ':'))
-print('points and triangles of the four steps', info, 'people.json', os.path.getsize(OUT) // 1024, 'KB')
+print('people.json', os.path.getsize(OUT) // 1024, 'KB')

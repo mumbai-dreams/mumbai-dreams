@@ -8,7 +8,7 @@ Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in th
 
 **[Play now in your browser](https://mumbai-dreams.github.io/mumbai-dreams/)** (Chrome or Edge on a computer with a graphics card)
 
-[What you can do](#what-you-can-do-in-the-city-today) · [The story](#the-price-of-tomorrow) · [Play and build](#play-and-build-it-in-three-commands) · [What is weak](#what-is-good-and-what-is-still-weak) · [**Join in**](#lets-make-a-game-together-for-india) · [First tasks](docs/FIRST_TASKS.md) · [Contributing](CONTRIBUTING.md)
+[What you can do](#what-you-can-do-in-the-city-today) · [The story](#the-price-of-tomorrow) · [Play and build](#play-and-build-it-in-three-commands) · [What is weak](#what-is-good-and-what-is-still-weak) · [**Join in**](#lets-make-a-game-together-for-india) · [First tasks](docs/FIRST_TASKS.md) · [Contributing](CONTRIBUTING.md) · [What is new](CHANGELOG.md)
 
 ## What you can do in the city today
 
@@ -16,6 +16,7 @@ Mumbai Dreams is a 3D open-world game set in today's South Mumbai. It runs in th
 - **Walk into shops** and find real rooms: a shopkeeper, full shelves, prices. Buy something, eat it, sit down for a cutting chai.
 - **Ride** suburban trains, a metro, buses and taxis. Fly a helicopter, steer a speedboat, or jump into the sea and swim.
 - **Play** the first act of a story in ten missions. Beside it there are tiffin rounds, ambulance duty and street races, and six corners of the city to win back from six invented crews.
+- **Work and come home.** Customers bring broken vehicles to the garage: look for the fault, mend it by hand, name the price. In the flat above it Arjun learns to cook from his mother.
 - **Watch** a whole day go by in less than an hour: rush hour, sunset over the Sea Link, monsoon rain, flooded lanes, lamps at night. In English, Hindi and Marathi.
 
 ## The Price of Tomorrow
@@ -53,7 +54,7 @@ cd mumbai-dreams
 python3 build/build.py index.html
 ```
 
-On Windows write `python` instead of `python3`. Then open `index.html` in the browser with a double click. It is one file of about 47 MB, so you can also copy it to a friend's computer. To stay that small it leaves out the new close-up faces of the people in the story; the page in the browser has them.
+On Windows write `python` instead of `python3`. Then open `index.html` in the browser with a double click. It is one file of about 48 MB, so you can also copy it to a friend's computer. To stay that small it leaves out the new close-up faces of the people in the story; the page in the browser has them.
 
 Move with `W` `A` `S` `D` and the mouse, run with `Shift`, jump with `Space`, get in and out with `F`, talk, buy and pick up with `E`, open the map with `M`, pause with `Esc`. The pause menu has all other keys. If it stutters, choose a lower preset under Settings, Graphics.
 
@@ -68,7 +69,7 @@ Move with `W` `A` `S` `D` and the mouse, run with `Shift`, jump with `Space`, ge
 
 **Weak**
 
-- **People.** Arjun and fourteen people of the story got new faces in December. Everybody else still looks stiff from close by, and movement can be better everywhere.
+- **People.** Arjun and fourteen people of the story got new faces in December. The people in the street look a little better from close by than before, but many are still stiff, and movement can be better everywhere.
 - **Loading** takes long, and we don't know how fast the game runs on most computers.
 - **Languages.** No native speaker has checked the Hindi and Marathi yet, and here and there a line still comes in English.
 - **Sound.** Engines, voices and music are computed, not recorded. They need good ears.
@@ -107,6 +108,7 @@ You don't need to be an expert, and many tasks need no programming.
 | `src/` | the game: JavaScript files that are joined in name order into one script, `config.js` with the numbers to play with, `index.tpl.html` with the page |
 | `build/` | the build script, the tests, the packed 3D models, fonts and the pictures of the loading screen |
 | `map/` | the city made from OpenStreetMap, and the scripts that made it |
+| `art/` | pictures of the game from which `build/surya_art.py` makes the posters of the building sites |
 | `veh/`, `craft/`, `people/`, `animals/`, `rail/` | the scripts that made the vehicles, helicopter and boats, people, animals and the railway line (Blender and Python) |
 | `.claude/skills/` | more than thirty short guides, one for each part of the world: what makes it look and feel real, with numbers and usual mistakes |
 | `docs/` | [how the code fits together](docs/ARCHITECTURE.md), [how the city is made and how to add to it](docs/WORLD.md), [first tasks](docs/FIRST_TASKS.md) |

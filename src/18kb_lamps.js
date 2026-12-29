@@ -39,7 +39,9 @@ float fsh_(vec3 p,vec3 n,int i){ vec4 q=uFM[i]*vec4(p+n*uFQ.y,1.); if(q.x<.01||q
 /* for a surface with a light of its own (skin, eyes, hair seen from near): how much this point of the world belongs to actor i (0 = not at all); then the way to his key and to his rim in view space. sh = shadow of the key, wn = the plain normal in the world */
 float flWho(int i,vec3 wp){ if(uFA[i].w<=0.) return 0.; float w=max(0.,1.-distance(wp.xz,uFA[i].xz)/uFA[i].w); return w*w; }
 vec3 flKey(int i,vec3 wp,vec3 wn,out vec3 col,out float sh){ float g=dot(wn,uFK[i].xyz); sh=i<2&&uFQ.w>.5&&g>-.05?mix(1.,fsh_(wp,wn,i),smoothstep(-.02,.22,g)):1.; col=uFKc[i]; return (viewMatrix*vec4(uFK[i].xyz,0.)).xyz; }
-vec3 flRim(int i,out vec3 col){ col=uFRc[i]; return (viewMatrix*vec4(uFR[i].xyz,0.)).xyz; }
+/* the lamp behind him lights the hair on its own side; what lies on the far side of the head (beard, forehead) gets nothing of it. uFR.w = where he looks */
+float flBack(int i){ vec3 d=vWPos-uFA[i].xyz+vec3(sin(uFR[i].w),.02,cos(uFR[i].w))*.095; float l=length(d); return mix(smoothstep(-.30,.35,dot(d,uFR[i].xyz)/max(l,1e-3)),1.,smoothstep(.17,.26,l)); }
+vec3 flRim(int i,out vec3 col){ col=uFRc[i]*flBack(i); return (viewMatrix*vec4(uFR[i].xyz,0.)).xyz; }
 `;
 const FLAMP_MAIN = skin => /* glsl */ `
  if(uFS.w>.003){ vec3 fD_=vec3(0.),fP_=vec3(0.),V_=geometryViewDir,wn_=inverseTransformDirection(nonPerturbedNormal,viewMatrix); float fW_=0.,sk_=${skin},rb_=clamp(material.roughness,.2,1.); vec3 f0_=material.specularColor;
@@ -163,6 +165,16 @@ FLAMP.plan = function (s, S) {
     night = 1 - sat(I / 1.4),
     D2 = PI / 180;
   const who = [s.a, s.b].filter(Boolean);
+  /* a picture of hands: the lamps of those to whom the hands belong */ if (S && !who.length && s.lampsOn && s.point) {
+    const p = s.point();
+    Object.values(S.A)
+      .filter(a => CINE.all.has(a))
+      .map(a => [hyp(a.x - p[0], a.z - p[2]), a])
+      .filter(q => q[0] < 1.3)
+      .sort((a, b) => a[0] - b[0])
+      .slice(0, 2)
+      .forEach(q => who.push(q[1]));
+  }
   if (S)
     for (const a of Object.values(S.A))
       if (!who.includes(a) && CINE.all.has(a) && who.length < 3) {
@@ -515,8 +527,12 @@ CINE.develop = function () {
       D.mm = s.settle ? lerp(OPER.mm, 24, s.settle.k || 0) : OPER.mm;
     }
   }
-  /* no drops of water on the lens of a film */ if (s && finalPass.uniforms.uRainL)
-    finalPass.uniforms.uRainL.value *= s.settle ? s.settle.k || 0 : 0;
+  /* no drops of water on the lens of a film: each of them shows a small upside-down picture, and sooner or later one sits on a face. They come back when play takes over */ if (
+    s
+  ) {
+    const r = finalPass.uniforms.uRainL;
+    if (r) r.value *= s.settle ? s.settle.k || 0 : 0;
+  }
   FLAMP.frame(s);
   GRADE.step(!!s && !s.settle, dt);
 };

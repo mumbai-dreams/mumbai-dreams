@@ -1472,7 +1472,7 @@ HOOK.load.push(() => {
 campaign({
   id: 'M07',
   title: 'Return to Sender',
-  dev: 'भेजने वाले को वापस',
+  dev: 'पाठवणाऱ्याला परत',
   act: 'Act I',
   brief: 'A copy shop on three wheels stands across the shutter. Nobody ordered it.',
   at: () => m7At(-1.2, 2.6),

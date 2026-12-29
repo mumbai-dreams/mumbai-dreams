@@ -985,11 +985,6 @@ function* familyThings(f, r) {
     g.quad([b, 0.7, -0.49], [a, 0.7, -0.49], [a, 1.078, -0.445], [b, 1.078, -0.445]);
     g.quad([a, 1.075, -0.405], [b, 1.075, -0.405], [b, 1.08, -0.445], [a, 1.08, -0.445]);
   }
-  g.mat(P, 0xddd6c2, 0.95);
-  B(-0.17, 0.384, -0.13, 0.15, 0.398, 0.1, 'd');
-  g.mat(P, 0x8f8a7e, 0.95);
-  for (let i = 0; i < 6; i++)
-    B(-0.15 + (i % 2) * 0.16, 0.3982, -0.1 + (i >> 1) * 0.06, -0.03 + (i % 2) * 0.16, 0.3986, -0.066 + (i >> 1) * 0.06, 'd');
   g.mat(P, 0x2a1c16, 0.35);
   B(0.262, 0.628, 0.08, 0.322, 0.65, 0.23, 'd');
   g.mat(P, 0x4a2c1a, 0.5);
@@ -2824,6 +2819,18 @@ function* familyThings(f, r) {
       done();
     }
   }
+  /* the newspaper of that day on the seat. After the Sunday with everybody (18wb) it lies on her bed, and the seat is free */ part(
+    'news',
+    () => {
+      at(2.42, 0, -0.92, PI - 0.42);
+      g.mat(P, 0xddd6c2, 0.95);
+      B(-0.17, 0.384, -0.13, 0.15, 0.398, 0.1, 'd');
+      g.mat(P, 0x8f8a7e, 0.95);
+      for (let i = 0; i < 6; i++)
+        B(-0.15 + (i % 2) * 0.16, 0.3982, -0.1 + (i >> 1) * 0.06, -0.03 + (i % 2) * 0.16, 0.3986, -0.066 + (i >> 1) * 0.06, 'd');
+      end();
+    },
+  );
   /* at night her sister's mattress lies here: Kavya sleeps by the door, with the lamp on the board still warm */ part('mat', () => {
     const a = -0.72,
       b = 0.06,
@@ -3052,7 +3059,7 @@ const FPC = {
   },
   FPL = 4;
 /* real photographs, if the pack 'rathod' brings them { fam: [four pictures] }; until then old prints that have faded so far that one only knows them if one was there */
-const FAMILY = { img: [] };
+const FAMILY = { img: [], sea: null };
 function fpPaint(g) {
   const cell = (k, fn) => {
       const [x, y, w, h] = FPC[k];
@@ -3303,6 +3310,7 @@ function fpPaint(g) {
       T('MATINEE', a / 2, 46, '600 15px "Khand"', '#3a1414', 'center');
     });
     card(14, 208, 196, 150, -0.02, '#f1ead8', (a, b) => {
+      if (photoIn(g, FAMILY.sea, 8, 8, a - 16, b - 16)) return;
       const q = g.createLinearGradient(0, 0, 0, b);
       q.addColorStop(0, '#8fb4c8');
       q.addColorStop(0.52, '#d8c8a0');
@@ -3561,24 +3569,31 @@ function* flMore(h) {
   FLG.tex = RPT.tex;
 }
 HOOK.load.push(() => {
-  if (typeof asset === 'function' && asset.has && asset.has('rathod'))
-    asset('rathod')
-      .then(s => {
-        const L = JSON.parse(s).fam || [];
-        L.slice(0, 4).forEach((q, i) => {
-          const im = new Image();
-          im.onload = () => {
-            FAMILY.img[i] = im;
-            FLG.tex = null;
-            if (RPT.tex && HOMEL[0].open) {
-              rpSend(FPL, fpPaint);
-              FLG.tex = RPT.tex;
-            }
-          };
-          im.src = q;
-        });
-      })
-      .catch(e => console.warn('family: pictures', e.message));
+  rPrints()
+    .then(J => {
+      const hang = (q, put) => {
+        if (!q) return;
+        const im = new Image();
+        im.onload = () => {
+          put(im);
+          FLG.tex = null;
+          if (RPT.tex && HOMEL[0].open) {
+            rpSend(FPL, fpPaint);
+            FLG.tex = RPT.tex;
+          }
+        };
+        im.src = q;
+      };
+      (J.fam || []).slice(0, 4).forEach((q, i) =>
+        hang(q, im => {
+          FAMILY.img[i] = im;
+        }),
+      );
+      hang(J.sea, im => {
+        FAMILY.sea = im;
+      });
+    })
+    .catch(e => console.warn('family: pictures', e.message));
 });
 /* three lamps: the tube goes with the switch by the door, the bulb in the kitchen with whoever cooks, the one over his bed with his own switch. By day the light well does what it can */
 function flLamps(h, r, U, dt, k) {
@@ -3888,6 +3903,17 @@ function flBrain(p, dt) {
         .multiply(new THREE.Quaternion().setFromAxisAngle(_v1.set(1, 0, 0), -PI / 2));
   } else p.rootQ = null;
 }
+/* is somebody behind the camera? A thing in the hand, a bag on the back: put on or off */
+const flBehind = p => {
+    const dx = p.x - camera.position.x,
+      dz = p.z - camera.position.z;
+    camera.getWorldDirection(_v1);
+    return dx * _v1.x + dz * _v1.z < 0.1 * hyp(dx, dz);
+  },
+  flThing = (p, n, on) => {
+    const g = p.o.g || [];
+    if (on !== g.some(q => q[0] === n)) p.o.g = on ? [...g, [n, null, null, 0, true]] : g.filter(q => q[0] !== n);
+  };
 /* the clock says where each of them is. Seen, they walk there; unseen, they are there already */
 function flPeople() {
   const near = RATHOD.near,
@@ -3906,9 +3932,12 @@ function flPeople() {
       q.now = null;
       continue;
     }
+    if (p && !q.now && !q.path) q.now = { k: k || 'away' };
     if (p) {
       const cur = q.path ? q.goal && q.goal.k : q.now && q.now.k,
         to = k || 'away';
+      flThing(p, 'ladle', !q.path && cur === 'stove');
+      if (!q.path && (unseen || flBehind(p))) flThing(p, 'pack', false);
       if (cur === to) {
         if (q.path && unseen) q.path = [];
         continue;
@@ -3927,10 +3956,7 @@ function flPeople() {
       }
       if (q.path) continue;
       if (flIn(k) || (q.now && flIn(q.now.k))) {
-        /* to bed and out of it: the moment he looks elsewhere */ const dx = p.x - camera.position.x,
-          dz = p.z - camera.position.z;
-        camera.getWorldDirection(_v1);
-        if (k && dx * _v1.x + dz * _v1.z < 0.1 * hyp(dx, dz)) {
+        /* to bed and out of it: the moment he looks elsewhere */ if (k && flBehind(p)) {
           p.rootQ = null;
           q.now = { k };
         }
@@ -3986,7 +4012,8 @@ RATHOD.family = (id, place) => {
   if (!q) return null;
   q.off = place === null;
   q.at = place && FAMSPOT[place] ? place : undefined;
-  const k = q.off ? null : q.at || flWhen(q);
+  if (q.at) q.was = 0;
+  /* put there at once, not coming up the stairs */ const k = q.off ? null : q.at || flWhen(q);
   q.now = k ? { k } : null;
   q.path = q.goal = null;
   if (q.p) {
@@ -4022,10 +4049,13 @@ function flSay(id) {
   const q = FPEO.find(a => a.id === id),
     p = q && q.p;
   if (!p) return;
-  let t = null;
+  let t = null,
+    mood = 'friendly';
   if (id === 'savita') {
-    if (PL.hp < 45) t = 'Whose blood is that? And do not say nobody’s.';
-    else if ((LIFE.food ?? 80) < 30) t = 'I can hear your stomach from here. There is dal.';
+    if (PL.hp < 45) {
+      t = 'Whose blood is that? And do not say nobody’s.';
+      mood = 'worry';
+    } else if ((LIFE.food ?? 80) < 30) t = 'I can hear your stomach from here. There is dal.';
     else if (DAY.h < 8 && !(FLG.said.tea === HOME.day)) {
       FLG.said.tea = HOME.day;
       t = 'Tea is in the pan. Strain it, do not look at it.';
@@ -4040,6 +4070,7 @@ function flSay(id) {
     t = L[i];
   }
   p.tm = 3.4;
+  talkFace(p, t, 3.4, mood);
   UI.say(q.n, t, 3.8);
 }
 const famAct = () => {
@@ -4048,7 +4079,7 @@ const famAct = () => {
     bd = 1.7;
   for (const q of FPEO) {
     const p = q.p;
-    if (!p || p.st === 'down' || (q.now && flIn(q.now.k)) || Math.abs(p.y - PL.y) > 1.3) continue;
+    if (!p || q.guest || p.st === 'down' || (q.now && flIn(q.now.k)) || Math.abs(p.y - PL.y) > 1.3) continue;
     const d = hyp(p.x - PL.x, p.z - PL.z),
       f = ((p.x - PL.x) * Math.sin(PL.yaw) + (p.z - PL.z) * Math.cos(PL.yaw)) / (d || 1);
     if (d < bd && f > 0.35) {

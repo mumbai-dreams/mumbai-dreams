@@ -395,7 +395,7 @@ const PHO = {
         w: () => {
           const h = this.hour ?? DAY.h,
             m = Math.floor(h * 60 + 0.5) % 1440;
-          return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
+          return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
         },
         go: d => {
           this.hour = (((Math.round((this.hour ?? DAY.h) * 2) / 2 + d * 0.5) % 24) + 24) % 24;

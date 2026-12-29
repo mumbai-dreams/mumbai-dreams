@@ -61,7 +61,10 @@ HOOK.sim.push(dt => {
   }
 });
 /* ---------- people. when: from when on he knows them; now: a line that follows what has happened ---------- */
-const title_ = m => (uiLang() !== 'en' && m.dev) || m.title;
+const title_ = m => {
+  const t = taskN(m.title);
+  return t !== m.title ? t : (uiLang() !== 'en' && m.dev) || m.title;
+};
 const JFOLK = [
   {
     n: 'Sunanda Tai',
@@ -130,10 +133,10 @@ const jEl = (g, t, c) => {
 {
   const st = document.createElement('style');
   st.textContent = `
-.jr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 26px}.jr h3{grid-column:1/-1;margin:10px 0 0;font-size:19px;color:var(--y)}.jr .wide{grid-column:1/-1}.jc{background:#17140ff2;border-radius:6px;padding:12px 16px 10px;display:grid;grid-template-columns:auto 1fr auto;gap:3px 14px;align-items:center;min-height:62px}.jc>svg,.jc>i{grid-row:1/span 2}.jc b{font-size:18px;line-height:1.2}.jc b em{font:400 17px/1.2 "Yatra One",serif;color:#ffd66b;margin-left:9px}.jc p{margin:0;font-size:14.5px;line-height:1.35;color:#e4d8b8;grid-column:2}.jc button{grid-row:1/span 2;grid-column:3;font-size:15px;padding:9px 16px 7px}#paner .jc:not(.wide) button{grid-row:3;grid-column:2;justify-self:start;margin-top:5px;padding:7px 14px 5px;font-size:14px}.jc>i.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:400 24px/1 "Yatra One",serif;font-style:normal;color:#14110d;padding-top:4px}.jc.no{opacity:.45}
-.jn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.jn div{background:#17140ff2;border-radius:6px;padding:12px 16px 9px}.jn b{display:block;font:700 32px/1 "Khand",sans-serif;color:#ffe08a}.jn span{font-size:14.5px;color:#e4d8b8}.jb{height:6px;background:#fff3d61f;border-radius:3px;margin-top:7px;overflow:hidden}.jb u{display:block;height:100%;background:var(--y)}
-.nowp{display:grid;gap:14px}.nowp .hd{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap}.nowp .hd h3{font-size:30px;line-height:1.1;margin:0}.nowp .hd .dv{font:400 22px/1.2 "Yatra One",serif;color:#ffd66b}.nowp .hd .nb{font:700 34px/1 "Khand",sans-serif;color:#ffe08a}
-.hw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px}.hw .it{background:#17140ff2;border-radius:6px;padding:13px 18px 11px;font-size:16.5px;line-height:1.5}.hw .it h3{margin:0 0 3px;font-size:18px;color:var(--y)}.hw .it p{margin:0}.hw .it .kk{float:right;margin:0 0 4px 14px;font-size:19px}.hw .keys{grid-column:1/-1;margin:4px 0 0}.keys .col div{font-size:15px}
+.jr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 34px}.jr h3{grid-column:1/-1;margin:20px 0 4px;font:600 17px/1.3 var(--ft);letter-spacing:.16em;text-transform:uppercase;color:#ffcf73}.dvn .jr h3{font-size:21px;letter-spacing:.02em}.jr .wide{grid-column:1/-1}.jc{padding:11px 4px 12px;border-bottom:1px solid rgba(255,255,255,.13);display:grid;grid-template-columns:auto 1fr auto;gap:1px 16px;align-items:center;min-height:60px}.jc>svg,.jc>i{grid-row:1/span 2}.jc b{font:600 22px/1.2 var(--fb);letter-spacing:.012em}.jc b em{font:500 19px/1.2 var(--ft);color:rgba(255,255,255,.6);margin-left:10px}.jc p{margin:0;font-size:18px;line-height:1.32;color:rgba(255,255,255,.76);grid-column:2}.jc button{grid-row:1/span 2;grid-column:3;font-size:18px;padding:6px 16px 7px}#paner .jc:not(.wide) button{grid-row:3;grid-column:2;justify-self:start;margin-top:6px}.jc>i.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:600 23px/1 var(--fb);font-style:normal;color:#fff;background:#1a2036;box-shadow:inset 0 0 0 2px var(--p)}.jc.no{opacity:.45}
+.jn{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}.jn div{padding:6px 0 4px}.jn b{display:block;font:700 40px/1.05 var(--fb);color:#fff}.jn span{font-size:18px;color:rgba(255,255,255,.76)}.jb{height:3px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden}.jn .jb{padding:0}.jb u{display:block;height:100%;background:#ffb62e}
+.nowp{display:grid;gap:18px}.nowp .hd{display:flex;align-items:flex-end;gap:26px;flex-wrap:wrap}.nowp .hd h3{font:400 52px/1.12 var(--fa);letter-spacing:.012em;text-transform:uppercase;margin:0}.dvn .nowp .hd h3{font:700 62px/.95 var(--fa);letter-spacing:0}.nowp .hd .dv{font:500 23px/1.25 var(--fb);color:#ffcf73}.nowp .hd .nb{font:700 38px/1.1 var(--fb);color:#ffb62e}
+.hw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 44px}.hw .it{padding:12px 0 13px;border-bottom:1px solid rgba(255,255,255,.13);font-size:20px;line-height:1.42;color:rgba(255,255,255,.86)}.hw .it h3{margin:0 0 3px;font:600 23px/1.25 var(--fb);color:#ffcf73}.hw .it p{margin:0}.hw .it .kk{float:right;margin:0 0 4px 14px;font-size:20px}.hw .keys{grid-column:1/-1;margin:4px 0 0}.keys .col div{font-size:18px}
 #mlist{margin-top:0!important}
 #coach{background:#14110df0;border-radius:6px;border-left:6px solid var(--y);padding:10px 20px 9px 16px;align-items:center;gap:16px;font-size:17.5px;max-width:min(820px,86%)}#high>#coach.on{display:flex}#coach small{font-size:12.5px;color:#b8ad90;white-space:nowrap}#coach .kk{white-space:nowrap}#coach.done{background:#1f4a35f0}
 /* the right side: a message on the phone stands above the height of an aircraft or the card of a hot car, and over the talk while somebody is being talked to */ body:has(#alt.on) #phn{bottom:206px}body:has(#hotp.on) #phn{bottom:206px}body:has(#alt.on):has(#hotp.on) #phn{bottom:262px}body.tk #phn{bottom:auto;top:172px}`;
@@ -178,12 +181,13 @@ const jTile = (v, t, k) => {
 function openWork(L) {
   const m = STORY[GAME.mission],
     d = p => (p ? wayDist(hyp(p.x - PL.x, p.z - PL.z)).replace(' ', '\u00a0') : ''),
-    K = (k, s = 40) => pictSvg(k, KINDS[k].c, KINDS[k].p, s);
+    /* the story in amber, everything else pale: the colours of the map belong to the map */ K = (k, s = 40) =>
+      pictSvg(k, k === 'story' ? COLR.way : PALE, KINDS[k].p, s);
   if (GAME.active && GAME.active.run)
     L.push(
       jCard(
         K('story'),
-        ...nameN(GAME.active.title, GAME.active.dev),
+        ...nameN(GAME.active.title, uiLang() === 'en' ? GAME.active.dev : title_(GAME.active)),
         (UI.ot || GAME.active.brief || '')
           .replace(/\{\w+\}/g, '')
           .replace(/ {2,}/g, ' ')
@@ -194,7 +198,7 @@ function openWork(L) {
     L.push(
       jCard(
         K('story'),
-        ...nameN(m.title, m.dev),
+        ...nameN(m.title, uiLang() === 'en' ? m.dev : title_(m)),
         tr(m.brief || '') + (m.mk ? '  ·  ' + d(m.mk) : ''),
         GAME.on && m.mk ? 'Show the way' : '',
         () => goThere(m.mk),
@@ -253,7 +257,7 @@ function nowPanel(box) {
   const n = jEl('div', undefined, 'nowp'),
     w = UI.where(PL.x, PL.z, PL.y),
     h = jEl('div', undefined, 'hd');
-  h.innerHTML = '<div><h3></h3><div class="dv"></div></div><div class="nb"></div><div class="nb" style="color:#fff3d6"></div>';
+  h.innerHTML = '<div><h3></h3><div class="dv"></div></div><div class="nb"></div><div class="nb" style="color:#fff"></div>';
   const [a, b] = nameN(w.n || w.area, w.dev);
   h.querySelector('h3').textContent = a;
   h.querySelector('.dv').textContent = [b, w.n ? areaN(w.area) : ''].filter(Boolean).join('  ·  ');
@@ -312,7 +316,7 @@ function journalPage() {
     for (const p of JFOLK) {
       const ok = !p.when || p.when();
       const c = jCard(
-        `<i class="av" style="background:${ok ? p.c : '#55503f'}">${ok ? p.d[0] : '?'}</i>`,
+        `<i class="av" style="--p:${ok ? p.c : 'rgba(255,255,255,.3)'}">${ok ? p.d[0] : '?'}</i>`,
         ...(ok ? nameN(p.n, p.d) : [tr('Not met yet'), '']),
         ok ? tr(p.t) + ' ' + tr(p.now()) : '',
         '',
@@ -394,7 +398,7 @@ const HOWP = {
     [
       'Walk and look',
       '{move} {look}',
-      'Move with {move} and look with {look}. Hold {run} to sprint; it costs breath, the yellow side of the small map.',
+      'Move with {move} and look with {look}. Hold {run} to sprint; it costs breath, the amber line under the small map.',
     ],
     ['Climb and jump', '{jump}', '{jump} jumps low walls and barricades. The sea is not a short cut: a fishing boat brings you back, wet.'],
     [
@@ -402,7 +406,11 @@ const HOWP = {
       '{act}',
       '{act} does whatever is written at the foot of the screen: talk, buy, pick up, start a mission. {drop} puts down what you carry.',
     ],
-    ['The small map', '', 'Green on the left side is your health, yellow on the right your breath. N shows where north is.'],
+    [
+      'The small map',
+      '',
+      'The white line under it is your health, the amber one your breath. They come only when one of them is not full. N shows where north is.',
+    ],
     ['Tea', '', 'A cutting chai at any stall costs ten rupees, heals you, and saves the game.'],
     ['Phone', '{phone}', '{phone} opens the phone: calls, messages, camera, radio, and a list of shops near you.'],
   ],
@@ -553,7 +561,7 @@ function howPage() {
         d = e.querySelector('em'),
         p = e.querySelector('p');
       if (!m || !b) return;
-      b.textContent = m.dev || m.title;
+      b.textContent = title_(m);
       if (d) d.textContent = '';
       if (p) p.textContent = tr(m.brief || '');
       e.querySelectorAll('button').forEach(q => {

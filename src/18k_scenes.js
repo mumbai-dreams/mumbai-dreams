@@ -1484,7 +1484,12 @@ class Film {
     CINE.shot = null;
     this.co = this.d.run(this, this.ctx);
     if (this.d.place) this.d.place(this, this.ctx);
-    CINE.want = 0;
+    /* while the picture is still black the faces of the cast arrive, and whoever was put on his mark finishes the movement he was in. A film that takes over a running picture does not wait */ if (
+      this.d.now ||
+      (this.d.ink && typeof PROLOGUE !== 'undefined' && PROLOGUE.tail)
+    )
+      CINE.want = 0;
+    else this.wait = 2;
   }
   /* who plays: Arjun is always himself */
   hero(x, z, yaw, y) {
@@ -1671,6 +1676,12 @@ class Film {
         this.rush = true;
         SUBS.stop();
       } else return this.finish(true);
+    }
+    if (this.wait > 0) {
+      this.wait -= dt;
+      if (this.wait > 1.5 || (typeof NEARP !== 'undefined' && NEARP.waiting && NEARP.waiting())) return false;
+      this.wait = 0;
+      CINE.want = 0;
     }
     if (CINE.ask) this.rush = false;
     this.t += dt;

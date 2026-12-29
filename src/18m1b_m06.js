@@ -1529,7 +1529,7 @@ HOOK.load.push(() => {
 campaign({
   id: 'M06',
   title: 'Wrong Passenger',
-  dev: 'ग़लत सवारी',
+  dev: 'चुकीचा प्रवासी',
   act: 'Act I',
   brief: 'A quiet man wants to be driven past the doors of the old lanes. Slowly.',
   at: () => {

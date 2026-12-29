@@ -185,21 +185,23 @@ Object.assign(GU, {
   uDisc: { value: new C3(0, 0, 0) },
   uMie: { value: new THREE.Vector4(0.3, 0.12, 0.55, 0) },
   uMoonK: { value: 0 },
+  /* how much the eye sees clouds as at night: 1 = in the dark */ uCldN: { value: 0 },
   uLampOn: { value: 1 },
   uFlash: { value: new THREE.Vector4(0, 1, 0, 0) },
 });
 const GLSL_SKY2 =
   /* glsl */ `
-uniform vec3 uZen,uMid,uHorS,uHorO,uCloudL,uCloudD,uDisc; uniform float uStars,uCldK,uMoonK,uCov; uniform vec4 uMie,uCldO,uFlash; uniform sampler2D uCldA,uCldB;` +
+uniform vec3 uZen,uMid,uHorS,uHorO,uCloudL,uCloudD,uDisc; uniform float uStars,uCldK,uMoonK,uCov,uCldN; uniform vec4 uMie,uCldO,uFlash; uniform sampler2D uCldA,uCldB;` +
   GLSL_PANO +
   `
 /* air alone. uMie = wide glow, very wide glow, tight glow round the sun; hazy mornings have a lot of it */
 vec3 skyBase(vec3 d){ float h=max(d.y,0.); float s=.5+.5*dot(normalize(d.xz+1e-5),normalize(uSun.xz)); float s2=pow(clamp(s,0.,1.),2.2); vec3 hor=mix(uHorO,uHorS,s2); vec3 c=mix(hor,uMid,smoothstep(0.,mix(.20,.36,s2),h)); c=mix(c,uZen,smoothstep(.12,.95,h)); float m=max(dot(d,uSun),0.); c+=uSunCol*(pow(m,900.)*uMie.z*1.6+pow(m,120.)*uMie.z*.5+pow(m,20.)*uMie.x+pow(m,5.)*uMie.y); return c; }
+/* by night the eye sees clouds as warm grey shapes lit by the city; the light they give to the street (the picture of the sky for the shade, gEye 0) stays as it is */ float gEye=1.;
 /* the cloud picture was painted a moment ago: look up where that piece of sky was then */
 vec4 cloudTap(sampler2D t,vec3 d,vec2 o){ vec2 q=d.xz/(d.y+.10)+o; float s=dot(q,q),y=(-s*.10+sqrt(max(1.+s-s*.01,0.)))/(1.+s); q*=y+.10; return texture2D(t,panoUV(vec3(q.x,y,q.y))); }
 vec4 cloudAt(vec3 d){ if(d.y<.001) return vec4(0.); float e0=d.y;
  /* billows finer than the picture can hold: the look-up itself is crinkled, so an edge stays an edge */ if(uCov<.9){ vec2 o=uCldO.xy*.12; vec4 a=texture2D(uNoise,d.xy*2.3+o),b=texture2D(uNoise,d.zy*2.3+.37+o),n=mix(a,b,smoothstep(.35,.65,abs(d.x)/(abs(d.x)+abs(d.z)+1e-4))); vec2 k=(vec2(n.a,n.g)-.5)*.0125*(1.-uCov)*smoothstep(.01,.12,e0); vec3 X=normalize(vec3(d.z,0.,-d.x)+1e-5); d=normalize(d+X*k.x+vec3(0.,1.,0.)*k.y); d.y=max(d.y,.001); } vec4 c=uCldK<.999?cloudTap(uCldA,d,uCldO.xy):vec4(0.); if(uCldK>.001) c=mix(c,cloudTap(uCldB,d,uCldO.zw),uCldK);
- return c; }
+ c.rgb*=mix(vec3(1.),vec3(.31,.27,.245),uCldN*gEye); return c; }
 /* a gibbous moon with its seas */
 vec3 moonDisc(vec3 d,float occ){ vec3 X=normalize(cross(vec3(0.,1.,0.),uSun)),Y=cross(uSun,X); vec2 p=vec2(dot(d,X),dot(d,Y))/.0115; float r=length(p); if(dot(d,uSun)<.9||r>1.02) return vec3(0.); vec3 n=vec3(p,sqrt(max(0.,1.-r*r))); float l=smoothstep(-.05,.35,dot(n,normalize(vec3(-.72,.22,.66)))); float sea=texture2D(uNoise,p*.11+.23).r*.6+texture2D(uNoise,p*.27+.6).g*.4; return vec3(1.,.95,.84)*l*mix(.45,1.,smoothstep(.36,.60,sea))*(1.-smoothstep(.93,1.01,r))*occ; }
 vec3 skyFull(vec3 d){ vec3 c=skyBase(d); vec4 k=cloudAt(d); float cl=1.-k.a; float m=dot(d,uSun);
@@ -212,7 +214,7 @@ vec3 skyFull(vec3 d){ vec3 c=skyBase(d); vec4 k=cloudAt(d); float cl=1.-k.a; flo
 `;
 /* hangs together with applyHaze: the last degrees above the horizon are the same air the far buildings fade into */
 const SKY_MAIN =
-  'uniform float uEnvG; varying vec3 vD; void main(){ vec3 d=normalize(vD); vec3 c; if(d.y>-.002) c=skyFull(d); else c=mix(hazeColor(d),hazeColor(d)*.28,(1.-smoothstep(-.35,0.,d.y))); float b=exp(-abs(d.y)*mix(16.,9.,uRain)); c=mix(c,hazeColor(d),b*.78); if(uEnvG>.001){ /* what lights the shade: a cloud edge blazing beside the sun must not make a second sun of the sky */ float l=dot(c,vec3(.30,.59,.11)); c*=min(1.,2.6/max(l,.01)); c=mix(c,l*min(1.,2.6/max(l,.01))*vec3(1.05,1.,.94),uEnvG); } gl_FragColor=vec4(min(max(c,vec3(0.)),vec3(3e4)),1.); }';
+  'uniform float uEnvG; varying vec3 vD; void main(){ gEye=uEnvG>.001?0.:1.; vec3 d=normalize(vD); vec3 c; if(d.y>-.002) c=skyFull(d); else c=mix(hazeColor(d),hazeColor(d)*.28,(1.-smoothstep(-.35,0.,d.y))); float b=exp(-abs(d.y)*mix(16.,9.,uRain)); c=mix(c,hazeColor(d),b*.78); if(uEnvG>.001){ /* what lights the shade: a cloud edge blazing beside the sun must not make a second sun of the sky */ float l=dot(c,vec3(.30,.59,.11)); c*=min(1.,2.6/max(l,.01)); c=mix(c,l*min(1.,2.6/max(l,.01))*vec3(1.05,1.,.94),uEnvG); } gl_FragColor=vec4(min(max(c,vec3(0.)),vec3(3e4)),1.); }';
 /* ---------- painting the clouds: two pictures take turns, one is shown while the other is filled in tile by tile, then they cross-fade ---------- */
 const CLD = {
     rt: null,

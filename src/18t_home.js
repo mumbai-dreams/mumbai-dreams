@@ -1941,12 +1941,13 @@ function homeTick(dt) {
     const t = performance.now(),
       ms = nd < 8 ? 8 : 1.4;
     for (;;) {
-      if (n.job.next().done) {
+      const e = n.job.next();
+      if (e.done) {
         n.job = null;
         homeReady(n);
         break;
       }
-      if (performance.now() - t > ms) break;
+      if (e.value === 'wait' || performance.now() - t > ms) break;
     }
   }
   /* where he is */ const [u, v] = homeLoc(n, PL.x, PL.z),
@@ -2912,12 +2913,10 @@ function guestPanel(h) {
     rows: () =>
       Object.keys(GUESTS).map(k => {
         const G = GUESTS[k],
-          t = q => (Math.floor(q) % 12 || 12) + (q % 1 >= 0.4 ? '.30' : '');
-        return homeRow(
-          G.n,
-          HOME.met[k] === HOME.day ? 'Has been here today' : 'Has time between ' + t(G.h[0]) + ' and ' + t(G.h[1]) + ' in the evening',
-          'chai',
-          () => guestAsk(h, k),
+          from = hhmm(Math.ceil(G.h[0] * 2) / 2),
+          till = hhmm(Math.floor(G.h[1] * 2) / 2);
+        return homeRow(G.n, HOME.met[k] === HOME.day ? 'Has been here today' : 'Has time between ' + from + ' and ' + till, 'chai', () =>
+          guestAsk(h, k),
         );
       }),
   });
@@ -3087,7 +3086,9 @@ function homeDiary(h) {
     'The big story',
     GAME.mission < STORY.length
       ? 'Next: ' + (STORY[GAME.mission].title || STORY[GAME.mission].name || 'somebody is waiting')
-      : 'Told, from beginning to end',
+      : typeof BETWEEN !== 'undefined' && BETWEEN.on()
+        ? SUBS.tx(BETWEEN.short)
+        : 'Told, from beginning to end',
   );
   a('Brass tiffins', tiffN() + ' of ' + TIFF.at.length + ' found');
   a('Ramps', Object.keys(RAMP.done).length + ' of ' + RAMPS.length + ' flown, best ' + RAMP.best + ' m');
@@ -3097,6 +3098,10 @@ function homeDiary(h) {
   a('Union standing', RANKS[rankI()].n);
   a('Awards', Object.keys(AWARD.got).length + ' of ' + AWARDS.length);
   a('Nights slept here', String(HOME.day));
+  if (typeof DAYS !== 'undefined' && h.k === 'chawl') {
+    a('Dishes learned', DAYS.known() + ' of ' + DISH.length);
+    a('Photographs', String(DAYS.L.length));
+  }
   homePanel({ title: 'Diary', dev: 'रोजनिशी', rows: L, verb: 'Hm', up: () => tablePanel(h) });
 }
 /* paint, cloth and furniture: seen on the wall before it is paid, bought once, changed back at any time for nothing */

@@ -58,6 +58,7 @@ module.exports = async ({ ev, shot, p }) => {
         return info();
       });
       const j = JSON.parse(r);
+      if (process.env.TRACE) console.log('  ', r);
       if (cond(j)) return j;
       if (j.obj !== last) {
         last = j.obj;

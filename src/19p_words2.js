@@ -2263,6 +2263,8 @@ paan and juice|पान और जूस|पान आणि ज्यूस
 Pakdo! The one in the printed shirt!|पकड़ो! वो छापेदार शर्ट वाला!|पकडा! तो छापील शर्टवाला!
 Your beard, your cab and probably your aunt are known here.|यहाँ आपकी दाढ़ी, टैक्सी और शायद मौसी भी जानी-पहचानी है।|इथे तुमची दाढी, टॅक्सी आणि बहुधा मावशीही ओळखीची आहे.
 Tap once to raise the sight and once more to lower it.|एक बार दबाएँ तो निशाना उठे, दोबारा दबाएँ तो नीचे आए।|एकदा दाबलं की नेम वर, पुन्हा दाबलं की खाली.
+Only this page|सिर्फ़ यही पन्ना|फक्त हेच पान
+The city and its people come from this page itself, some of them while you play. Nothing is sent anywhere.|शहर और उसके लोग इसी पन्ने से आते हैं, कुछ खेलते समय। कहीं कुछ भेजा नहीं जाता।|शहर आणि त्यातली माणसं याच पानावरून येतात, काही खेळताना. कुठेही काहीच पाठवलं जात नाही.
 You were knocked out|आप बेहोश हो गए|तुम्ही बेशुद्ध पडलात
 You were arrested|आप गिरफ़्तार हो गए|तुम्हाला अटक झाली
 You were {s}|आप {s}|तुम्ही {s}
@@ -3800,8 +3802,6 @@ Privacy|निजता|खासगीपणा
 Internet|इंटरनेट|इंटरनेट
 The whole city is inside this one page. While you play it fetches nothing and sends nothing.|पूरा शहर इसी एक पन्ने में है। खेलते समय यह न कुछ मँगाता है, न कुछ भेजता है।|सगळं शहर या एकाच पानात आहे. खेळताना ते काही मागवत नाही आणि काही पाठवत नाही.
 Not used|इस्तेमाल नहीं होता|वापरलं जात नाही
-Only this page|सिर्फ़ यही पन्ना|फक्त हेच पान
-The city and its people come from this page itself, some of them while you play. Nothing is sent anywhere.|शहर और उसके लोग इसी पन्ने से आते हैं, कुछ खेलते समय। कहीं कुछ भेजा नहीं जाता।|शहर आणि त्यातली माणसं याच पानावरून येतात, काही खेळताना. कुठेही काहीच पाठवलं जात नाही.
 Account|खाता|खातं
 The game asks for no name and no address, and it does not count what you do.|खेल न नाम पूछता है, न पता, और आप जो करते हैं उसे गिनता भी नहीं।|खेळ नाव विचारत नाही, पत्ता विचारत नाही, आणि तुम्ही काय करता ते मोजतही नाही.
 All settings back to standard|सारी सेटिंग मूल रूप में|सगळ्या सेटिंग्ज मूळ रूपात
@@ -4022,7 +4022,7 @@ Ask somebody over|किसी को घर बुलाएँ|कुणाल�
 Ask|बुलाएँ|बोलवा
 They come for the tea. They stay for the window.|आते हैं चाय के लिए। रुकते हैं खिड़की के लिए।|येतात चहासाठी. थांबतात खिडकीसाठी.
 Has been here today|आज आ चुके हैं|आज येऊन गेलेत
-Has time between {a} and {b} in the evening|शाम को {a} से {b} के बीच समय है|संध्याकाळी {a} ते {b} दरम्यान वेळ आहे
+Has time between {a} and {b}|{a} से {b} के बीच समय है|{a} ते {b} दरम्यान वेळ आहे
 {s} has gone. The room is quieter and a little bigger|{s} चले गए। कमरा शांत है और थोड़ा बड़ा भी|{s} गेले. खोली शांत झाली आणि जराशी मोठीही
 A knock at the door. {s}|दरवाज़े पर दस्तक। {s}|दारावर थाप. {s}
 The cot|खाट|खाट
@@ -4717,7 +4717,17 @@ Act III|तीसरा अंक|तिसरा अंक
 Act IV|चौथा अंक|चौथा अंक
 Act V|पाँचवाँ अंक|पाचवा अंक
 The Corners|नुक्कड़ के क़िस्से|नाक्यावरच्या गोष्टी
-The Corners: {m}|नुक्कड़ के क़िस्से: {m}|नाक्यावरच्या गोष्टी: {m}`.split('\n')) {
+The Corners: {m}|नुक्कड़ के क़िस्से: {m}|नाक्यावरच्या गोष्टी: {m}
+Mission|मिशन|मोहीम
+Wrong Passenger|ग़लत सवारी|चुकीचा प्रवासी
+Return to Sender|भेजने वाले को वापस|पाठवणाऱ्याला परत
+Notice of Demolition|गिराने का आदेश|पाडण्याची नोटीस
+The Empty Chair|खाली कुर्सी|रिकामी खुर्ची
+Old Friends, New Debts|पुराने दोस्त, नए क़र्ज़|जुने मित्र, नवी कर्जं
+Wide|चौड़ा|रुंद
+Wide shows more to the sides, square and round a little more of the way ahead.|चौड़े नक्शे में दाएँ-बाएँ ज़्यादा दिखता है, चौकोर और गोल में आगे का रास्ता थोड़ा ज़्यादा।|रुंद नकाशात डावीकडे-उजवीकडे जास्त दिसतं, चौकोनी आणि गोल नकाशात पुढचा रस्ता थोडा जास्त.`.split(
+  '\n',
+)) {
   const q = l.split('|');
   if (q.length === 3 && q.every(Boolean)) WORDS_[q[0]] = [q[1], q[2]];
   else if (l.trim()) console.warn('words: ' + l.slice(0, 60));

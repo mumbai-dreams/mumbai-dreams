@@ -443,12 +443,12 @@
       'Shape',
       'mini',
       [
-        ['arch', 'Arch'],
-        ['round', 'Round'],
+        ['wide', 'Wide'],
         ['square', 'Square'],
+        ['round', 'Round'],
       ],
-      'arch',
-      "The arch is the shape of the city's old gates. Round and square show a little more on the sides.",
+      'wide',
+      'Wide shows more to the sides, square and round a little more of the way ahead.',
       { pv: hud('mini', { near: 1 }) },
     ),
     bar('How close', 'mzoom', 0.6, 1.6, 0.1, 1, 'Close shows lanes and doors, wide shows more of the way ahead.', {

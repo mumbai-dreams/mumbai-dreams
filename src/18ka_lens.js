@@ -766,7 +766,7 @@ CINE.holds = (f =>
       e = dir[1] * D2,
       T = () => (typeof l === 'function' ? l() : l),
       off = [Math.sin(y) * Math.cos(e) * d, Math.sin(e) * d, Math.cos(y) * Math.cos(e) * d];
-    return this.view(
+    const s = this.view(
       () => {
         const q = T();
         return [q[0] + off[0], q[1] + off[1], q[2] + off[2]];
@@ -774,6 +774,8 @@ CINE.holds = (f =>
       T,
       Object.assign({ name: 'insert', mm, T: 2.8, hand: 0.3, raw: 1 }, o),
     );
+    /* no face in the picture, and yet hands and things are lit like faces (18kb) */ s.lampsOn = 1;
+    return s;
   };
   /* walking with somebody: behind him (from = 180), beside, or before him. The body of the one who carries the camera starts late and stops late */
   P.follow = function (a, o = {}) {

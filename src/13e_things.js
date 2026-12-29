@@ -816,21 +816,24 @@ const kettle = (g, x, y, z, k = 1) => {
     /* ---- on the head: y runs from the ears (.05) to the crown (.21) ---- */
     thing('topi', HEADO, 0, g => {
       g.st('cotton', 0xffffff, 0.85, 0, 1);
-      const N = g.sg(24),
+      const N = g.sg(52),
         rx = 0.0905,
         rz = 0.11,
         y0 = t => 0.135 + 0.012 * Math.cos(t),
         top = t => 0.232 - 0.03 * Math.pow(Math.abs(Math.sin(t)), 1.5),
         P = (t, k) => {
-          const w = 1 - 0.25 * k * Math.abs(Math.sin(t));
+          const s = Math.abs(Math.sin(t)),
+            w = 1 - 0.25 * k * s + 0.04 * Math.sin(k * PI) * s;
           return [Math.sin(t) * rx * w, lerp(y0(t), top(t), k), Math.cos(t) * rz * (1 + 0.05 * k)];
         };
       for (let i = 0; i < N; i++) {
         const a = (i / N) * TAU,
           b = ((i + 1) / N) * TAU;
         for (const [k0, k1] of [
-          [0, 0.5],
-          [0.5, 1],
+          [0, 0.25],
+          [0.25, 0.5],
+          [0.5, 0.75],
+          [0.75, 1],
         ])
           g.quad(P(a, k0), P(b, k0), P(b, k1), P(a, k1));
         /* the fold along the top */ const A = P(a, 1),

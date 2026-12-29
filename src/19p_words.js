@@ -204,13 +204,13 @@ Map and way|नक्शा और रास्ता|नकाशा आणि 
 Shops and money|दुकानें और पैसे|दुकानं आणि पैसे
 Saving|सहेजना|जतन करणं
 Walk and look|चलना और देखना|चालणं आणि पाहणं
-Move with {move} and look with {look}. Hold {run} to sprint; it costs breath, the yellow side of the small map.|{move} से चलें और {look} से देखें। तेज़ दौड़ने के लिए {run} दबाए रखें; इसमें साँस खर्च होती है, यानी छोटे नक्शे का पीला किनारा।|{move} ने चाला आणि {look} ने पाहा. जोरात धावण्यासाठी {run} दाबून ठेवा; त्यात दम खर्च होतो, म्हणजे छोट्या नकाशाची पिवळी बाजू.
+Move with {move} and look with {look}. Hold {run} to sprint; it costs breath, the amber line under the small map.|{move} से चलें और {look} से देखें। तेज़ दौड़ने के लिए {run} दबाए रखें; इसमें साँस खर्च होती है, यानी छोटे नक्शे के नीचे की सुनहरी लकीर।|{move} ने चाला आणि {look} ने पाहा. जोरात धावण्यासाठी {run} दाबून ठेवा; त्यात दम खर्च होतो, म्हणजे छोट्या नकाशाखालची सोनेरी रेघ.
 Climb and jump|कूदना और चढ़ना|उडी आणि चढणं
 {jump} jumps low walls and barricades. The sea is not a short cut: a fishing boat brings you back, wet.|{jump} से नीची दीवारें और बैरिकेड लाँघें। समुद्र कोई छोटा रास्ता नहीं: मछुआरों की नाव आपको भीगा हुआ वापस ले आएगी।|{jump} ने बुटक्या भिंती आणि बॅरिकेड ओलांडा. समुद्र म्हणजे जवळची वाट नव्हे: कोळ्यांची होडी तुम्हाला भिजलेल्या अवस्थेत परत आणते.
 Do things|काम करना|कामं करणं
 {act} does whatever is written at the foot of the screen: talk, buy, pick up, start a mission. {drop} puts down what you carry.|{act} वही करता है जो स्क्रीन के नीचे लिखा हो: बात, खरीदारी, उठाना, मिशन शुरू करना। {drop} से हाथ की चीज़ नीचे रखें।|{act} स्क्रीनच्या खाली लिहिलेलं काम करतं: बोलणं, खरेदी, उचलणं, मोहीम सुरू करणं. {drop} ने हातातली वस्तू खाली ठेवा.
 The small map|छोटा नक्शा|छोटा नकाशा
-Green on the left side is your health, yellow on the right your breath. N shows where north is.|बाईं ओर का हरा आपकी सेहत है, दाईं ओर का पीला आपकी साँस। N बताता है कि उत्तर कहाँ है।|डावीकडचा हिरवा म्हणजे तुमची तब्येत, उजवीकडचा पिवळा म्हणजे तुमचा दम. N उत्तर दिशा दाखवतो.
+The white line under it is your health, the amber one your breath. They come only when one of them is not full. N shows where north is.|उसके नीचे की सफ़ेद लकीर आपकी सेहत है, सुनहरी आपकी साँस। वे तभी दिखती हैं जब कोई एक पूरी न हो। N बताता है कि उत्तर कहाँ है।|त्याखालची पांढरी रेघ म्हणजे तुमची तब्येत, सोनेरी म्हणजे तुमचा दम. एखादी कमी असेल तेव्हाच त्या दिसतात. N उत्तर दिशा दाखवतो.
 Tea|चाय|चहा
 A cutting chai at any stall costs ten rupees, heals you, and saves the game.|किसी भी टपरी पर कटिंग चाय दस रुपये की है; वह आपको ठीक करती है और खेल सहेज देती है।|कुठल्याही टपरीवर कटिंग चहा दहा रुपयांना मिळतो; तो तुम्हाला बरं करतो आणि खेळ जतन करतो.
 {phone} opens the phone: calls, messages, camera, radio, and a list of shops near you.|{phone} से फ़ोन खोलें: कॉल, संदेश, कैमरा, रेडियो और आसपास की दुकानों की सूची।|{phone} ने फोन उघडा: कॉल, निरोप, कॅमेरा, रेडिओ आणि जवळच्या दुकानांची यादी.
@@ -308,7 +308,7 @@ Call her. It does you good.|उन्हें फ़ोन करें। आ�
 Place {n}|जगह {n}|जागा {n}
 Place {n}  ·  not saved yet|जगह {n}  ·  अभी सहेजा नहीं|जागा {n}  ·  अजून जतन नाही
 A new game in place {n}|जगह {n} में नया खेल|जागा {n} मध्ये नवीन खेळ
-Saved games. They stay in this browser, on this computer.|सहेजे हुए खेल। वे इसी ब्राउज़र में, इसी कंप्यूटर पर रहते हैं।|जतन केलेले खेळ. ते याच ब्राउझरमध्ये, याच संगणकावर राहतात.
+They stay in this browser, on this computer.|वे इसी ब्राउज़र में, इसी कंप्यूटर पर रहते हैं।|ते याच ब्राउझरमध्ये, याच संगणकावर राहतात.
 Load a save file|सेव फ़ाइल खोलें|सेव्ह फाईल उघडा
 Save file|सेव फ़ाइल|सेव्ह फाईल
 Empty|खाली|रिकामी

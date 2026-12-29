@@ -10,20 +10,20 @@ So all files share one scope. Functions can be used before the file that holds t
 
 | Files | What is in them | Good starting points |
 |---|---|---|
-| `00` | helpers, the unpacked map (`MAP`), the corrections of its streets (`00ab`, `00ac`, `00bb`), the places to plug in (`HOOK`), big data (`asset`) | `00_core.js`, `00ac_roadnet.js` |
+| `00` | helpers, the unpacked map (`MAP`), the corrections of its streets (`00ab` to `00ad`, `00bb`), the places to plug in (`HOOK`), big data (`asset`) | `00_core.js`, `00ac_roadnet.js` |
 | `01` to `03` | pictures painted by code: walls, cloth, goods, fonts, handwriting, signs, names and boards of the shops | `01_textures.js`, `03b_trades.js` |
 | `04`, `05` | the renderer: shared shader code (`patch`), sea, wet ground, mirror, light, hours of the day, clouds | `04_render.js`, `05c_daycycle.js` |
 | `06` to `08` | the builder for all solid things (`GB`), roads, blocks, houses, which shop is where, lamps | `06_builder.js`, `07_city.js` |
-| `09` | landmarks, stations, one invented tower, the garage of the Rathods | `09_landmarks.js`, `09f_rathod.js` |
+| `09` | landmarks, stations, and the places that only this game has: a tower, the garage of the Rathods (`09f`), and what the invented firm Surya Cityworks builds (`09h` to `09k`) | `09_landmarks.js`, `09f_rathod.js` |
 | `10`, `11` | what is built only near the player: balconies, washing, shop fronts, shop rooms, stalls, roofs, trees, street furniture | `10c_stream.js`, `11d_streetplan.js` |
 | `12` | vehicles: measures, materials, damage; helicopters and boats | `12_vehicles.js` |
 | `13` | people: bodies, clothes, who carries what; from close by (`13ba` light on skin and cloth, `13bb` heads and hair, `13bc` a face that acts); movement (`13ca` to `13ce`: walking, standing, loose cloth, everybody's own way, small gestures); festival models | `13b_humans.js`, `13d_roles.js`, `13ca_move.js` |
 | `14` | what moves by itself: traffic, crowds, what people notice and remember, animals, boats, trains, metro, festivals | `14h_traffic.js`, `14c_crowd.js` |
 | `15` | the player: walking, climbing, swimming, fighting, doors, rides, camera, controller | `15e_moves.js`, `15b_pad.js` |
-| `16` | rain, water, smoke, fire, going under the ground | `16g_water.js` |
+| `16` | rain, water, smoke, fire, going under the ground, the work on the building site (`16k`) | `16g_water.js` |
 | `17` | sound: the mixer, the workshop that computes every sound, engines, radio, the city around you | `17_audio.js`, `17c_places.js` |
 | `18` | play: the story and its films (see [The story](#the-story)), money, shops, jobs, garage, home, food, clothes | `18_game.js`, `18g_shops.js` |
-| `19` | screens and words: money and map on the screen, main menu, pause menu (`19ta`), phone, talk, police, settings, saved games, translations. Also the markings on the roads and the network of the walkers (`19w`, `19wb`) | `19_hud.js`, `19p_words.js` |
+| `19` | screens and words: the playing screen and the maps, main menu, pause menu (`19ta`), the great titles (`19tb`), the common look of all panels (`19tc`), phone, talk, police, settings, saved games, translations. Also the markings on the roads and the network of the walkers (`19w`, `19wb`) | `19_hud.js`, `19p_words.js` |
 | `20` | loading (`boot`) and the main loop (`frame`) | `20_main.js` |
 
 The numbers are only an order, not a wall: police and talk stand in `19` because they need nearly everything before them. A letter behind the number puts a file between two others: `18lb` comes after `18la` and before `18lc`.
@@ -64,11 +64,17 @@ In the pause menu and on the map only the menu runs, the city stands still.
 | `18lb_campaign.js` | `campaign({ ... })` puts a mission in its place, from any file. Checkpoints and saving are done here |
 | `18m0*`, `18m1*` | the ten missions of the first act: `18m0_act1.js` holds the first one and what the first five share, `18m1_act1b.js` what the next five share |
 | `18i_story.js`, `18k_story2.js`, `18k_story3.js` | the twelve missions of the older story. They are now "The Corners", work on the side that opens after mission five |
+| `18m0f`, `18m0g`, `18m1g` | camera, lamps and glances for the films of these missions. A sheet, `CINE.sheet.name = { ... }`, gives single lines of a film their own picture; the words stay in the mission |
+| `18m9_between.js` | what people write to Arjun after the last mission that exists |
 | `18k_scenes.js` | films: `yield* film('name', ctx)` inside a mission plays `SCN.name = { place, *run, end }`. A film can be skipped at any moment, so everything that must be true afterwards stands in `end` |
 | `18ka` to `18kc` | how films look: the camera and its lenses, lamps that only the actors see, acting with eyes, hands and pauses |
-| `18kd_arrival.js` | one film set: the building site beside the railway |
+| `18kd_arrival.js` | the set of the first film: two unfinished towers beside the railway, a wet window, a telephone |
+| `18ke_hands.js` | hands in the films: a photograph between thumb and finger, a pole that is really gripped, a telephone, a key |
 | `18lc`, `18ld` | the case board: papers, photographs and wires on a wall of the garage |
 | `18w_garage.js`, `18wa_flat.js` | the garage from the inside, and the flat above it. The house itself is `09f_rathod.js` |
+| `18wb_days.js` | days in the flat: cooking, the photographs on the wall, the Sunday at the table |
+| `18wc_customers.js` | customers at the garage: `CLIENT` who comes, `FAULT` what is broken, `MEND` the visit that is going on |
+| `09h_surya.js` to `09k_chandan.js`, `16k_suryalife.js` | the building site Surya One, the glass house at the end of Marine Drive, Chandan Lane behind its fence, and who works there |
 
 The smallest mission has this form:
 
@@ -101,7 +107,7 @@ Models, photo textures, recorded movements and drawings are too big for the sour
 
 | Pack | MB | What it is | Made by |
 |---|---|---|---|
-| `build/people.json` | 13.4 | bodies, clothes, textures and movements of all people | `people/` |
+| `build/people.json` | 13.6 | bodies, clothes, textures and movements of all people | `people/` |
 | `build/veh.json` | 5.5 | vehicles | `veh/` |
 | `build/animals.json` | 1.0 | dog, cow, goat | `animals/` |
 | `pack/hero.json` | 5.8 | Arjun from close by | `people/near/pack_hero.py` |
@@ -112,7 +118,8 @@ Models, photo textures, recorded movements and drawings are too big for the sour
 | `pack/prologue.txt` | 1.3 | the ink drawings of the opening | `build/pr_run.py`, `pr_pack.py` (see the guide `.claude/skills/ink-prologue`) |
 | `pack/title.json` | 0.4 | pictures of the main menu | `build/title_pics.py` |
 | `pack/hand.json` | 0.2 | handwriting on papers and slips | `build/fonts_hand.py` |
-| `pack/film.json`, `rathod.json` | 0.2 | pictures for the first film and for the garage | |
+| `pack/surya.txt` | 0.4 | posters, signs and boards of the building sites | `build/surya_art.py` |
+| `pack/film.json`, `rathod.json` | 0.3 | pictures for the first film and for the walls of garage and flat | |
 
 **In the split build** (GitHub Pages) the first line of the page begins to fetch three packs that every start needs: people, vehicles and animals. All others are fetched when somebody asks for them. The head of a person is fetched when a mission names that person in `faces`, when they are dressed for a scene, or when they stand within sixty metres, and never in the middle of a film.
 

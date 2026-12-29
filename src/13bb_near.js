@@ -4,7 +4,7 @@
          machine from afar, the older figure is drawn as before.
          All places are kept relative to the person's own feet: two kilometres from the middle of the map a number in the graphics card steps by a quarter of a millimetre, and a face would tremble
    ============================================================ */
-const NSL = 12,
+const NSL = 16,
   NJN = 96; /* so many people at once; joints in a row of the near table: 0-67 as in 13b, 68-95 the acting face (13bc), in the space of the resting pose */
 const NEARP = {
   on: false,
@@ -44,6 +44,8 @@ const NU = {
   uNoA: { value: 0 } /* 1: the picture has no smooth edges, so half-covered points are left out by lot */,
   uShift: { value: new V3() },
   uSky: { value: 1.5 } /* how much the light of the sky counts on skin, see 13ba */,
+  uNight: { value: 0 } /* 1 when the lamps light people, not the sun */,
+  uBiY: { value: 1.64 } /* height of a bindi */,
 };
 /* ---------- shader, points: bones, the acting face, flesh ---------- */
 const NV_BONES = /* glsl */ `uniform highp sampler2D uNB; uniform vec3 uNO[${NSL}],uNC[${NSL}]; uniform vec4 uNP[${NSL}]; uniform mat4 uNT[${NSL * 2}]; uniform float uFaceK;
@@ -109,16 +111,16 @@ const NF_PHYS =
   'material.roughness=clamp(gR,.05,1.); gV=normalize(vViewPosition+vec3(1e-7)); gKey=normalize((viewMatrix*vec4(uNK[nI].xyz,0.)).xyz+vec3(1e-7));';
 /* ---------- skin ---------- */
 const NS_SKIN = {
-  vp: 'varying vec2 nKv;\n',
-  vb: 'nKv=aK.xy;',
+  vp: 'varying vec2 nKv; varying vec3 nFo; flat varying vec4 nBi;\n',
+  vb: 'nKv=aK.xy; nFo=aP.xyz*2.05; { float b_=floor(iR.w+.5); nBi=vec4(floor(b_/65536.),mod(floor(b_/256.),256.),mod(b_,256.),b_>.5?255.:0.)/255.; nBi.rgb*=nBi.rgb; }',
   fp:
-    'varying vec2 nKv; uniform vec3 uSkinA;\n' +
+    'varying vec2 nKv; varying vec3 nFo; flat varying vec4 nBi; uniform float uBiY; uniform vec3 uSkinA;\n' +
     NG.skin +
     /* glsl */ `uniform sampler2D uNc,uNn,uNm; uniform float uBody; uniform vec3 uSkinT,uHairC; vec3 nearLamp(vec3 L,vec3 col,float sh,vec3 thru){ return skinLamp(gA,gNs,gNd,gV,L,col,sh,gBend,gR,gGloss,gWet,gHol,thru); } vec3 nearAll(vec3 irr,vec3 rad){ return skinAll(gA,irr,rad,max(dot(gNs,gV),.02),gR,gAO,gHol,gGloss,gWet); }\n`,
   map: /* glsl */ `gSeed=ignN(gl_FragCoord.xy); vec3 nt_=texture2D(uNn,nUv).rgb,mk_=texture2D(uNm,nUv).rgb; gA=texture2D(uNc,nUv).rgb*uSkinT; vec4 sq_=uNQ[nI]; float bd_=1.-uBody,lip_=bd_*smoothstep(.62,.86,mk_.b),oil_=mix(bd_*min(mk_.b*1.6667,1.)*(1.-lip_),.32,uBody),inn_=bd_*step(nUv.x,.36)*step(max(.595,.60+(nUv.x-.10)*.70),nUv.y);
  /* the beard's shade is painted into the picture: a razor takes it off again */ if(sq_.x<.99) gA/=max(vec3(1.)-mk_.r*bd_*vec3(.62,.60,.56)*(1.-sq_.x),vec3(.25)); gA=mix(gA,uHairC*2.4+gA*.22,mk_.r*sq_.x*bd_*(1.-lip_)*.46); gX0=lip_; gX1=inn_; /* between the roots one sees shade and short hair, not red skin */ gA=mix(gA,uHairC*2.6,bd_*smoothstep(.25,1.,mk_.g)*.62);
  vec2 u1_=mix(vec2(9.),vec2(17.),uBody),u2_=mix(vec2(21.),vec2(38.),uBody); vec3 pr_=texture2D(uPore,nUv*u1_).rgb*.62+texture2D(uPore,nUv.yx*u2_).rgb*.38; float pk_=mix(.62,.45,uBody)*(1.-lip_)*(1.-inn_);
- gHol=1.-.62*n1((nt_.b-.5)*2.2); gHol*=1.-.35*pk_*n1((pr_.b-.5)*2.); gAO=nX.x*mix(1.,gHol,.45); if(inn_>.5) gAO*=.35; gR=mix(mix(.56,.45,oil_),.36,lip_); gGloss=mix(.45,1.1,oil_)*mix(1.,1.3,lip_); gBend=nX.y*1.3+.4; gWet=max(sq_.y*(1.-inn_),lip_*.55); gA*=1.-.20*sq_.y; /* where the neck goes under the clothes of the older figures it takes the tone they have there */ if(nKv.y>.002){ gA=mix(gA,uSkinA*nKv.x*1.25,nKv.y); gAO=mix(gAO,.80,nKv.y); gR=mix(gR,.50,nKv.y); gGloss=mix(gGloss,.80,nKv.y); gBend=mix(gBend,.62,nKv.y); gHol=mix(gHol,1.,nKv.y); } diffuseColor=vec4(gA,1.);`,
+ gHol=1.-.62*n1((nt_.b-.5)*2.2); gHol*=1.-.35*pk_*n1((pr_.b-.5)*2.); gAO=nX.x*mix(1.,gHol,.45); if(inn_>.5) gAO*=.35; gR=mix(mix(.56,.45,oil_),.36,lip_); gGloss=mix(.45,1.1,oil_)*mix(1.,1.3,lip_); gBend=nX.y*1.3+.4; gWet=max(sq_.y*(1.-inn_),lip_*.55); gA*=1.-.20*sq_.y; /* a bindi lies on the skin itself, whatever the forehead is shaped like */ if(nBi.a>.5&&uBody<.5&&nFo.z>0.){ float b_=1.-smoothstep(.0036,.0044,length(nFo.xy-vec2(0.,uBiY))); gA=mix(gA,nBi.rgb,b_); gR=mix(gR,.62,b_); gGloss*=1.-.8*b_; } /* where the neck goes under the clothes of the older figures it takes the tone they have there */ if(nKv.y>.002){ gA=mix(gA,uSkinA*nKv.x*1.25,nKv.y); gAO=mix(gAO,.80,nKv.y); gR=mix(gR,.50,nKv.y); gGloss=mix(gGloss,.80,nKv.y); gBend=mix(gBend,.62,nKv.y); gHol=mix(gHol,1.,nKv.y); } diffuseColor=vec4(gA,1.);`,
   rough: 'roughnessFactor=gR;',
   norm: /* glsl */ `{ vec3 P_=-vViewPosition; vec2 nm_=nt_.xy*2.-1.; nm_.y=-nm_.y; gN=normal; float nk_=1.-.85*nKv.y; gNd=bumpG(gN,P_,nUv,nm_,.62*nk_); gNs=bumpG(gN,P_,nUv,(nm_*.95+(pr_.xy-.5)*pk_*.80)*nk_,1.); normal=nz(gNd+gNs); }`,
   phys: NF_PHYS + ' { vec2 s_=nearSh(); gSh=s_.x; gThru=throughSkin(max(s_.y,.4)*.55)*n1(.35-dot(gN,gKey))*nX.z*gA*1.6; }',
@@ -139,11 +141,11 @@ const NS_EYE = {
 const NS_HAIR = {
   fp:
     NG.hair +
-    /* glsl */ `varying vec3 nTv; varying vec4 nHs; flat varying float nSeed; uniform vec3 uHairC,uHairG; uniform vec4 uHS; uniform float uNoA; vec3 gT; float gSf,gBack; vec3 nearLamp(vec3 L,vec3 col,float sh,vec3 thru){ return hairLamp(gA,gT,gV,L,col,sh,gR,gSf,gBack*sh,gAO); } vec3 nearAll(vec3 irr,vec3 rad){ return hairAll(gA,irr*(.86+.14*gN.y),rad,gR,gAO,n1(dot(gN,gV))*.6+.2); }\n`,
+    /* glsl */ `varying vec3 nTv; varying vec4 nHs; flat varying float nSeed; uniform vec3 uHairC,uHairG; uniform vec4 uHS; uniform float uNoA,uNx; vec3 gT; float gSf,gBack; vec3 nearLamp(vec3 L,vec3 col,float sh,vec3 thru){ return hairLamp(gA,gT,gV,L,col,sh,gR,gSf,gBack*sh,gAO); } vec3 nearAll(vec3 irr,vec3 rad){ return hairAll(gA,irr*(.86+.14*gN.y),rad,gR,gAO,n1(dot(gN,gV))*.6+.2); }\n`,
   /* uHS: x hairs across one ribbon, y share of grey, z light let through, w where it is cut off (stubble) */
   map: /* glsl */ `gSeed=ignN(gl_FragCoord.xy); float s_=nHs.x,al_=nHs.y,wa_=nHs.z,e_=1.; bool one_=uHS.x<1.5||nX.y>.5; if(!one_){ /* a few hairs across the ribbon, each ending in its own place */ float x=(s_*.5+.5)*uHS.x,i=floor(x),f=fract(x)-.5,h=nh1(vec2(i+nSeed*97.,nSeed*31.)),h2=nh1(vec2(i*3.1+nSeed*41.,7.)),aa=max(fwidth(s_)*.5*uHS.x,1e-3); float en=.55+.45*h,wd=.62-.30*smoothstep(en-.30,en,al_); wd*=step(al_,en+.01); f+=.22*sin(al_*5.+h2*6.3); e_=n1((wd*.87-abs(f))/max(aa,.12)+.5); e_=mix(e_,1.,n1(aa*1.5-.45)); } else e_=1.-smoothstep(.55,1.,abs(s_));
  /* thin where it leaves the skin, thin where it ends */ float ap_=e_*wa_*(uHS.x>1.5?(1.-.75*smoothstep(.78,1.,al_))*smoothstep(-.03,.17,al_)*(one_?.80:1.):.92)*step(al_,uHS.w); ap_=n1(ap_+(nh1(vec2(nSeed*91.7,nSeed*13.1))-.5)*.30*step(ap_,.97)); if(ap_<.06) discard;
- float sd_=nh1(vec2(nSeed*57.3,floor((s_*.5+.5)*max(uHS.x,1.))+3.)); gA=uHairC*(.70+.65*sd_); float gr_=uHS.y; if(uHS.x>1.5) gr_=max(gr_,nX.z); gA=mix(gA,uHairG*(.75+.5*sd_),step(1.-gr_,nh1(vec2(nSeed*13.7,sd_)))); gWet=uNQ[nI].y; gA*=1.-.45*gWet; gAO=nHs.w; gSf=(sd_-.5)*.10; gR=mix(uHS.x>1.5?.30:.36,.17,gWet); gBack=uHS.z; if(uNoA>.5&&ap_<.30+.50*gSeed) discard; diffuseColor=vec4(gA,uNoA>.5?1.:ap_);`,
+ float sd_=nh1(vec2(nSeed*57.3,floor((s_*.5+.5)*max(uHS.x,1.))+3.)); gA=uHairC*(.70+.65*sd_); float gr_=uHS.y; if(uHS.x>1.5) gr_=max(gr_,nX.z); float gq_=nh1(vec2(nSeed*13.7,sd_)); gA=mix(gA,uHairG*(.75+.5*sd_),nX.w>.5?clamp(gr_+(gq_-.5)*.55,0.,1.)*step(.02,gr_):step(1.-gr_,gq_)); gWet=uNQ[nI].y; gA*=1.-.45*gWet; gAO=nHs.w; gSf=(sd_-.5)*.10; gR=mix(uHS.x>1.5?.30:.36,.17,gWet); /* the few strands of a passer-by stand for many: from further away their shine is broad and soft, or it sparkles */ if(nX.w>.5) gR=mix(gR,.62,.9*smoothstep(.0005,.0032,uNx*length(vViewPosition))); gBack=uHS.z; if(uNoA>.5&&ap_<.30+.50*gSeed) discard; diffuseColor=vec4(gA,uNoA>.5?1.:ap_);`,
   rough: 'roughnessFactor=.45;',
   norm: 'gT=nz(nTv); { vec3 v_=normalize(vViewPosition+vec3(1e-7)); gN=nz(v_-gT*dot(v_,gT)); gNs=gNd=gN; normal=nz(gN+gT*gSf*2.); }',
   phys:
@@ -171,8 +173,11 @@ vec3 nearAll(vec3 irr,vec3 rad){ float nv=max(dot(gNs,gV),.02); if(gMe>.5){ vec2
 /* ---------- everybody else who stands near (13b, HUM.mat): the same light on the older figures. The kind of every point is known there: kd, skn skin, hrl hair, mtl metal.
    Eyes: all men have the same eyeballs in the same place, all women too, so iris, white and look are worked out instead of painted ---------- */
 const NS_FOLK = {
-  vp: `flat varying int nI; varying vec3 nT0,nT1,nVo; flat varying vec3 nG; uniform mat4 uNT[${NSL * 2}]; uniform vec3 uShift;\n`,
-  vb: ' nI=int(iR.y+.5)-1; nVo=hV; nG=mod(h2.w,2.)>.5?vec3(0.,0.,.35):h1.xyz; if(nI>=0){ nT0=(uNT[nI*2]*vec4(hR+hN*.0018,1.)).xyz; nT1=(uNT[nI*2+1]*vec4(hR+hN*.0032,1.)).xyz; } else { nT0=vec3(-1.); nT1=nT0; }',
+  vp: `flat varying int nI; varying vec3 nT0,nT1,nVo; flat varying vec3 nG; uniform mat4 uNT[${NSL * 2}]; uniform vec3 uShift; uniform float uNight,uLampK,uLampOn; uniform sampler2D uLamp; uniform vec4 uNK[${NSL}]; uniform vec3 uNKc[${NSL}]; flat varying vec4 nK0; flat varying vec3 nK1;
+/* the same rule as NEARP.key: where the lamp map is brighter, there his lamp stands */
+void nearLampOf(vec3 o){ nK0=vec4(0.,1.,0.,0.); nK1=vec3(0.); float K=uLampK*uLampOn; if(uNight<.5||K<.01) return; vec2 g=vec2(0.); vec3 c=vec3(0.); float s=1e-5; for(int a=0;a<4;a++){ float t=float(a)*1.5708+.4; vec2 d=vec2(sin(t),cos(t)); vec4 q=textureLod(uLamp,(o.xz+d*5.5-vec2(${LM.x0.toFixed(1)},${LM.z0.toFixed(1)}))/vec2(${LM.w.toFixed(1)},${LM.h.toFixed(1)}),0.); q=q*q*4.; float m=max(q.r,max(q.g,q.b)); g+=d*m; c+=q.rgb; s+=m; } if(s<.02) return; float l=length(g),h=clamp(l/s*1.5,0.,.72); if(h<.01) return; g/=max(l,1e-5); nK0=vec4(g.x*.6967,.7174,g.y*.6967,h); nK1=c*h*.525*K; }
+`,
+  vb: ' nI=int(iR.y+.5)-1; nVo=hV; nG=mod(h2.w,2.)>.5?vec3(0.,0.,.35):h1.xyz; if(nI>=0){ nT0=(uNT[nI*2]*vec4(hR+hN*.0018,1.)).xyz; nT1=(uNT[nI*2+1]*vec4(hR+hN*.0032,1.)).xyz; } else { nT0=vec3(-1.); nT1=nT0; } if(nI>=0){ nK0=uNK[nI]; nK1=uNKc[nI]; } else nearLampOf(h0.xyz);',
   fp:
     NG.base +
     NF_SKY +
@@ -181,26 +186,26 @@ const NS_FOLK = {
     NG.hair +
     NG.cloth +
     NF_ALL +
-    /* glsl */ `varying vec3 nVo; flat varying vec3 nG; uniform float uNoA; float gFz,gThin,gLid,gCap,gSf,gMe; vec3 gT;
+    /* glsl */ `varying vec3 nVo; flat varying vec3 nG; flat varying vec4 nK0; flat varying vec3 nK1; uniform float uNoA; float gFz,gThin,gLid,gCap,gSf,gMe; vec3 gT;
 vec3 nearLamp(vec3 L,vec3 col,float sh,vec3 thru){ if(gX0<.5) return skinLamp(gA,gNs,gNd,gV,L,col,sh,gBend,gR,gGloss,gWet,gHol,thru); if(gX0<1.5) return eyeLamp(gA,gNs,gNd,gV,L,col,sh,mix(gLid,1.,.35),gCap); if(gX0<2.5) return hairLamp(gA,gT,gV,L,col,sh,gR,gSf,.45*sh,gAO);
  if(gMe>.4){ vec3 H=nz(gV+L); float a=gR*gR,nl=n1(dot(gNs,L)),nv=max(dot(gNs,gV),.02); return col*(gA+(1.-gA)*p5(1.-n1(dot(gV,H))))*min(ggx(n1(dot(gNs,H)),a)*vis(nl,nv,a),40.)*nl*sh; } return clothLamp(gA,gNs,gV,L,col,sh,gR,gFz,.04,gThin); }
 vec3 nearAll(vec3 irr,vec3 rad){ float nv=max(dot(gNs,gV),.02); if(gX0<.5) return skinAll(gA,irr,rad,nv,gR,gAO,gHol,gGloss,gWet); if(gX0<1.5){ nv=n1(dot(gNd,gV)); return gA*irr*gLid*.31831*mix(1.,1.15,gCap)+rad*(.026+.974*p5(1.-nv))*mix(.25,1.,smoothstep(.15,.75,gLid)); } if(gX0<2.5) return hairAll(gA,irr,rad,gR,gAO,nv*.6+.2);
  if(gMe>.4){ vec2 AB=envAB(gR,nv); return rad*(gA*AB.x+AB.y); } return clothAll(gA,irr,rad,nv,gR,gAO,gFz,.04); }
 `,
-  map: /* glsl */ ` gSeed=ignN(gl_FragCoord.xy); gA=col; gAO=kd<2.5?max(vC.g,.20):1.; gHol=1.; gBend=.62; gGloss=.8; gThin=0.; gFz=.34; gSf=0.; gMe=mtl; gR=rgh; gWet=clamp(uRain*.8,0.,.6); gX0=3.; gX1=0.; float ear_=0.,hd_=step(.5,kd)*step(kd,1.5),fw_=step(1.5,vLay.z);
+  map: /* glsl */ ` gSeed=ignN(gl_FragCoord.xy); gA=col; gAO=kd<2.5||kd>3.5&&kd<4.5?max(vC.g,.20):1.; if(kd>3.5&&!gl_FrontFacing) gAO*=.6; gHol=1.; gBend=.62; gGloss=.8; gThin=0.; gFz=.34; gSf=0.; gMe=mtl; gR=rgh; gWet=clamp(uRain*.8,0.,.6); gX0=3.; gX1=0.; float ear_=0.,hd_=step(.5,kd)*step(kd,1.5),fw_=step(1.5,vLay.z);
  { vec3 ec_=mix(vec3(.0320,.0992,.0741),vec3(.0300,.0907,.0741),fw_),e_=vO-vec3(vO.x<0.?-ec_.x:ec_.x,ec_.yz); float er_=mix(.0180,.01565,fw_);
  if(hd_>.5&&vPu.x<.325&&vPu.y>.63&&dot(e_,e_)<er_*er_*1.13&&e_.z>0.){ gX0=1.; gX1=1.; float cx=cos(nG.x),sx=sin(nG.x),cy=cos(nG.y),sy=sin(nG.y); vec3 q=nz(e_),v=nz(nVo); q=vec3(q.x*cx-q.z*sx,q.y,q.x*sx+q.z*cx); q=vec3(q.x,q.y*cy-q.z*sy,q.y*sy+q.z*cy); v=vec3(v.x*cx-v.z*sx,v.y,v.x*sx+v.z*cx); v=vec3(v.x,v.y*cy-v.z*sy,v.y*sy+v.z*cy);
-  float sd=fract(dot(vK.rgb,vec3(91.7,37.3,53.1))*43.7),h_=e_.x*1000.; h_*=h_; vec3 ir=mix(vec3(.050,.022,.010),vec3(.105,.052,.020),sd*sd); gA=eyeCol(q,v,ir,clamp(nG.z,.15,.9),3.7+sd*9.+(vO.x<0.?-1.:1.),.20+.45*fract(sd*7.),gCap); gLid=lidShade(4.2-e_.y*1000.-h_*.020,e_.y*1000.+5.2-h_*.022); gR=.12; gAO=1.; }
- else if(hrl>.5){ gX0=2.; gR=.40; gAO*=.55; float st=nn2(vec2(vPu.x*520.,vPu.y*14.))*.6+nn2(vec2(vPu.x*1300.,vPu.y*31.))*.4; gSf=(st-.5)*.22; gA*=.72+.56*st; }
+  float sd=fract(dot(vK.rgb,vec3(91.7,37.3,53.1))*43.7),h_=e_.x*1000.; h_*=h_; vec3 ir=mix(vec3(.050,.022,.010),vec3(.105,.052,.020),sd*sd); gA=eyeCol(q,v,ir,clamp(nG.z,.15,.9),3.7+sd*9.+(vO.x<0.?-1.:1.),.20+.45*fract(sd*7.),gCap); gLid=lidShade(3.4-e_.y*1000.-h_*.020,e_.y*1000.+5.1-h_*.022)*.88; gR=.12; gAO=1.; }
+ else if(hrl>.5){ gX0=2.; gR=.40; gAO*=mix(.55,.92,fract(vS.w+.001)); float st=nn2(vec2(vPu.x*520.,vPu.y*14.))*.6+nn2(vec2(vPu.x*1300.,vPu.y*31.))*.4; gSf=(st-.5)*.22; gA*=.72+.56*st; }
  else if(skn>.5){ gX0=0.; gR=.50; gAO=mix(gAO,.80,nk); if(hd_>.5){ vec3 a=vec3(abs(vO.x),vO.yz),b=(a-vec3(0.,.060,.122))/vec3(.016,.030,.03),c=(a-vec3(0.,.140,.090))/vec3(.045,.018,.04); float oil=.35+.65*max(exp(-dot(b,b)),.8*exp(-dot(c,c))); gR=mix(.55,.43,oil); gGloss=mix(.5,1.1,oil); ear_=smoothstep(.060,.068,a.x)*smoothstep(.02,.04,vO.y)*(1.-smoothstep(.13,.16,vO.y))*(1.-smoothstep(.034,.050,vO.z+.066*step(1.5,vLay.z))); gBend=mix(gBend,1.3,ear_); } else gA*=.97; }
  else if(mtl<.4){ gThin=.06; } gA*=1.-.25*gWet*step(gX1,.5); if(kd>1.5&&kd<2.5){ if(uNoA>.5&&ha_<.35) discard; diffuseColor.a=ha_; } diffuseColor.rgb=gA; }`,
   norm: /* glsl */ `{ vec3 P_=-vViewPosition; gN=normal; gNs=normal; gNd=normal; if(gX1>.5){ vec3 up_=(viewMatrix*vec4(0.,1.,0.,0.)).xyz; gNd=relief(normal,P_,nn2(vPu*900.)*.00005*(1.-gCap),1.); normal=gNd; }
- else if(kd<1.5){ vec2 nt=textureGrad(uPN,vec3(vPu,ly),dx_,dy_).xy*2.-1.; nt.y=-nt.y; float ag=fract(vS.w+.001)*skn,pk=step(gX0,.5)*.50; vec3 pr=vec3(.5); if(pk>0.) pr=texture2D(uPore,vPu*mix(17.,9.,hd_)).rgb*.62+texture2D(uPore,vPu.yx*mix(38.,21.,hd_)).rgb*.38; gNd=bumpG(normal,P_,vPu,nt,(.60+ag*.9)*(1.-.85*nk)); gNs=bumpG(normal,P_,vPu,nt*(.92+ag*1.2)*(1.-.85*nk)+(pr.xy-.5)*pk,1.); gHol*=1.-.35*pk*n1((pr.b-.5)*2.); normal=nz(gNd+gNs); }
+ else if(kd<1.5){ vec2 nt=textureGrad(uPN,vec3(vPu,ly),dx_,dy_).xy*2.-1.; nt.y=-nt.y; float ag=fract(vS.w+.001)*skn,pk=step(gX0,.5)*.50; vec3 pr=vec3(.5); if(pk>0.) pr=texture2D(uPore,vPu*mix(17.,9.,hd_)).rgb*.62+texture2D(uPore,vPu.yx*mix(38.,21.,hd_)).rgb*.38; float cl_=step(2.5,gX0); gNd=bumpG(normal,P_,vPu,nt,(.60+.25*cl_+ag*.9)*(1.-.85*nk)); gNs=bumpG(normal,P_,vPu,nt*(.92+.38*cl_+ag*1.2)*(1.-.85*nk)+(pr.xy-.5)*pk,1.); gHol*=1.-.35*pk*n1((pr.b-.5)*2.); normal=nz(gNd+gNs); }
  else if(kd>3.5){ gNs=relief(normal,P_,bmp*.0011,1.); normal=gNs; }
  if(gX0>1.5&&gX0<2.5){ vec3 px=dFdx(P_)*1e3,py=dFdy(P_)*1e3; vec2 ux=dFdx(vPu)*1e3,uy=dFdy(vPu)*1e3; gT=px*uy.x-py*ux.x; gT=nz(gT-normal*dot(gT,normal)+vec3(0.,1e-4,0.)); vec3 dn_=(viewMatrix*vec4(0.,-1.,0.,0.)).xyz; dn_=nz(dn_-normal*dot(dn_,normal)+vec3(1e-4,0.,0.)); gT=nz(mix(gT*(dot(gT,dn_)<0.?-1.:1.),dn_,smoothstep(3.,6.5,-P_.z))+vec3(0.,1e-5,0.)); gSf*=1.-.7*smoothstep(3.,6.5,-P_.z); gNs=gNd=normal; } }`,
-  phys: ' gR=clamp(gR,.08,1.); material.roughness=gR; gV=normalize(vViewPosition+vec3(1e-7)); gKey=normalize((viewMatrix*vec4(nI<0?uSun:uNK[nI].xyz,0.)).xyz+vec3(1e-7)); gThru=vec3(0.); gSh=1.; if(nI>=0){ if(gX0>1.5&&gX0<2.5){ vec4 a_=uNR[nI*2],b_=uNR[nI*2+1]; gSh=inTile(nT0,a_)?hairSh(nT0,a_,uTS.x,.45):inTile(nT1,b_)?hairSh(nT1,b_,uTS.y,1.4):1.; } else { vec2 s_=nearSh(); gSh=s_.x; /* bare skin in a wide neckline lies a little behind the throat: it does not count as shaded by it */ if(kd>2.5&&kd<3.5&&ly<.5) gSh=max(gSh,1.-smoothstep(18.,40.,s_.y)); if(ear_>.01) gThru=throughSkin(max(s_.y,.4)*.55)*n1(.35-dot(gN,gKey))*ear_*gA*1.6; } }',
+  phys: ' gR=clamp(gR,.08,1.); material.roughness=gR; gV=normalize(vViewPosition+vec3(1e-7)); gKey=normalize((viewMatrix*vec4(nI<0&&nK0.w<.004?uSun:nK0.xyz,0.)).xyz+vec3(1e-7)); gThru=vec3(0.); gSh=1.; if(nI>=0){ if(gX0>1.5&&gX0<2.5){ vec4 a_=uNR[nI*2],b_=uNR[nI*2+1]; gSh=inTile(nT0,a_)?hairSh(nT0,a_,uTS.x,.45):inTile(nT1,b_)?hairSh(nT1,b_,uTS.y,1.4):1.; } else { vec2 s_=nearSh(); gSh=s_.x; /* bare skin in a wide neckline lies a little behind the throat: it does not count as shaded by it */ if(kd>2.5&&kd<3.5&&ly<.5) gSh=max(gSh,1.-smoothstep(18.,40.,s_.y)); if(ear_>.01) gThru=throughSkin(max(s_.y,.4)*.55)*n1(.35-dot(gN,gKey))*ear_*gA*1.6; } } /* what sees little of the sky sees the lamp only when it looks straight at it: folds, sockets and throats keep their shade without a shadow picture */ if(gX0<.5||gX0>2.5) gSh*=mix(.25,1.,clamp(abs(dot(gN,gKey))+2.*gAO*gAO-1.,0.,1.));',
   env: NF_FILL,
-  lampMul: '*(nI<0?1.:1.-uNK[nI].w)',
+  lampMul: '*(1.-nK0.w)',
   last: s => {
     s.vertexShader = s.vertexShader.replace(
       '#include <shadowmap_vertex>',
@@ -210,7 +215,7 @@ vec3 nearAll(vec3 irr,vec3 rad){ float nv=max(dot(gNs,gV),.02); if(gX0<.5) retur
       .replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + NF_RE)
       .replace(
         '#include <lights_fragment_end>',
-        '#include <lights_fragment_end>\n if(nI>=0&&uNK[nI].w>.004) reflectedLight.directDiffuse+=nearLamp(gKey,uNKc[nI],gSh,gThru);\n',
+        '#include <lights_fragment_end>\n if(nK0.w>.004) reflectedLight.directDiffuse+=nearLamp(gKey,nK1,gSh,gThru);\n',
       );
   },
   mat: m => {
@@ -266,7 +271,7 @@ function nearMat(kind, u, o = {}) {
       'transformed=uNO[nSl]+nRp; ' +
       tiles +
       (hair
-        ? ' nUv=vec2(0.); nX=vec4(1.,step(.5,aH.w),uNP[nSl].z>.5?uNP[nSl].z-1.:(aH.w*255.-128.*step(.5,aH.w))/127.,0.); nTv=mat3(viewMatrix)*nTa; nHs=vec4(nSd,nAl,nWa,aH.y); nSeed=aH.x;'
+        ? ' nUv=vec2(0.); nX=vec4(1.,step(.5,aH.w),uNP[nSl].z>.5?uNP[nSl].z-1.:(aH.w*255.-128.*step(.5,aH.w))/127.,step(.5,uNP[nSl].z)); nTv=mat3(viewMatrix)*nTa; nHs=vec4(nSd,nAl,nWa,aH.y); nSeed=aH.x;'
         : ' nUv=uv; nX=aX;') +
       (kind === 'cloth' ? ' nRest=aP.xyz*2.05;' : '') +
       (S.vb || ''),
@@ -950,6 +955,17 @@ NEARP.cast = function () {
       };
     }
   }
+  if (typeof CAST !== 'undefined')
+    for (const n in CAST) {
+      const C = CAST[n],
+        w = C && C.wear;
+      if (typeof w === 'function')
+        C.wear = () => {
+          const o = w();
+          if (o) o.plain = 1;
+          return o;
+        };
+    }
 };
 NEARP.cast_ = [];
 NEARP.byHead = {};
@@ -1069,6 +1085,7 @@ async function loadKit(K) {
     nearGeo(raw, H.mesh.head),
     nearMat('skin', {
       uFaceK: one,
+      uBiY: V(K.sex === 'm' ? 1.72 : 1.64),
       uNc: V(hc),
       uNn: V(hn),
       uNm: V(hm),
@@ -1167,8 +1184,8 @@ async function loadKit(K) {
   }
 }
 /* ---------- strands for the crowd (build/pack/fuzz.json, people/near/crowd_hair.py): whoever stands close by gets real hair over the photographed one. One set for every kind of head, made when it is first needed ---------- */
-NEARP.mob = [0, 3, 5, 7];
-/* so many of the crowd, by quality */ NEARP.fuzzAt = [0, 4.5, 6.5, 8]; /* metres */
+NEARP.mob = [0, 3, 7, 9];
+/* so many of the crowd, by quality */ NEARP.fuzzAt = [0, 4.5, 8, 10]; /* metres */
 async function loadFuzz() {
   const D = JSON.parse(await asset('fuzz'));
   NEARP.fz = { H: D.h, raw: await unzipB(D.bin), kits: {} };
@@ -1191,7 +1208,14 @@ NEARP.fuzzKit = function (n) {
     nearStrands(F.raw, h, F.H.sc, false),
     nearMat(
       'hair',
-      { uFaceK: V(0), uH: u, uHB: b, uHS: s, uHairC: V(new V3(l * 1.05, l * 0.93, l * 0.84)), uHairG: V(new V3(0.3, 0.285, 0.265)) },
+      {
+        uFaceK: V(0),
+        uH: u,
+        uHB: b,
+        uHS: s,
+        uHairC: V(new V3(l * 1.05, l * 0.93, l * 0.84)),
+        uHairG: V(new V3(1.05, 1.02, 0.97).multiplyScalar(0.1 + (l / 0.62) * 2.1)),
+      },
       { side: THREE.DoubleSide },
     ),
     { order: 1, big: 1, hair: { h, u, t, b, s, per: nearPer(h) } },
@@ -1203,7 +1227,7 @@ NEARP.fuzzKit = function (n) {
 NEARP.fuzz = function (P, S, row, a, b) {
   const n = this.fz.H.of[P.n],
     top = this.fuzzAt[Q.level];
-  if (!n || S.dl > top || S.fz || (S.c.o && S.c.o.age > 0.15)) return; /* grey heads keep the photographed hair for now */
+  if (!n || S.dl > top || S.fz) return;
   const g = S.c.o && S.c.o.g;
   S.cap = 0;
   if (g) {
@@ -1257,7 +1281,12 @@ NEARP.wrap = function () {
     }
     NEARP.who = c;
     NEARP.cur = null;
+    const o = c.o,
+      a = o && o.age,
+      t = o && o.shirt && w !== c ? NEARP.cloth(o) : 0;
+    if (t) o.age = ((a || 0) % 8) + t;
     dp(c, l);
+    if (t) o.age = a;
     NEARP.who = w;
     NEARP.cur = null;
   };
@@ -1304,6 +1333,40 @@ NEARP.enter = function (P, row, a, b) {
   if (S && S.old && P.k === 'head' && this.fz) this.fuzz(P, S, row, a, b);
   return S ? S.i + 1 : 0;
 };
+/* what his shirt is woven like: 0 plain, 1 fine stripes, 2 checks, 3 window panes, 4 broad stripes, 5 small flowers, 6 bands across a T-shirt. Uniforms, the cast and whoever wears khaki stay plain. It travels in front of his age: 8 for each kind */
+const PATY = {
+    b_biz: 0,
+    b_a14: 0,
+    b_a08: 0,
+    b_a11: 0,
+    b_wood: 0,
+    b_fmed: 1,
+    b_f06: 1,
+    b_a09: 2,
+    b_f08: 2,
+  } /* shirts with buttons, women's long shirts, T-shirts */,
+  PATNO = new Set(['police', 'traffic', 'guard', 'coolie', 'dabbawala', 'rider', 'sweeper', 'walker', 'jogger', 'hijab', 'driver']);
+function patOf(o) {
+  const T = HUM.by[o.ty],
+    k = PATY[((!o.ty0 || o.ty0 === o.ty) && o.body) || (T && T.parts[1].n)],
+    s = o.shirt;
+  if (k === undefined || !s || o.plain || o === HERO || PATNO.has(o.role) || NEARP.byHead[o.head]) return 0;
+  const [r, g, b] = s,
+    mx = Math.max(r, g, b),
+    mn = Math.min(r, g, b);
+  if (!k && r > g && g > b * 1.35 && r < g * 1.55 && mx > 0.08 && mx < 0.5) return 0;
+  const h = hash(Math.floor((r * 91 + g * 57 + b * 33 + (o.skin ? o.skin[0] * 71 : 0) + (o.size || 1) * 13 + (o.fat || 0) * 7) * 997));
+  if (k === 1) return h < 0.42 ? 5 : 0;
+  if (k === 2) return h < 0.24 ? 6 : 0;
+  return h < 0.38 ? 0 : h < 0.57 ? 1 : h < 0.8 ? 2 : h < 0.9 ? 3 : mx - mn < 0.25 ? 4 : 1;
+}
+NEARP.cloth = o => {
+  if (o.patT !== o.ty) {
+    o.patT = o.ty;
+    o.pat = patOf(o);
+  }
+  return o.pat * 8;
+};
 /* somebody of the older kind stands near: his eyes get a direction, and the two closest get a shadow picture of their own */
 NEARP.meet = function (y) {
   const W = HUM.wa,
@@ -1327,13 +1390,21 @@ NEARP.meet = function (y) {
   const r = W[i + 8] * NJ * 12 + 60,
     fem = W[i + 11] % 4 >= 2;
   NEARP.gaze(c, d, HUM.ba, r, 0, 0, 0, fem ? 1.6127 : 1.6862, fem ? 0.0291 : 0.0941);
+  {
+    /* at rest the lids hang a little over the iris: the library has them wide open */ const B = HUM.ba,
+      k = (1 - Math.min(1, c.blk || 0)) * 0.0012;
+    for (const j of [28, 29]) {
+      const q = W[i + 8] * NJ * 12 + j * 12;
+      for (let e = 0; e < 3; e++) B[q + 3 + e * 4] += (0.2 * B[r + e * 4 + 2] - B[r + e * 4 + 1]) * k;
+    }
+  }
   const f = c.nf;
   W[i + 4] = f.ex;
   W[i + 5] = Math.min(f.ey, 0.11);
   /* the lids of the older heads do not go up with the look */ W[i + 6] = f.pup;
   this.crowd.push(c);
   c.nd = d;
-  if ((c.nq ?? 99) < this.mob[Q.level] && dl < 8 && this.rt) {
+  if ((c.nq ?? 99) < this.mob[Q.level] && dl < 10 && this.rt) {
     let S = null;
     for (const s of this.S)
       if (!s.used && s.c === c) {
@@ -1395,6 +1466,8 @@ NEARP.take = function (P, row, a, b) {
     body = !P.near.head,
     L = S.lod ? (body ? NEARF0 : S.lod > 1 ? NEARF2 : NEARF1) : P.near.L;
   if (!body && K === this.hero) this.put(S.full ? 'mir' : 'mirh', S, row, a, b);
+  const g = !body && this.who && this.who.o && this.who.o.g,
+    bi = g && g.find(q => q[0] === 'bindi');
   for (const k of L) {
     const M = K.M[k];
     if (!M || M.n >= NSL || (S.hide && S.hide.has(k))) continue;
@@ -1403,7 +1476,7 @@ NEARP.take = function (P, row, a, b) {
     A[i] = row;
     A[i + 1] = S.i;
     A[i + 2] = a;
-    A[i + 3] = b;
+    A[i + 3] = k === 'head' ? (bi && bi[1] ? packC(bi[1]) : 0) : b;
   }
   return true;
 };
@@ -1484,12 +1557,19 @@ NEARP.slot = function (y, K) {
   this.dress(S);
   return S;
 };
+/* the same as skinTone in 13b */
+const toneUp = c => {
+  if (!c) return c;
+  const l = c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722,
+    f = Math.max(l, 0.062 + 0.45 * l) / Math.max(l, 1e-3);
+  return [c[0] * f, c[1] * f, c[2] * f];
+};
 /* what the barber and the wardrobe have to say about it */
 NEARP.dress = function (S) {
   if (S.k !== this.hero) {
     const K = S.k,
       o = (S.c && S.c.o) || {},
-      k = o.skin,
+      k = toneUp(o.skin),
       b = K.H.skin;
     NU.uNQ.value[S.i].x = 1;
     if (k) {
@@ -1677,6 +1757,7 @@ const NEARHD = new Set(['head', 'eyes', 'hair', 'front', 'rim', 'beard', 'brows'
   _nu = [0, 0, 0],
   NEARST = ['hair', 'front', 'rim', 'beard', 'brows', 'lashes'];
 NEARP.frame = function () {
+  NU.uNight.value = sunLight.intensity < 0.45 ? 1 : 0;
   if (!this.live || !this.n) return;
   if (this.lv !== Q.level) this.tiles();
   {

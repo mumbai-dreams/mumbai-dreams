@@ -183,6 +183,20 @@ const hdef = (m, far) => {
   if (far) m.defines = Object.assign(m.defines || {}, { HFAR: 1 });
   return m;
 };
+/* shirts that are not plain (the kind travels in front of the age, see NEARP.cloth in 13bb): the second colour of the cloth, then the pattern */
+const HWEAVE = /* glsl */ `vec3 weaveB(vec3 a,float pt){ float l=dot(a,vec3(.3,.59,.11)),h=fract(l*91.7+dot(a,vec3(13.1,7.7,31.3))); if(pt>4.5&&pt<5.5) return l>.16?a*vec3(.35,.30,.38):vec3(.60,.52,.40); if(l>.38) return mix(a,h<.32?vec3(.035,.075,.21):h<.52?vec3(.21,.035,.045):h<.68?vec3(.06,.13,.09):h<.84?vec3(.13,.085,.045):vec3(.06),.82); return l>.14?a*vec3(.42,.40,.44):a*.55+vec3(.16,.155,.15); }
+/* how much of a point of the screen a line covers: x from its middle, h half its width, w the point of the screen, all in repeats of the pattern */
+float weaveL(float x,float h,float w){ w=max(w,1e-3); return clamp((h-x)/w+.5,0.,1.)*min(1.,2.*h/w); }
+/* fine stripes, checks, window panes, broad stripes, small flowers, bands across a T-shirt. All bodies have front and back in the middle of the picture, 1.6 metres to its width; what gets too fine fades into the mean of both colours, near and far alike */
+vec3 weave(vec3 a,float pt,vec2 uv,vec2 fw,float ly){ vec2 m=uv*vec2(1.6,1.75); fw*=vec2(1.6,1.75); float w=max(fw.x,fw.y); vec3 b=weaveB(a,pt),c=a;
+ if(pt<1.5){ float p=.0085,k=1.-smoothstep(.30,.60,w/p); c=mix(a,b,mix(.30,weaveL(.5-abs(fract(m.x/p)-.5),.15,w/p),k)*.75); }
+ else if(pt<2.5){ float p=.021+.012*fract(dot(a,vec3(11.1,23.7,37.))),k=1.-smoothstep(.30,.60,w/p); vec2 q=.5-abs(fract(m/p)-.5); float s=weaveL(q.x,.25,w/p)+weaveL(q.y,.25,w/p); c=mix(a,b,mix(.50,s*.5,k)*.64); q=.5-abs(fract(m/p+.25)-.5); c=mix(c,vec3(.55,.52,.48),k*.30*max(weaveL(q.x,.014,w/p),weaveL(q.y,.014,w/p))); }
+ else if(pt<3.5){ float p=.030,k=1.-smoothstep(.25,.55,w/p); vec2 q=.5-abs(fract(m/p)-.5); c=mix(a,b,mix(.135,max(weaveL(q.x,.036,w/p),weaveL(q.y,.036,w/p)),k)*.84); }
+ else if(pt<4.5){ float p=.034,k=1.-smoothstep(.30,.60,w/p); c=mix(a,b,mix(.5,weaveL(.5-abs(fract(m.x/p)-.5),.25,w/p),k)*.6); }
+ else if(pt<5.5){ float p=.036,k=1.-smoothstep(.12,.34,w/p); vec2 q=m/p,i=floor(q),f=fract(q)-.5; f.x+=.5*(mod(i.y,2.)-.5); f.x-=floor(f.x+.5); float r=length(f)+1e-4,g=atan(f.y,f.x+1e-5); c=mix(a,b,mix(.14,1.-smoothstep(.17,.23,r*(1.35-.35*cos(g*5.))),k)*.85); c=mix(c,vec3(.62,.50,.18),k*(1.-smoothstep(.05,.075,r))*.8); }
+ else { /* the sleeves of the women's bodies lie across the picture */ float p=.078,k=1.-smoothstep(.30,.60,w/p); c=mix(a,b,mix(.41,weaveL(.5-abs(fract((ly>9.5&&abs(uv.x-.5)>.15?m.x:m.y)/p)-.5),.205,w/p),k)*.88); }
+ return c; }
+`;
 /* N = the light of 13bb for people seen from near (skin, eyes, hair, cloth), or nothing */
 function humanMat(u, far, N) {
   const m = hdef(
@@ -190,16 +204,17 @@ function humanMat(u, far, N) {
       u: N ? Object.assign({}, N.u, u) : u,
       tinted: true,
       vp:
-        'uniform float uHT;\n' +
+        'uniform float uHT;\n/* the darkest skins get a little of their light back: at night and in the shade a face must stay a face */\nvec3 skinTone(vec3 c){ float l=dot(c,vec3(.2126,.7152,.0722)); return c*(max(l,.062+.45*l)/max(l,1e-3)); }\n' +
         HSKIN +
         (N ? N.vp : '') +
         'varying vec2 vPu; varying vec4 vLay; varying vec4 vS,vP,vK,vC; varying vec3 vO;',
       vb:
-        'transformed=hP; vPu=hU; vLay=vec4(floor(hK/256.),mod(hK,256.),h2.w,0.); vC=hC; vO=oP; if(hK<1023.5){ vS=vec4(h3.rgb,h4.w); vP=vec4(h4.rgb,0.); vK=vec4(h5.rgb,h3.w); } else { vec3 a=u24(iR.z),b=u24(iR.w); vS=vec4(a*a,0.); vP=vec4(b*b,0.); vK=vec4(0.); }' +
+        'transformed=hP; vPu=hU; vLay=vec4(floor(hK/256.),mod(hK,256.),h2.w,0.); vC=hC; vO=oP; if(hK<1023.5){ vS=vec4(h3.rgb,h4.w); vP=vec4(h4.rgb,0.); vK=vec4(skinTone(h5.rgb),h3.w); } else { vec3 a=u24(iR.z),b=u24(iR.w); vS=vec4(a*a,0.); vP=vec4(b*b,0.); vK=vec4(0.); }' +
         (N ? N.vb : ''),
       fp:
         `precision highp sampler2DArray; uniform sampler2DArray uPC,uPN,uPM,uPR,uSt; varying vec2 vPu; varying vec4 vLay; varying vec4 vS,vP,vK,vC; varying vec3 vO;` +
         COTAN +
+        HWEAVE +
         (N ? N.fp : ''),
       map:
         /* glsl */ `float ha_=1.,kd=floor(vLay.x+.5),ly=floor(vLay.y+.5),nk=0.,skn=0.,rgh=.8,mtl=0.,hrl=0.,bmp=0.; vec2 dx_=dFdx(vPu),dy_=dFdy(vPu); vec3 pm=vec3(0.),col=vec3(1.);
@@ -208,12 +223,12 @@ function humanMat(u, far, N) {
      ? `/* the hairline: the mask is coarse and runs in teeth, the photograph knows every hair. What is dark there, and near the hair, is hair */
   if(kd>.5&&vPu.y<.47&&pm.r+pm.g<.05){ float w_=abs(vPu.x-.5),q_=1.-dot(textureLod(uPM,vec3(vPu,ly),3.4).rgb,vec3(1.)),k_=1.-smoothstep(.05,.22,dot(pc.rgb,vec3(.2126,.7152,.0722))),f_=mix(clamp(q_*1.5+k_-.75,0.,1.),fx_,max((1.-smoothstep(.135,.165,w_))*smoothstep(.185,.215,vPu.y),smoothstep(.43,.47,vPu.y))); pm.b=clamp(1.-f_-pm.r-pm.g,0.,1.); fx_=f_; }`
      : ''
- } vec3 fc=pc.rgb; float bs=floor(vS.w+.001),age=vS.w-bs;
+ } vec3 fc=pc.rgb; float bs=mod(floor(vS.w+.001),8.),age=fract(vS.w+.001);
   if(kd>.5&&!(vPu.x<.32&&vPu.y>.63)){ /* hair, brows and stubble: black, or grey with the years */ float l=dot(pc.rgb,vec3(.3,.59,.11)),l2=min(l,.17); fc=mix(vec3(l2)*vec3(1.05,.93,.84)*.62,vec3(.10+l2*2.1),age); hrl=fx_; if(bs>.5&&pm.b>.3){ vec3 bm=texture(uBrd,(vPu-vec2(.25,.22))/vec2(.5,.40)).rgb; float b_=bs<1.5?bm.r:bs<2.5?bm.g:bm.b; pc.rgb=mix(pc.rgb,mix(vec3(.020,.015,.012),vec3(.34),age)*(.7+.6*texture2D(uNoise,vPu*37.).r),b_*step(.25,vPu.x)*step(vPu.x,.75)*step(.22,vPu.y)*step(vPu.y,.62)*step(.27,1.-abs(vPu.x-.5)*1.2)); } }
-  col=fc*fx_+pc.rgb*(pm.r*vS.rgb*2.+pm.g*vP.rgb*2.+pm.b*vK.rgb*2.2222); skn=pm.b; rgh=mix(mix(.62,.88,min(1.,pm.r+pm.g)),.47,skn); }
+  vec3 sh_=vS.rgb; float pt_=floor((vS.w+.001)/8.); if(pt_>.5&&kd<.5) sh_=weave(sh_,pt_,vPu,abs(dx_)+abs(dy_),ly); col=fc*fx_+pc.rgb*(pm.r*sh_*2.+pm.g*vP.rgb*2.+pm.b*vK.rgb*2.2222); skn=pm.b; rgh=mix(mix(.62,.88,min(1.,pm.r+pm.g)),.47,skn); /* two of the women's bodies had shoes in the colour of the trousers: brown, tan or black leather instead */ if(kd<.5&&pm.g>.2&&vPu.y<.30&&(abs(ly-14.)<.5||abs(ly-10.)<.5)){ float h_=fract(dot(vP.rgb,vec3(17.3,41.7,29.1))*7.); col=mix(col,pc.rgb*(h_<.4?vec3(.060,.036,.024):h_<.7?vec3(.26,.14,.070):vec3(.022))*1.6,pm.g); rgh=.45; } }
  else if(kd<2.5){ vec4 pc=textureGrad(uPR,vec3(vPu,ly),dx_*.7,dy_*.7); float a_=clamp((pc.a-.42)*3.2+.5,0.,1.); if(a_<${N ? '.10' : '.35'}) discard; ha_=a_; float l=min(.22,dot(pc.rgb,vec3(.3,.59,.11))),ag_=fract(vS.w+.001); ${N ? '/* lashes do not turn grey */ if(abs(vO.x)<.058&&abs(vO.y-mix(.0992,.0907,step(1.5,vLay.z)))<.028&&vO.z>.055) ag_=0.;' : ''} col=abs(ly-uScarf)<.5?pc.rgb*vP.rgb*1.15:mix(vec3(l)*vec3(1.05,.93,.84)*.7,vec3(.10+l*1.8),ag_); hrl=1.; rgh=.5; }
  else if(kd<3.5){ skn=1.; col=vK.rgb*(.90+.2*texture2D(uNoise,vPu*3.).r)*vC.rgb; rgh=.48; }
- else if(kd<4.5){ /* cloth: red = first colour, green = second, blue = gold thread */ vec3 q=textureGrad(uSt,vec3(vPu,ly),dx_,dy_).rgb; col=(q.r*vS.rgb+q.g*vP.rgb+q.b*vec3(.86,.56,.17))*vC.rgb; mtl=q.b*.75; rgh=mix(.78,.36,q.b); if(abs(ly-uOil)<.5) rgh=.24; bmp=dot(q,vec3(.6)); }
+ else if(kd<4.5){ /* cloth: red = first colour, green = second, blue = gold thread */ vec3 q=textureGrad(uSt,vec3(vPu,ly),dx_,dy_).rgb; col=(q.r*vS.rgb+q.g*vP.rgb+q.b*vec3(.86,.56,.17))*vC.r; mtl=q.b*.75; rgh=mix(.78,.36,q.b); if(abs(ly-uOil)<.5) rgh=.24; bmp=dot(q,vec3(.6)); }
  else { float tc=floor(ly/64.); ly-=tc*64.; vec3 q=textureGrad(uSt,vec3(vPu,ly),dx_,dy_).rgb,ti=tc<.5?vec3(1.):tc<1.5?vS.rgb:vP.rgb; if(ly<${INKS}.-.5) q=tc>.5&&tc<1.5?q.r*vS.rgb+q.g*vP.rgb+q.b*vec3(.86,.56,.17):(q.r+q.g+q.b)*ti; else q=pow(q,vec3(2.2))*ti; col=q*vC.rgb*vC.rgb; mtl=step(.5,vC.a); rgh=max(.06,(vC.a-.5*mtl)*2.); mtl*=.85; bmp=dot(q,vec3(.6)); }
  if(kd>.5&&kd<3.5&&abs(kd-2.)>.5&&(kd<1.5||ly>.5)){ /* where two necks cross */ nk=vC.a*skn; if(nk>.002) col=mix(col,vK.rgb*vC.r*1.25*(.95+.10*texture2D(uNoise,vO.xy*7.+vO.z*5.).r),nk); }
  diffuseColor.rgb=col; diffuseColor.a=1.;` + (N ? N.map : ''),
@@ -487,10 +502,16 @@ async function loadHumans(progress) {
           hd = p.k === 'head',
           open = /_f(08|x4)$/.test(p.n) && hd ? 0.72 : 1;
         for (let i = 0; i < l.v; i++) {
-          if (l.k[i] === 768 && l.p[i * 3 + 1] * U > N[0] - 0.2) {
+          if ((l.k[i] === 768 || l.k[i] === 769) && l.p[i * 3 + 1] * U > N[0] - 0.2) {
             /* bare skin in a wide neckline; its front half stays behind the throat */ const T = Math.round((N[3] - N[4]) * 255);
             l.c[i * 4] = l.c[i * 4 + 1] = l.c[i * 4 + 2] = T;
-            if (N === NECK.f && Math.abs(l.p[i * 3]) * U < 0.1 && l.p[i * 3 + 1] * U > N[0] - 0.115 && l.p[i * 3 + 2] * U > -0.08)
+            if (
+              N === NECK.f &&
+              l.k[i] === 768 &&
+              Math.abs(l.p[i * 3]) * U < 0.1 &&
+              l.p[i * 3 + 1] * U > N[0] - 0.115 &&
+              l.p[i * 3 + 2] * U > -0.08
+            )
               l.p[i * 3 + 2] -= Math.round(0.014 / U);
           }
           if (l.k[i] < 256 || l.k[i] > 511) continue;
@@ -512,13 +533,19 @@ async function loadHumans(progress) {
           for (let e = 0; e < 3; e++) l.n[a + e] = Math.round((v[e] / g) * 127);
         }
       }
-  /* soft shade in eye sockets, ears, under chin and arms, worked out beforehand (people/near/folk_ao.py); it travels in the green of the vertex colour, which heads and bodies do not use */ if (
+  /* soft shade in eye sockets, ears, under chin and arms and in loose clothes, worked out beforehand (people/near/folk_ao.py); it travels in the green of the vertex colour, which heads and bodies do not use and clothes have three times over */ if (
     asset.has('folk')
   )
     try {
       const A = JSON.parse(await asset('folk')).ao;
       for (const p of G)
-        if (A[p.n]) {
+        if (p.k === 'gar') {
+          const l = p.lod[0],
+            q = A[p.n] && b64(A[p.n]);
+          if (l.c) for (let i = 0; i < l.v; i++) l.c[i * 4 + 1] = q && q.length === l.v ? q[i] : 255;
+        }
+      for (const p of G)
+        if (A[p.n] && p.k !== 'gar') {
           const l = p.lod[0],
             q = b64(A[p.n]);
           if (l.c && q.length === l.v)
@@ -528,6 +555,48 @@ async function loadHumans(progress) {
     } catch (e) {
       console.warn('soft shade', e.message);
     }
+  /* the coarser steps have so few points that the turned-in edge of a shirt darkens its whole lower half: there the cloth looks outwards */ for (const p of G)
+    if (p.k === 'body')
+      for (let q = 1; q < p.lod.length; q++) {
+        const l = p.lod[q],
+          U = 6.2564e-5;
+        for (let i = 0; i < l.v; i++) {
+          const a = i * 4,
+            x = l.p[i * 3] * U,
+            y = l.p[i * 3 + 1] * U;
+          if (l.k[i] > 255 || l.n[a + 1] > -44 || y < 0.7 || y > 1.12 || Math.abs(x) > 0.27) continue;
+          const z = l.p[i * 3 + 2] * U + 0.02,
+            r = Math.hypot(x, z) || 1,
+            h = Math.hypot(l.n[a], l.n[a + 2]) / 127,
+            X = l.n[a] / 127 + (x / r) * (1 - h),
+            Z = l.n[a + 2] / 127 + (z / r) * (1 - h),
+            g = 125 / (Math.hypot(X, 0.12, Z) || 1);
+          l.n[a] = Math.round(X * g);
+          l.n[a + 1] = Math.round(-0.12 * g);
+          l.n[a + 2] = Math.round(Z * g);
+        }
+      }
+  /* in the coarser steps the lips have too few points to cover the teeth: a white dot at the mouth from far away */ for (const p of G)
+    if (p.k === 'head')
+      for (let q = 1; q < p.lod.length; q++) {
+        const l = p.lod[q],
+          U = 6.2564e-5,
+          ey = p.s === 'm' ? 1.6861 : 1.6127,
+          zf = p.s === 'm' ? 0.1 : 0.03;
+        for (let i = 0; i < l.v; i++) {
+          const y = l.p[i * 3 + 1] * U - ey;
+          if (
+            l.k[i] >> 8 === 1 &&
+            l.u[i * 2] < 23592 &&
+            l.u[i * 2 + 1] > 38993 &&
+            Math.abs(l.p[i * 3]) * U < 0.035 &&
+            y > -0.095 &&
+            y < -0.035 &&
+            l.p[i * 3 + 2] * U > zf
+          )
+            l.p[i * 3 + 2] -= Math.round(0.011 / U);
+        }
+      }
   const things = thingParts(HUM.sk);
   for (const t of things) {
     G.push(t);
@@ -719,7 +788,8 @@ const packC = c =>
   Math.round(Math.sqrt(sat(c[0])) * 255) * 65536 + Math.round(Math.sqrt(sat(c[1])) * 255) * 256 + Math.round(Math.sqrt(sat(c[2])) * 255);
 /* one part of one person (or a loose thing) into this frame's lists */
 function emitPart(P, lv, row, a, b) {
-  let nr = 0;
+  if (NEARP.cur && P.k === 'thing' && P.n.startsWith('bindi') && NEARP.cur.y === row % 4096) return;
+  /* the new heads have it on their skin */ let nr = 0;
   if (NEARP.live && lv === 0 && P.k !== 'thing') {
     nr = NEARP.enter(P, row, a, b);
     if (nr < 0) return;

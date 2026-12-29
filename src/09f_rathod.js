@@ -53,6 +53,17 @@ const RATHOD = {
   v: 0,
 };
 LMK.rathod = { x: rtW(0, 1)[0], z: rtW(0, 1)[1], r: 9.5 };
+/* no stall, no mat, no barrow in front of the bays: cars come and go there */
+{
+  const f = keepFree;
+  keepFree = put => {
+    f(put);
+    for (let u = -8.7; u < 9.4; u += 1.45) {
+      const [x, z] = rtW(u, 3.9);
+      put(x, z, 1.5);
+    }
+  };
+}
 /* two houses of the old plan make room; a tree comes instead */
 clearPlot(RTH.x, RTH.z, RTH.yaw, -9.2, -11.6, 9.2, 4.2, 0);
 {
@@ -1980,6 +1991,22 @@ function rthPaint(fresh = 0) {
       worn(w * 0.42, h, 90, '176,120,100', 1.2);
       g.globalCompositeOperation = 'source-over';
       runs(w, h, 26);
+    }
+    /* smoke of the fire (18wd) */ if (RATHOD.st.burnt) {
+      const k = RATHOD.st.burnt > 1 ? 0.68 : 1,
+        q = g.createLinearGradient(w * 0.5, 0, w, 0);
+      q.addColorStop(0, 'rgba(9,7,6,0)');
+      q.addColorStop(0.45, `rgba(9,7,6,${(0.62 * k).toFixed(2)})`);
+      q.addColorStop(1, `rgba(9,7,6,${(0.95 * k).toFixed(2)})`);
+      g.fillStyle = q;
+      g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 70; i++) {
+        const x = w * (0.45 + 0.55 * Math.sqrt(R()));
+        g.fillStyle = `rgba(6,5,4,${(R() * 0.32 * k).toFixed(2)})`;
+        g.beginPath();
+        g.ellipse(x, R() * h, R.r(20, 120), R.r(10, 60), R.r(-0.4, 0.4), 0, TAU);
+        g.fill();
+      }
     }
     g.restore();
   }

@@ -58,7 +58,9 @@ class El {
             ? (a, b) => {
                 o[a] = b;
               }
-            : (o[k] ?? ''),
+            : k === 'getPropertyValue'
+              ? a => o[a] ?? ''
+              : (o[k] ?? ''),
         set: (o, k, v) => {
           o[k] = v;
           return true;
@@ -218,7 +220,20 @@ class El {
     return true;
   }
   click() {
-    this.dispatchEvent({ type: 'click', target: this, preventDefault() {}, stopPropagation() {} });
+    this.dispatchEvent({
+      type: 'click',
+      target: this,
+      detail: 0,
+      bubbles: true,
+      preventDefault() {},
+      stopPropagation() {
+        this.bubbles = false;
+      },
+      stopImmediatePropagation() {
+        this.bubbles = false;
+        this._stop = true;
+      },
+    });
     if (this.onclick) this.onclick({});
   }
   querySelectorAll(q) {
