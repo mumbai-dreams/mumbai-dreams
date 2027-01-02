@@ -361,6 +361,7 @@ function* festBuild(k) {
       R = [yield* festSet('rang0', 90, 26, 60), yield* festSet('rang1', 90, 26, 60), yield* festSet('rang2', 90, 26, 60)],
       T = yield* festSet('toran', 260, 26, 70);
     yield;
+    for (let v = 3; v < 9; v++) R.push(yield* festSet('rang' + v, 40, 26, 60));
     FEST.rang = [];
     for (let i = 0, q = 0; i < MAP.nb; i++) {
       const zn = MAP.bzn[i];
@@ -394,7 +395,7 @@ function* festBuild(k) {
         const [x, z] = at((g - 0.5) * b.w * 0.4, 1.05),
           bl = blockAt(x, z);
         if (bl >= 0 && bl < medOff && !distSolid(x, z, 0.55)) {
-          R[i % 3].add(x, CURB + 0.003, z, b.yaw + g, 0.82 + 0.25 * g);
+          R[i % R.length].add(x, CURB + 0.003, z, b.yaw + g, 0.82 + 0.25 * g);
           FEST.rang.push([x, z, bl]);
         }
       }
